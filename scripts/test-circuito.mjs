@@ -67,7 +67,7 @@ async function entrarComo(email, password, nombre) {
   almacen.clear();
   store.setDisplayName(nombre);
   await store.loadStore(user.uid);
-  if (!store.settings().onboarded) {
+  if (!store.settings().semillaEnBD) {
     comprobar(`cuenta nueva · ${nombre} empieza en cero`, store.allBooks().length === 0,
       `libros=${store.allBooks().length}`);
     /* El resto del circuito usa los libros de la semilla, así que la
