@@ -1,8 +1,9 @@
 /* ─────────────────────────────────────────────────────────────
    DATOS SEMILLA
    El plan lector original: 70+ libros repartidos por mes.
-   Se queda en el código; por usuaria solo se guarda lo que
-   cambia sobre ellos (estado, valoración, reseña, progreso).
+   Solo sirve para pasarlo, una vez, a la base de las cuentas que ya
+   lo usaban (ver pasarSemillaABD en store.js). Las cuentas nuevas
+   empiezan en cero. Aquí no se corrigen ni se añaden libros.
    ───────────────────────────────────────────────────────────── */
 
 export const SEED = [
@@ -24,11 +25,11 @@ export const SEED = [
   {year:2026,month:"Diciembre",title:"Los Siete Mejores Cuentos Indios",author:"Varios",genre:"Historia / Mitología",pages:"~120",role:"⚡ Corto"},
   {year:2027,month:"Enero",title:"Kioto",author:"Yasunari Kawabata",genre:"Oriente / Espiritualidad",pages:"~300",role:"⚓ Ancla"},
   {year:2027,month:"Enero",title:"La Librera de Tokio",author:"Nanako Hanada",genre:"Oriente / Espiritualidad",pages:"~250",role:"⚡ Corto"},
-  {year:2027,month:"Febrero",title:"El Correo del Crepúsculo",author:"Ryushun Kusanagi",genre:"Oriente / Espiritualidad",pages:"~220",role:"⚓ Ancla"},
+  {year:2027,month:"Febrero",title:"El Correo del Crepúsculo",author:"Hiyoko Kurisu",genre:"Oriente / Espiritualidad",pages:"~220",role:"⚓ Ancla"},
   {year:2027,month:"Febrero",title:"Un Último Instante Contigo",author:"Naoko Higashi",genre:"Oriente / Espiritualidad",pages:"~200",role:"⚡ Corto"},
   {year:2027,month:"Marzo",title:"La Vorágine",author:"José Eustasio Rivera",genre:"Latinoamérica",pages:"~320",role:"⚓ Ancla"},
   {year:2027,month:"Marzo",title:"Cometierra",author:"Dolores Reyes",genre:"Latinoamérica",pages:"~180",role:"⚡ Corto"},
-  {year:2027,month:"Abril",title:"Anakana",author:"Juanita Cepero",genre:"Latinoamérica",pages:"~250",role:"⚓ Ancla"},
+  {year:2027,month:"Abril",title:"Zakrana",author:"Juanita Cepero",genre:"Latinoamérica",pages:"~250",role:"⚓ Ancla"},
   {year:2027,month:"Abril",title:"Salvo mi Corazón Todo Está Bien",author:"Abad Faciolince",genre:"Latinoamérica",pages:"~200",role:"⚡ Corto"},
   {year:2027,month:"Mayo",title:"Jaque al Psicoanalista",author:"John Katzenbach",genre:"Thriller",pages:"~500",role:"⚓ Ancla"},
   {year:2027,month:"Mayo",title:"La Senda del Perdedor",author:"Charles Bukowski",genre:"Novela contemporánea",pages:"~250",role:"⚡ Corto"},
@@ -39,7 +40,7 @@ export const SEED = [
   {year:2027,month:"Agosto",title:"Iacocca",author:"David Abodaher",genre:"Autobiografía",pages:"~350",role:"⚓ Ancla"},
   {year:2027,month:"Agosto",title:"Cómo Trabajar con Gente Complicada",author:"Ryan Leak",genre:"No ficción / Desarrollo",pages:"~250",role:"⚡ Corto"},
   {year:2027,month:"Septiembre",title:"El Dios de las Pequeñas Cosas",author:"Arundhati Roy",genre:"Novela contemporánea",pages:"~340",role:"⚓ Ancla"},
-  {year:2027,month:"Septiembre",title:"Así es la Vida Amor Mío",author:"Paulo Coelho",genre:"No ficción / Desarrollo",pages:"~200",role:"⚡ Corto"},
+  {year:2027,month:"Septiembre",title:"Así es la Vida Amor Mío",author:"Benhur Sánchez Suárez",genre:"No ficción / Desarrollo",pages:"~200",role:"⚡ Corto"},
   {year:2027,month:"Octubre",title:"Antología de Terror",author:"H.P. Lovecraft",genre:"Terror / Misterio",pages:"~400",role:"⚓ Ancla"},
   {year:2027,month:"Octubre",title:"Los Mejores Relatos de Misterio",author:"Varios",genre:"Terror / Misterio",pages:"~280",role:"⚡ Corto"},
   {year:2027,month:"Noviembre",title:"Mitología Griega",author:"Varios",genre:"Historia / Mitología",pages:"~300",role:"⚓ Ancla"},
@@ -51,7 +52,7 @@ export const SEED = [
   {year:2028,month:"Febrero",title:"Moby Dick",author:"Herman Melville",genre:"Clásico universal",pages:"~720",role:"⚓ Ancla"},
   {year:2028,month:"Febrero",title:"El Príncipe",author:"Nicolás Maquiavelo",genre:"No ficción / Desarrollo",pages:"~140",role:"⚡ Corto"},
   {year:2028,month:"Marzo",title:"Notre-Dame de París",author:"Victor Hugo",genre:"Clásico universal",pages:"~600",role:"⚓ Ancla"},
-  {year:2028,month:"Marzo",title:"La Niña que Hablaba con los Pájaros",author:"Varios",genre:"Novela contemporánea",pages:"~200",role:"⚡ Corto"},
+  {year:2028,month:"Marzo",title:"La Niña que Hablaba con los Pájaros",author:"Valentina Toro",genre:"Novela contemporánea",pages:"~200",role:"⚡ Corto"},
   {year:2028,month:"Abril",title:"Las Hijas de Tara",author:"Laura Gallego",genre:"Fantasía / Juvenil",pages:"~400",role:"⚓ Ancla"},
   {year:2028,month:"Abril",title:"Todos los Hombres del Rey",author:"Laura Gallego",genre:"Fantasía / Juvenil",pages:"~400",role:"⚡ Corto"},
   {year:2028,month:"Mayo",title:"Fairy Oak Vol. 1 – Flox de los Colores",author:"Elisabetta Gnone",genre:"Fantasía / Juvenil",pages:"~380",role:"⚓ Ancla"},
@@ -63,7 +64,7 @@ export const SEED = [
   {year:2028,month:"Agosto",title:"Sapiens: De Animales a Dioses",author:"Yuval Noah Harari",genre:"No ficción / Desarrollo",pages:"~443",role:"⚓ Ancla"},
   {year:2028,month:"Agosto",title:"Pensar Rápido Pensar Despacio",author:"Daniel Kahneman",genre:"No ficción / Desarrollo",pages:"~499",role:"⚡ Corto"},
   {year:2028,month:"Septiembre",title:"La Chica del Tren",author:"Paula Hawkins",genre:"Thriller",pages:"~395",role:"⚓ Ancla"},
-  {year:2028,month:"Septiembre",title:"Cómo Mandar a la Mierda de Forma Educada",author:"Varios",genre:"No ficción / Desarrollo",pages:"~180",role:"⚡ Corto"},
+  {year:2028,month:"Septiembre",title:"Cómo Mandar a la Mierda de Forma Educada",author:"Alba Cardalda",genre:"No ficción / Desarrollo",pages:"~180",role:"⚡ Corto"},
   {year:2028,month:"Octubre",title:"El Libro de las Tinieblas",author:"Richard Dübell",genre:"Terror / Misterio",pages:"~500",role:"⚓ Ancla"},
   {year:2028,month:"Octubre",title:"Los Mejores Relatos Fantásticos",author:"Varios",genre:"Fantasía / Juvenil",pages:"~280",role:"⚡ Corto"},
   {year:2028,month:"Noviembre",title:"Divina Comedia: Infierno",author:"Dante Alighieri",genre:"Clásico universal",pages:"~300",role:"⚓ Ancla"},
