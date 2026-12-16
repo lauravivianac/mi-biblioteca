@@ -145,7 +145,7 @@ src/
   auth.js                  email · Google · Apple · borrado de cuenta
   store.js                 datos por usuaria (users/{uid}/books/*)
   migrate.js               importación del documento antiguo
-  seed.js                  los 73 libros del plan original
+  seed.js                  el plan original; solo se usa para pasarlo a la base de cuentas antiguas
   themes.js                los 10 temas, como datos
   icons.js                 pedir un icono del pliego (los trazos van en index.html)
   lomo.js                  el lomo de un libro sin portada

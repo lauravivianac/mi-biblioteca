@@ -7,8 +7,10 @@
 
    Ahora: users/{uid}/books/{bookId}, un documento por libro.
 
-   Los 73 libros semilla siguen viviendo en el código: por usuaria
-   solo se guarda lo que cambia sobre ellos.
+   Los libros viven enteros en la base de datos. Los 73 de la semilla
+   estuvieron en el código y cada cuenta los recibía sin pedirlos; ahora
+   las cuentas nuevas empiezan en cero y las antiguas los pasan a su
+   base una sola vez (ver pasarSemillaABD).
    ───────────────────────────────────────────────────────────── */
 
 import {
@@ -360,7 +362,6 @@ export function addBook(book) {
   return full;
 }
 
-/** Los libros semilla se ocultan, no se borran: siguen viviendo en el código. */
 export function removeBook(id) {
   const book = findBook(id);
   if (!book) return;
@@ -682,7 +683,7 @@ window.addEventListener('visibilitychange', () => {
 /**
  * Devolver a cada libro el mes al que lo movió el plan.
  *
- * Los 73 libros semilla viven en el código con su año y su mes de
+ * Los libros de la semilla llegaron con su año y su mes de
  * fábrica, y por usuaria solo se guarda lo que cambia. Mover un libro
  * a otro mes escribía `plannedMonth` en la entrada... y nadie lo leía
  * nunca: al recargar, el libro volvía a su mes de fábrica y el plan
@@ -707,13 +708,53 @@ function applyPlannedMonths() {
   }
 }
 
+/* ── LA SEMILLA, FUERA DEL CÓDIGO ─────────────────────────────
+   Solo las cuentas que ya usaban la app y todavía no han pasado sus
+   libros a la base necesitan la lista de seed.js. Una cuenta nueva no
+   la ve nunca. Se reconoce a las antiguas por la bienvenida hecha O por
+   tener ya algo guardado: con una sola de las dos, alguien que la cerró
+   a medias perdería de vista sus libros. */
+const faltaPasarSemilla = () => !state.settings.semillaEnBD
+  && (!!state.settings.onboarded || Object.keys(state.entries).length > 0);
+
+/* Firestore devuelve los documentos por id, y como texto «seed-10» va
+   antes que «seed-2». Se conserva el orden que tenía la biblioteca:
+   primero los de la semilla por su número y luego los añadidos. */
+const numeroSemilla = (id) => Number(/^seed-(\d+)$/.exec(id)?.[1] ?? 1e6);
+const enOrden = (books) => [...books].sort((a, b) => numeroSemilla(a.id) - numeroSemilla(b.id));
+
+function juntarLibros(custom) {
+  if (!faltaPasarSemilla()) return enOrden(custom);
+  const enBD = new Set(custom.map((b) => b.id));
+  return enOrden([...seedBooks().filter((b) => !enBD.has(b.id)), ...custom]);
+}
+
+/**
+ * Pasar los libros de la semilla a la base de datos, una vez por cuenta.
+ *
+ * Conservan su id, así que estado, reseña, portada y mes siguen siendo
+ * los suyos. Los que se habían quitado no vuelven. Los libros y la marca
+ * van en el mismo lote de `flush`: o entra todo, o se reintenta.
+ */
+function pasarSemillaABD() {
+  if (!state.uid || !faltaPasarSemilla()) return;
+  state.books = state.books.filter((b) => b.custom || !state.entries[b.id]?.hidden);
+  for (const b of state.books) {
+    if (b.custom) continue;
+    b.custom = true;
+    state.dirty.add(b.id);
+  }
+  writeLS('custom', state.books);
+  updateSettings({ semillaEnBD: true });
+}
+
 /** Pinta primero con lo local (instantáneo, funciona sin red) y luego sincroniza. */
 export async function loadStore(userId) {
   state.uid = userId;
   state.entries = readLS('entries', {});
   state.settings = readLS('settings', {});
   const localCustom = readLS('custom', []);
-  state.books = [...seedBooks(), ...localCustom];
+  state.books = juntarLibros(localCustom);
   applyPlannedMonths();
 
   if (!userId) return { source: 'local' };
@@ -735,12 +776,13 @@ export async function loadStore(userId) {
 
     if (booksSnap.size || userSnap.exists()) {
       state.entries = entries;
-      state.books = [...seedBooks(), ...custom];
-      applyPlannedMonths();
       state.settings = userSnap.data()?.settings || {};
+      state.books = juntarLibros(custom);
+      applyPlannedMonths();
       writeLS('entries', state.entries);
       writeLS('settings', state.settings);
       writeLS('custom', custom);
+      pasarSemillaABD();
     }
     retirarLoQueNoDebioPublicarse();
     return { source: 'firestore', empty: !booksSnap.size && !userSnap.exists() };

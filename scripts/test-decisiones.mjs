@@ -238,6 +238,8 @@ grupo('CONTRA EL STORE DE VERDAD');
 const store = await import('../src/store.js');
 const gaps = await import('../src/gaps.js');
 
+/* Una cuenta de las de antes: las nuevas empiezan sin libros. */
+localStorage.setItem('bib:uid-prueba:settings', JSON.stringify({ onboarded: true }));
 await store.loadStore('uid-prueba');
 
 /* Un libro de la semilla con mes en el pasado, que es el caso. */

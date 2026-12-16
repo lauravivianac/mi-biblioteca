@@ -107,13 +107,17 @@ const salio = await pagina.waitForSelector('#onboard-screen.visible', { timeout:
   .then(() => true, () => false);
 if (salio) {
   await foto('01-onboarding');
-  await pagina.click('#onboard-screen .link-btn');
+  await pagina.click('#onboard-screen .btn-magic');
   await pagina.waitForSelector('#onboard-screen.visible', { state: 'hidden', timeout: 8000 });
 }
 
 /* Una biblioteca con vida: leídos, uno a medias, uno con nota. */
 await pagina.evaluate(async () => {
   const st = await import('/src/store.js');
+  /* Las capturas necesitan una biblioteca llena: se trae el plan original. */
+  st.updateSettings({ semillaEnBD: false });
+  await st.flush();
+  await st.loadStore(st.uid());
   const libros = st.allBooks();
   libros.slice(0, 5).forEach((b) => st.updateEntry(b.id, { status: 'read', rating: 4 + (b.id.length % 2) }));
   if (libros[5]) st.updateEntry(libros[5].id, { status: 'reading', pages: 120 });

@@ -152,7 +152,7 @@ async function crearCuenta(pagina, { nombre, email, pass }) {
   const salio = await pagina.waitForSelector('#onboard-screen.visible', { timeout: 9000 })
     .then(() => true, () => false);
   if (salio) {
-    await pagina.click('#onboard-screen .link-btn');
+    await pagina.click('#onboard-screen .btn-magic');
     await pagina.waitForSelector('#onboard-screen.visible', { state: 'hidden', timeout: 8000 });
   }
   return { onboarding: salio };
@@ -359,7 +359,7 @@ console.log('\n─── EL FEED  ·  #49 ────────────�
 /* Ana termina un libro; su actividad tiene que llegar al feed de Bea. */
 await a.pagina.evaluate(async () => {
   const st = await import('/src/store.js');
-  const libro = st.allBooks()[0];
+  const libro = st.addBook({ title: 'Momo', author: 'Michael Ende', genre: 'Fantasía / Juvenil', pages: '300' });
   st.updateEntry(libro.id, { status: 'read', rating: 5 });
   await st.flush();
 });

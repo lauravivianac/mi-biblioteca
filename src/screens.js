@@ -322,10 +322,8 @@ export async function maybeOnboard() {
       <p class="onb-lede">Registra lo que lees, y la app arma un plan que sí puedas cumplir.</p>
       ${legacyBlock}
       <div class="onb-actions">
-        <button class="btn-magic full" onclick="finishOnboarding(true)">Empezar con el plan de 73 libros</button>
-        <button class="btn-ghost full" onclick="finishOnboarding(false)">Empezar con la biblioteca vacía</button>
+        <button class="btn-magic full" onclick="finishOnboarding()">Empezar mi biblioteca</button>
       </div>
-      <button class="link-btn" onclick="finishOnboarding(true)">Saltar por ahora</button>
     </div>`;
   $('onboard-screen').classList.add('visible');
   window.__legacy = legacy;
@@ -360,21 +358,15 @@ export async function runMigration() {
       toast('Se migró, pero no se pudo borrar la copia antigua. Avísame.', 'error');
     }
     window.__legacy = null;
-    finishOnboarding(true);
+    finishOnboarding();
   } catch (e) {
     toast('No se pudo migrar: ' + e.message, 'error');
   }
 }
 
-export function finishOnboarding(keepSeed) {
-  updateSettings({ onboarded: true, seedHidden: !keepSeed });
-  if (!keepSeed) {
-    // "Vacía" oculta los libros semilla, no los borra: siguen en el código
-    import('./store.js').then(({ everyBook, updateEntry: ue }) => {
-      everyBook().filter((b) => !b.custom).forEach((b) => ue(b.id, { hidden: true }));
-      refreshAll();
-    });
-  }
+export function finishOnboarding() {
+  // Una cuenta nueva empieza en cero: no hay semilla que pasar a su base
+  updateSettings({ onboarded: true, semillaEnBD: true });
   $('onboard-screen').classList.remove('visible');
   refreshAll();
 }

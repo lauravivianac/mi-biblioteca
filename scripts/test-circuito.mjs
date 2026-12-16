@@ -38,6 +38,7 @@ globalThis.window = {
 globalThis.document = { visibilityState: 'visible', addEventListener() {} };
 
 const store = await import('../src/store.js');
+const { seedBooks } = await import('../src/seed.js');
 const social = await import('../src/social.js');
 const moderation = await import('../src/moderation.js');
 const swap = await import('../src/swap.js');
@@ -66,6 +67,41 @@ async function entrarComo(email, password, nombre) {
   almacen.clear();
   store.setDisplayName(nombre);
   await store.loadStore(user.uid);
+  if (!store.settings().semillaEnBD) {
+    comprobar(`cuenta nueva · ${nombre} empieza en cero`, store.allBooks().length === 0,
+      `libros=${store.allBooks().length}`);
+    /* El resto del circuito usa los libros de la semilla, así que la
+       cuenta se deja como las de antes: con onboarding hecho y sin la
+       marca. Al volver a cargar tiene que pasarlos a la base. Bea se
+       deja con la bienvenida a medias: tampoco puede perder nada. */
+    if (nombre !== BEA.nombre) store.updateSettings({ onboarded: true });
+    store.updateEntry('seed-5', { status: 'reading', page: 12 });
+    store.updateEntry('seed-9', { hidden: true });
+    await store.flush();
+    await store.loadStore(user.uid);
+    await store.flush();
+    const enBD = await getDocs(collection(db, 'users', user.uid, 'books'));
+    const doc5 = enBD.docs.find((d) => d.id === 'seed-5')?.data();
+    const propios = enBD.docs.filter((d) => d.data().custom).length;
+    comprobar(`semilla · los libros de ${nombre} quedan en la base`,
+      propios === seedBooks().length - 1, `propios=${propios}`);
+    comprobar('semilla · conserva estado y página junto al título',
+      doc5?.status === 'reading' && doc5?.page === 12 && !!doc5?.title, JSON.stringify(doc5));
+
+    /* Corregir en la base tiene que bastar, sin tocar el código. */
+    const corregido = store.findBook('seed-5');
+    corregido.title = 'Título corregido';
+    await store.bulkImport({ custom: [corregido] });
+    almacen.clear();
+    await store.loadStore(user.uid);
+    const ids = store.allBooks().map((b) => b.id);
+    comprobar('semilla · al recargar manda la base', store.findBook('seed-5')?.title === 'Título corregido');
+    comprobar('semilla · ni repite ni devuelve los quitados',
+      ids.length === seedBooks().length - 1 && new Set(ids).size === ids.length && !ids.includes('seed-9'),
+      `n=${ids.length}`);
+    comprobar('semilla · conserva el orden', ids.slice(0, 11).join() ===
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11].map((n) => `seed-${n}`).join(), ids.slice(0, 11).join());
+  }
   return user.uid;
 }
 
