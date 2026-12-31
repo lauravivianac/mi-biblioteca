@@ -21,7 +21,7 @@ const CSS = `
 :root{--noche:#12100E;--tapa:#1C1917;--papel:#F2E9D5;--texto:#EDE6DA;--laton:#C9A24A;--vino:#7B2C36;--gris:#A89F92;--filo:rgb(217 199 168/.16)}
 *{box-sizing:border-box;margin:0}
 body{background:radial-gradient(ellipse 90% 420px at 50% -60px,rgb(201 162 74/.14),transparent 70%) var(--noche);
-  color:var(--texto);font:400 16px/1.55 Literata,Georgia,serif;-webkit-text-size-adjust:100%;min-height:100vh}
+  color:var(--texto);font:400 16px/1.55 Literata,Georgia,serif;-webkit-text-size-adjust:100%;min-height:100vh;overflow-x:hidden}
 main{max-width:560px;margin:0 auto;padding:36px 22px calc(40px + env(safe-area-inset-bottom))}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--laton);outline-offset:3px;border-radius:3px}
@@ -49,7 +49,7 @@ h1 span{display:block;font:italic 400 17px/1.4 Literata,Georgia,serif;color:var(
 .pie{font-size:14px;color:var(--gris);margin-top:9px}
 h2{font:600 20px/1.25 Fraunces,Georgia,serif;margin:36px 0 12px;color:var(--papel)}
 /* Cada app es un disco: al escogerlo sale de su funda. */
-.donde{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.donde{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:start;margin-top:16px}
 .donde button{display:block;padding:0 0 4px;border:0;background:none;color:var(--gris);font:500 14px/1.25 Literata,Georgia,serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .donde span{display:block;position:relative;max-width:150px;margin:0 auto 10px;aspect-ratio:1.32}
 .donde img{position:absolute;display:block;transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .3s}
