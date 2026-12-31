@@ -53,11 +53,17 @@ import {
 } from './shelves.js';
 import { sePuedeOfrecerInstalar } from './instalar.js';
 import { ico } from './icons.js';
+import {
+  soyMenor, esperaAdulto, asistentePermitido, apuntarAlta, olvidarAlta, altaDe, faltaPreguntar,
+} from './cuenta.js';
 import { lomoHtml } from './lomo.js';
 
 /* ── ACCESO  ·  historias #14, #15, #16 ──────────────────────── */
 
 let authMode = 'signin';
+/* Para quién es la cuenta que se está creando: 'adulta' o 'menor'. Se
+   pregunta antes de pedir ningún dato, porque cambia qué correo va. */
+let paraQuien = null;
 
 /* Los once florones, y el CSS enseña el del tema activo. Se hace así
    —y no eligiendo aquí— porque es exactamente lo que ya hace `.vineta`
@@ -74,6 +80,7 @@ const vinetaDelTema = () => `<svg viewBox="0 0 80 44">${
 
 export function renderAuth() {
   const isSignup = authMode === 'signup';
+  const paraMenor = isSignup && paraQuien === 'menor';
   /* La letra de la tapa se pide AQUÍ y no en el index: es la única
      pantalla que la usa, así que quien ya tiene la sesión abierta no
      la descarga nunca. */
@@ -104,10 +111,24 @@ export function renderAuth() {
         <button class="auth-tab ${isSignup ? 'active' : ''}" onclick="setAuthMode('signup')">Crear cuenta</button>
       </div>
 
+      ${isSignup && !paraQuien ? preguntaParaQuien('setParaQuien') : `
+      ${paraMenor ? `
+        <div class="auth-adulta">
+          <p>Esta parte la llena la mamá, el papá o la persona adulta responsable.</p>
+          <p>
+            Te va a llegar un correo para confirmar la cuenta. Al confirmarlo la autorizas a guardar sus
+            lecturas y a usar lo que se comparte: tener un perfil, seguir, comentar, publicar y leer en grupo.
+            Hasta entonces solo funciona su biblioteca.
+          </p>
+          <p>
+            El trueque queda cerrado. El asistente, que es una inteligencia artificial, lo enciendes tú.
+            Lee la <a href="/legal/privacidad" target="_blank" rel="noopener">política de privacidad</a> antes de seguir.
+          </p>
+        </div>` : ''}
       <form id="auth-form" onsubmit="return submitAuth(event)">
-        ${isSignup ? `<div class="fg"><label class="flabel" for="au-name">Cómo te llamas</label>
-          <input class="finput" id="au-name" autocomplete="name" placeholder="Tu nombre"></div>` : ''}
-        <div class="fg"><label class="flabel" for="au-email">Correo</label>
+        ${isSignup ? `<div class="fg"><label class="flabel" for="au-name">${paraMenor ? 'Cómo se llama quien va a leer' : 'Cómo te llamas'}</label>
+          <input class="finput" id="au-name" autocomplete="${paraMenor ? 'off' : 'name'}" placeholder="${paraMenor ? 'Basta el nombre o un apodo' : 'Tu nombre'}"></div>` : ''}
+        <div class="fg"><label class="flabel" for="au-email">${paraMenor ? 'Correo de la persona adulta' : 'Correo'}</label>
           <input class="finput" id="au-email" type="email" autocomplete="email" required placeholder="tu@correo.com"></div>
         <div class="fg"><label class="flabel" for="au-pass">Contraseña</label>
           <input class="finput" id="au-pass" type="password" required minlength="6"
@@ -118,11 +139,13 @@ export function renderAuth() {
         </button>
       </form>
 
-      ${!isSignup ? `<button class="link-btn" onclick="forgotPassword()">Olvidé mi contraseña</button>` : ''}
+      ${isSignup ? `<button class="link-btn" onclick="setParaQuien(null)">Cambiar para quién es</button>`
+        : `<button class="link-btn" onclick="forgotPassword()">Olvidé mi contraseña</button>`}
 
-      <div class="auth-divider"><span>o</span></div>
-      <button class="btn-provider" onclick="providerSignIn('google')">Continuar con Google</button>
-      <button class="btn-provider" onclick="providerSignIn('apple')">Continuar con Apple</button>
+      ${paraMenor ? '' : `
+        <div class="auth-divider"><span>o</span></div>
+        <button class="btn-provider" onclick="providerSignIn('google')">Continuar con Google</button>
+        <button class="btn-provider" onclick="providerSignIn('apple')">Continuar con Apple</button>`}`}
 
       <p class="auth-fineprint">
         Nada de lo que escribas es público. Puedes exportar o borrar todo cuando quieras.
@@ -135,13 +158,19 @@ export function renderAuth() {
           y la <a href="/legal/privacidad" target="_blank" rel="noopener">política de privacidad</a>.
           Las normas son cortas y la primera es la que importa:
           <b>tolerancia cero al contenido ofensivo y a quien se comporta mal</b>.
-          Si eres menor de edad, crea la cuenta con tu mamá, tu papá o la persona
-          adulta responsable de ti.
         </p>` : ''}
     </div>`;
 }
 
 export function setAuthMode(mode) { authMode = mode; renderAuth(); }
+export function setParaQuien(cual) { paraQuien = cual; renderAuth(); }
+
+const preguntaParaQuien = (accion) => `
+  <div class="auth-quien">
+    <p class="auth-quien-titulo">¿Para quién es la cuenta?</p>
+    <button class="btn-magic full" onclick="${accion}('adulta')">Para mí, y tengo 18 años o más</button>
+    <button class="btn-ghost full" onclick="${accion}('menor')">Para alguien menor de 18</button>
+  </div>`;
 
 export const showAuthError = (msg) => { const el = $('auth-error'); if (el) el.textContent = msg; };
 
@@ -154,11 +183,17 @@ export async function submitAuth(event) {
   showAuthError('');
   btn.disabled = true;
   btn.textContent = authMode === 'signup' ? 'Creando…' : 'Entrando…';
+  const alta = authMode === 'signup';
   try {
-    if (authMode === 'signup') await registerWithEmail(email, pass, name);
-    else await signInWithEmail(email, pass);
+    if (alta) {
+      apuntarAlta(paraQuien, email);
+      await registerWithEmail(email, pass, name);
+    } else await signInWithEmail(email, pass);
   } catch (e) {
-    showAuthError(humanError(e));
+    if (alta) olvidarAlta();
+    showAuthError(alta && paraQuien === 'menor' && e?.code === 'auth/email-already-in-use'
+      ? 'Ese correo ya tiene una cuenta y hace falta otro tuyo. En Gmail puedes escribir +lectura antes de la arroba: te llega al mismo buzón.'
+      : humanError(e));
     btn.disabled = false;
     btn.textContent = authMode === 'signup' ? 'Crear mi cuenta' : 'Entrar';
   }
@@ -303,6 +338,10 @@ export function shareAchievement(nombre) {
 export async function maybeOnboard() {
   const s = settings();
   if (s.onboarded) return;
+  if (!s.mayorDeEdad && !soyMenor()) {
+    if (altaDe(currentUser()) === 'adulta') updateSettings({ mayorDeEdad: true });
+    else if (faltaPreguntar(currentUser())) { pintarParaQuien(); return; }
+  }
 
   /* La migración se ofrecía a TODA cuenta nueva sin mirar quién era,
      así que cualquiera que se registrara podía llevarse la biblioteca
@@ -323,6 +362,9 @@ export async function maybeOnboard() {
       <div class="onb-step">Bienvenida</div>
       <h2 class="onb-title">Tu plan lector, vivo</h2>
       <p class="onb-lede">Registra lo que lees, y la app arma un plan que sí puedas cumplir.</p>
+      ${esperaAdulto() ? `<p class="onb-lede">
+        Mandamos un correo a <strong>${esc(currentUser().email)}</strong>. Cuando tu persona adulta abra el
+        enlace, podrás seguir a otras personas, comentar y leer en grupo. Tu biblioteca ya funciona.</p>` : ''}
       ${legacyBlock}
       <div class="onb-actions">
         <button class="btn-magic full" onclick="finishOnboarding()">Empezar mi biblioteca</button>
@@ -330,6 +372,42 @@ export async function maybeOnboard() {
     </div>`;
   $('onboard-screen').classList.add('visible');
   window.__legacy = legacy;
+}
+
+/* Quien entró con Google o Apple no pasó por la pregunta de «Crear
+   cuenta», así que se le hace aquí, antes de empezar. */
+function pintarParaQuien() {
+  $('onboard-screen').innerHTML = `
+    <div class="onb-card">
+      <div class="onb-step">Bienvenida</div>
+      ${preguntaParaQuien('decirParaQuien')}
+    </div>`;
+  $('onboard-screen').classList.add('visible');
+}
+
+export async function decirParaQuien(cual) {
+  if (cual === 'adulta') { updateSettings({ mayorDeEdad: true }); await maybeOnboard(); return; }
+  $('onboard-screen').innerHTML = `
+    <div class="onb-card">
+      <div class="onb-step">Para alguien menor de 18</div>
+      <p class="onb-lede">
+        Estas cuentas se crean con el correo de su mamá, su papá o la persona adulta responsable, y una
+        contraseña. Borramos esta, que está vacía, y la creas otra vez con ese correo.
+      </p>
+      <div class="onb-actions">
+        <button class="btn-magic full" onclick="empezarConAdulta()">Empezar de nuevo</button>
+        <button class="btn-ghost full" onclick="maybeOnboard()">Volver</button>
+      </div>
+    </div>`;
+}
+
+export async function empezarConAdulta() {
+  try {
+    await deleteAccount();
+  } catch (e) { toast(e.message, 'error'); return; }
+  $('onboard-screen').classList.remove('visible');
+  authMode = 'signup';
+  setParaQuien('menor');
 }
 
 export function downloadLegacyBackup() {
@@ -710,12 +788,13 @@ export function openSettings() {
         'Quién no te ve y a quién no ves')}
     </div>
 
+    ${soyMenor() ? '' : `
     <div class="section-heading"><span class="section-heading-text">Intercambio</span></div>
     <div class="set-card">
       ${filaAjuste('openPlace()', 'Dónde estás',
         'Solo la ciudad, nunca la dirección')}
       ${filaAjuste('openMySwaps()', 'Mis libros ofrecidos')}
-    </div>
+    </div>`}
 
     ${/* La regla del resto de la hoja: lo que es una LISTA DE FILAS va
           en tarjeta; lo que es un formulario o un par de botones, no.
@@ -750,7 +829,8 @@ export function openSettings() {
     <div class="section-heading"><span class="section-heading-text">El agente</span></div>
     <div class="set-card">
       ${filaAjuste('toggleAgent()', 'El agente lector',
-        !agentDecided() ? 'Sin decidir · te preguntaremos la primera vez que lo uses'
+        !asistentePermitido() ? 'Apagado · lo enciende tu persona adulta'
+        : !agentDecided() ? 'Sin decidir · te preguntaremos la primera vez que lo uses'
         : agentAvailable() ? 'Encendido · «¿me lo leo?» y qué leer después'
         : 'Apagado · no se envía nada',
         !agentDecided() ? '·' : agentAvailable() ? '●' : '○')}
@@ -802,10 +882,17 @@ export function openSettings() {
     </p>
 
     <div class="section-heading"><span class="section-heading-text">Cuenta</span></div>
+    <div class="set-card">
+      ${filaAjuste('openMenores()', 'Cuentas de menores de edad', esperaAdulto()
+        ? 'Falta que tu persona adulta confirme el correo'
+        : soyMenor() ? 'Quién da los permisos de esta cuenta'
+        : 'Marcar esta cuenta, o cuidar la de alguien')}
+    </div>
     <button class="btn-ghost full" onclick="doLogOut()">Cerrar sesión</button>
     <button class="btn-delete full" onclick="doDeleteAccount()">Borrar mi cuenta y todos mis datos</button>
     <p class="set-fineprint">
-      Borrar la cuenta elimina tus libros, reseñas y ajustes. No se puede deshacer.
+      Borrar la cuenta elimina tus libros, reseñas y ajustes, y también lo que compartiste:
+      comentarios, entradas, trueques y conversaciones. No se puede deshacer.
     </p>`;
   openSheet('settings-overlay');
 }
@@ -897,6 +984,7 @@ export function showAgentNotice() {
 
 /** Desde Ajustes: sin decidir abre la pregunta; decidido, cambia. */
 export async function toggleAgent() {
+  if (!asistentePermitido()) { closeSheet('settings-overlay'); window.openMenores(); return; }
   if (!agentDecided()) { await ensureAgentConsent(); openSettings(); return; }
   const estaba = agentAvailable();
   setAgentConsent(!estaba);
@@ -1246,7 +1334,7 @@ export async function doLogOut() {
 export async function doDeleteAccount() {
   const first = await confirmAction({
     title: 'Borrar tu cuenta',
-    body: 'Se eliminan tus libros, reseñas, ajustes y la cuenta misma. <strong>Esto no se puede deshacer.</strong><br><br>¿Quieres descargar una copia antes?',
+    body: 'Se eliminan tus libros, reseñas y ajustes, tus comentarios, entradas y grupos, tus trueques con sus conversaciones, y la cuenta misma. <strong>Esto no se puede deshacer.</strong><br><br>¿Quieres descargar una copia antes?',
     confirmLabel: 'Descargar copia primero',
   });
   if (first) { doExportJson(); return; }

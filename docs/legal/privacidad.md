@@ -24,7 +24,7 @@ Library es un proyecto personal. La responsable del tratamiento de los datos es 
 
 ### Para que puedas entrar
 
-Al crear una cuenta guardamos tu **correo electrónico**. Si entras con Google o con Apple, recibimos además tu **nombre** y tu **foto de perfil**, si los tienes.
+Al crear una cuenta guardamos tu **correo electrónico** y si dijiste que tienes 18 años o más. Si entras con Google o con Apple, recibimos además tu **nombre** y tu **foto de perfil**, si los tienes.
 
 La contraseña **no la vemos ni la guardamos**: la gestiona Firebase Authentication (Google) y nos llega solo la confirmación de que has entrado.
 
@@ -80,7 +80,7 @@ Sin ciudad simplemente no apareces en el intercambio. Es una opción válida y e
 Si usas el intercambio, además se guarda:
 
 - Las **solicitudes** que mandas y recibes, con los libros que ofreces y tu mensaje. Solo las ven las dos personas implicadas.
-- Los **mensajes del chat** de cada intercambio. Solo los ven las dos personas implicadas, y **no se pueden editar ni borrar** — para que una conversación siga sirviendo si hay que reportar algo.
+- Los **mensajes del chat** de cada intercambio. Solo los ven las dos personas implicadas, y **no se pueden editar ni borrar** uno por uno — para que una conversación siga sirviendo si hay que reportar algo. Si una de las dos borra su cuenta, la conversación entera se borra para las dos.
 - Las **valoraciones** que dejas después de un intercambio. Estas **sí son públicas**: la reputación solo sirve si se puede ver antes de quedar con alguien.
 - La **foto del ejemplar**, si subes una.
 
@@ -88,7 +88,7 @@ Si usas el intercambio, además se guarda:
 
 En un grupo se guarda por dónde vas en ese libro y lo que escribes. **Solo lo ve quien está dentro.** De un grupo con invitación, desde fuera no se ve nada; de uno abierto, se ve su nombre, el libro y quiénes están, pero no la conversación. No hay mensajes entre dos personas: lo que se escribe lo lee todo el grupo.
 
-Si dices que una cuenta es de alguien menor de edad, se guarda **qué persona adulta da el permiso** para entrar a los grupos abiertos, y qué permisos pidió. No se guarda ninguna edad. Solo lo ven esas dos cuentas.
+Si una cuenta es de alguien menor de edad, se guarda **qué persona adulta da el permiso** para entrar a los grupos abiertos, y qué permisos pidió. Solo lo ven esas dos cuentas. Está explicado más abajo, en «Niñas, niños y adolescentes».
 
 ### Moderación
 
@@ -104,7 +104,7 @@ Es donde vive la aplicación: la autenticación y la base de datos. Google actú
 
 El asistente de IA usa **Claude**, de **Anthropic**, una empresa de Estados Unidos. Anthropic guarda los datos **en Estados Unidos** y puede procesarlos también en otros países de Europa, Asia y en Australia. Según sus condiciones, borra lo que recibe y lo que contesta en un máximo de 30 días, salvo que la ley le obligue a guardarlo o que detecte un uso que incumple sus normas.
 
-**El asistente no se enciende solo.** La primera vez que algo va a usarlo, la app te pregunta, y hasta que digas que sí no sale nada. Puedes decir que no y toda la app sigue funcionando igual.
+**El asistente no se enciende solo.** La primera vez que algo va a usarlo, la app te pregunta, y hasta que digas que sí no sale nada. Puedes decir que no y toda la app sigue funcionando igual. En la cuenta de alguien menor, el sí lo da su persona adulta.
 
 Lo que se le manda, exactamente:
 
@@ -154,7 +154,9 @@ No hay anuncios, no hay rastreadores de terceros, y **no se vende ni se cede nin
 
 ## Cuánto tiempo se guardan
 
-Mientras tengas la cuenta. Cuando la borras, se borra todo lo descrito arriba.
+Mientras tengas la cuenta. Cuando la borras, se borra todo lo tuyo: tu biblioteca, tu perfil, tus reseñas, tus comentarios y reacciones, tus entradas de blog, lo que escribiste en los grupos, tus trueques con sus conversaciones y valoraciones, y los avisos que dejaste.
+
+Quedan tres cosas: los **reportes** de moderación, que pueden incluir una copia de lo que se reportó; los **bloqueos** que otras personas te pusieron, sin tu nombre; y la **fecha** en que esa cuenta se borró, sin nombre ni correo.
 
 ## Tus derechos
 
@@ -169,9 +171,19 @@ También puedes escribir a **soporte@mibiblioteca.app** para ejercer tus derecho
 
 Library es para todas las edades. Si tienes menos de 18 años, úsala con la autorización de tu mamá, tu papá o la persona adulta responsable de ti.
 
-**Qué se guarda.** Lo mismo que de cualquier persona, y está explicado arriba: el correo, el nombre, los libros y lo que se escribe o se publica. Si la cuenta se marca como de alguien menor de edad, se guarda además qué persona adulta da los permisos. No se pide ni se guarda la edad.
+**Al crear la cuenta** la app pregunta si es para alguien de 18 años o más, o para alguien menor. La de alguien menor se crea **con el correo de su persona adulta**, que recibe un mensaje para confirmarla. Hasta que lo confirme solo funciona su biblioteca, que es privada: no puede tener perfil, seguir a nadie, comentar, publicar ni entrar a grupos.
 
-**Lo que la app todavía no hace.** No pregunta la edad al crear la cuenta ni comprueba que haya autorización. Por eso, crea la cuenta junto con tu hija o tu hijo y decidan qué se publica y si se enciende el asistente, que es una inteligencia artificial y no una persona.
+**En la cuenta de alguien menor:**
+
+- El **trueque y su chat están cerrados**. No puede ofrecer ni pedir libros, y nadie le puede pedir ni escribir por ahí.
+- El **asistente**, que es una inteligencia artificial y no una persona, está **apagado**. Solo lo enciende la persona adulta que la cuida, desde su propia cuenta en la app, y puede apagarlo cuando quiera.
+- Para entrar a un **grupo de lectura abierto** pide permiso a esa persona adulta, grupo por grupo.
+
+**Qué se guarda.** Lo mismo que de cualquier persona, y está explicado arriba. Además se guarda que la cuenta es de alguien menor, qué cuenta adulta la cuida, qué permisos pidió y si el asistente está encendido. No se guarda la edad ni la fecha de nacimiento.
+
+**Lo que la app no puede comprobar.** No sabe la edad real de nadie, ni si el correo es de verdad de una persona adulta. Por eso, crea la cuenta junto con tu hija o tu hijo y decidan qué se publica.
+
+**Las cuentas de antes** de este cambio siguen igual. Si una es de alguien menor, márquenla en **Ajustes, Cuentas de menores de edad**: se aplica todo lo de arriba, menos el correo de confirmación, y no se borra nada.
 
 **Si eres la persona adulta responsable**, puedes ver y descargar sus datos, o borrar la cuenta, desde sus Ajustes. También puedes escribir a **soporte@mibiblioteca.app** con su @usuario para pedir que los corrijamos o los borremos. Antes de hacerlo podemos pedirte que confirmes que eres su representante legal.
 

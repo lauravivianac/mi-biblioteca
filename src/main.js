@@ -40,11 +40,11 @@ import * as separadoresui from './separadoresui.js';
 import * as avisosui from './avisosui.js';
 import * as postsui from './postsui.js';
 import * as gruposui from './gruposui.js';
-import { olvidarGrupos } from './grupos.js';
+import { cargarCuenta, esperaAdulto, soyMenor, TRUEQUE_CERRADO } from './cuenta.js';
 import * as repisaui from './repisaui.js';
 import { loadMyBlocks } from './moderation.js';
 import { setConsentPrompt } from './agent.js';
-import { $, backdropClose, closeSheet } from './ui.js';
+import { $, backdropClose, closeSheet, toast } from './ui.js';
 
 /* ── TEMA ────────────────────────────────────────────────────── */
 // El tema local ya se pintó en el <head>; aquí se aplica completo.
@@ -60,7 +60,10 @@ function nav(view, el) {
   if (view === 'plan') views.renderPlan();
   if (view === 'biblioteca') views.renderLib();
   if (view === 'tracker') views.renderTracker();
-  if (view === 'feed') { gruposui.renderGrupos(); feedui.renderFeed(); }
+  if (view === 'feed') {
+    if (esperaAdulto()) gruposui.pintarEspera();
+    else { gruposui.renderGrupos(); feedui.renderFeed(); }
+  }
   if (view === 'trueque') exploreui.renderTrueque();
   if (view === 'repisa') repisaui.renderRepisa(); else repisaui.salirDeRepisa();
 }
@@ -89,7 +92,7 @@ setConsentPrompt(screens.ensureAgentConsent);
    cosas sin importarlo — lo importa él a su vez y sería una vuelta
    cerrada. Se enchufan aquí, por lo mismo que la línea de arriba. */
 onReadingDay(sincronizarPush);
-onDeleteUserData(() => Promise.all([olvidarPush(), olvidarGrupos()]));
+onDeleteUserData(olvidarPush);
 
 Object.assign(window, {
   nav, closeSheet,
@@ -107,6 +110,16 @@ Object.assign(window, {
   ...views, ...screens,
 });
 window.deleteBook = views.deleteBook;
+
+/* EL TRUEQUE, CERRADO A LAS CUENTAS DE MENORES. La pestaña y los
+   botones no salen (ver .cuenta-menor en ui.css); esto es para lo que
+   llega por otro lado, como un aviso. Quien lo impide de verdad son las
+   reglas. */
+for (const cual of ['openSwap', 'openMySwaps', 'openSwaps', 'openAsk', 'openChats', 'openChat',
+  'openChatDeSolicitud']) {
+  const abrir = window[cual];
+  window[cual] = (...a) => (soyMenor() ? toast(TRUEQUE_CERRADO, 'error') : abrir(...a));
+}
 /* Para quien está mirando un perfil sin cuenta y decide crearse una. */
 window.openAuthScreen = () => {
   closeSheet('profile-overlay');
@@ -157,7 +170,7 @@ watchAuth(async (user) => {
      ya salga con nombre en vez de con el @usuario a secas. */
   setDisplayName(user.displayName || '');
 
-  const result = await loadStore(user.uid);
+  const [result] = await Promise.all([loadStore(user.uid), cargarCuenta(user)]);
 
   // Cuenta nueva: deja constancia del perfil
   if (result.empty) {

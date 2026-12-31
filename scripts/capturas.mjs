@@ -97,6 +97,7 @@ console.log('\nCapturando en', destino);
 await foto('00-acceso');
 
 await pagina.click('.auth-tab:has-text("Crear cuenta")');
+await pagina.click('.auth-quien .btn-magic');   // «Para mí, y tengo 18 años o más»
 await pagina.fill('#au-name', 'Laura');
 await pagina.fill('#au-email', `laura${Date.now()}@ejemplo.test`);
 await pagina.fill('#au-pass', 'secreto123');

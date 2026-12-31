@@ -15,6 +15,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { db } from './firebase.js';
 import { uid as myUid, myUsername, displayName } from './store.js';
+import { esperaAdulto, ESPERA } from './cuenta.js';
 import {
   postDoc, publicPostDoc, sePublica, porFecha, visibilidadesQuePuedoLeer,
 } from './posts-core.js';
@@ -58,6 +59,9 @@ export async function guardar(datos) {
 
   const d = postDoc({ ...datos, uid: me, editado: datos.id ? Date.now() : null });
   if (!d) return { ok: false, error: 'Escribe algo antes de guardar.' };
+  if (d.visibilidad !== 'privada' && esperaAdulto()) {
+    return { ok: false, error: `Por ahora guárdala como privada. ${ESPERA}` };
+  }
   const { id: _sinId, ...cuerpo } = d;
 
   try {

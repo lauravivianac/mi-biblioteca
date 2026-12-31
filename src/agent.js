@@ -16,6 +16,7 @@
 
 import { currentUser } from './auth.js';
 import { settings, updateSettings } from './store.js';
+import { soyMenor, asistentePermitido } from './cuenta.js';
 
 /**
  * La dirección del Worker de ESTE despliegue.
@@ -50,16 +51,22 @@ export const workerUrl = () => WORKER_URL;
    Sin decidir NO es que sí: los botones se ven —si no, nadie
    descubriría la función— pero no se manda nada hasta que hay un sí
    explícito. Se pregunta al tocar el botón, que es cuando se entiende
-   para qué es, y no al registrarse, que es cuando nadie lee. */
+   para qué es, y no al registrarse, que es cuando nadie lee.
+
+   EN LA CUENTA DE ALGUIEN MENOR EL SÍ LO DA SU PERSONA ADULTA, desde su
+   propia cuenta (ver cuidados en firestore.rules). Mientras no lo dé,
+   el asistente ni se ofrece. Después, quien lee puede apagarlo. */
 
 /** ¿Se le enseña el agente a esta persona? Sí, salvo que dijera que no. */
-export const agentOffered = () => Boolean(WORKER_URL) && settings().agentConsent !== 'no';
+export const agentOffered = () => Boolean(WORKER_URL) && asistentePermitido()
+  && settings().agentConsent !== 'no';
 
 /** ¿Se le puede MANDAR algo? Solo con un sí explícito. */
-export const agentAvailable = () => Boolean(WORKER_URL) && settings().agentConsent === 'si';
+export const agentAvailable = () => (soyMenor() ? agentOffered()
+  : Boolean(WORKER_URL) && settings().agentConsent === 'si');
 
 /** ¿Ya contestó alguna vez? */
-export const agentDecided = () => ['si', 'no'].includes(settings().agentConsent);
+export const agentDecided = () => soyMenor() || ['si', 'no'].includes(settings().agentConsent);
 
 export const setAgentConsent = (si) => updateSettings({ agentConsent: si ? 'si' : 'no' });
 

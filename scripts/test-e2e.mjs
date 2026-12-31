@@ -134,6 +134,7 @@ async function abrirPestana() {
 /** Crear una cuenta escribiendo en el formulario, como una persona. */
 async function crearCuenta(pagina, { nombre, email, pass }) {
   await pagina.click('.auth-tab:has-text("Crear cuenta")');
+  await pagina.click('.auth-quien .btn-magic');   // «Para mí, y tengo 18 años o más»
   await pagina.fill('#au-name', nombre);
   await pagina.fill('#au-email', email);
   await pagina.fill('#au-pass', pass);

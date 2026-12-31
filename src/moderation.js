@@ -19,6 +19,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { db } from './firebase.js';
 import { uid as myUid, myUsername, displayName } from './store.js';
+import { esperaAdulto, ESPERA } from './cuenta.js';
 import { commentDoc, validarComentario, alternarReaccion } from './comments-core.js';
 import { reportDoc, blockDoc, blockId, puedeBloquear } from './moderation-core.js';
 
@@ -42,6 +43,7 @@ export async function loadComments(target) {
 export async function addComment(target, targetOwner, texto, { spoiler = false, replyTo = null } = {}) {
   const me = myUid();
   if (!me) return { ok: false, error: 'Necesitas iniciar sesión.' };
+  if (esperaAdulto()) return { ok: false, error: ESPERA };
 
   /* El filtro decide ANTES de tocar la red: si el texto no puede
      publicarse, no se manda a ningún sitio. */

@@ -12,6 +12,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { db } from './firebase.js';
 import { uid as myUid, myUsername, displayName } from './store.js';
+import { esperaAdulto, ESPERA } from './cuenta.js';
 import {
   grupoDoc, datosDeGrupo, avanceDoc, mensajeDoc, invitacionId, permisoId, siguienteDuena,
 } from './grupos-core.js';
@@ -73,6 +74,7 @@ export const quienMeBloqueo = async () =>
 /* ── CREAR, CAMBIAR, ENTRAR Y SALIR ──────────────────────────── */
 
 export async function crearGrupo(datos) {
+  if (esperaAdulto()) return { ok: false, error: ESPERA };
   const r = grupoDoc({ ...datos, duena: myUid() });
   if (!r.ok) return r;
   return intenta('No se pudo crear el grupo', async () => {
@@ -193,7 +195,9 @@ export const ponerAdulto = (adulto, yaHabia) => intenta('No se pudo guardar', as
 export const cuentasQueCuido = () => lista('cuidados', where('adulto', '==', myUid()));
 export const yaDecideSola = (menor) => intenta('No se pudo guardar', () => deleteDoc(doc(db, 'cuidados', menor)));
 export const noSoySuAdulto = (menor) => intenta('No se pudo guardar', () =>
-  updateDoc(doc(db, 'cuidados', menor), { adulto: '' }));
+  updateDoc(doc(db, 'cuidados', menor), { adulto: '', agente: false }));
+export const ponerAsistente = (menor, agente) => intenta('No se pudo guardar', () =>
+  updateDoc(doc(db, 'cuidados', menor), { agente }));
 
 export const misPermisos = () => lista('grupoPermisos', where('menor', '==', myUid()));
 export const permisosQueMePiden = async () =>
@@ -212,23 +216,12 @@ export const negarPermiso = (p) => intenta('No se pudo guardar', () =>
 
 /* ── AL BORRAR LA CUENTA ─────────────────────────────────────── */
 
-/** Lo mío en los grupos vive fuera de users/{uid}: hay que ir a buscarlo. */
+/** Salir de todos los grupos. Lo que escribí en ellos lo borra borrar.js. */
 export async function olvidarGrupos() {
   const me = myUid();
   if (!me) return;
-  for (const g of await misGrupos()) {
-    const mios = await getDocs(query(collection(db, 'grupos', g.id, 'mensajes'), where('uid', '==', me)))
-      .catch(() => ({ docs: [] }));
-    await Promise.all(mios.docs.map((d) => deleteDoc(d.ref).catch(() => {})));
-    await salir(g);
-  }
-  const sueltos = [
-    ...(await misInvitaciones()).map((i) => doc(db, 'grupoInvitaciones', i.id)),
-    ...(await lista('grupoInvitaciones', where('de', '==', me))).map((i) => doc(db, 'grupoInvitaciones', i.id)),
-    ...(await misPermisos()).map((p) => doc(db, 'grupoPermisos', p.id)),
-  ];
+  for (const g of await misGrupos()) await salir(g);
   /* Si cuidaba la cuenta de alguien, esa cuenta tiene que poder nombrar
      a otra persona adulta; si no, se quedaría sin nadie a quien pedir. */
   await Promise.all((await cuentasQueCuido()).map((c) => noSoySuAdulto(c.menor)));
-  await Promise.all(sueltos.map((r) => deleteDoc(r).catch(() => {})));
 }

@@ -17,6 +17,7 @@ import { adornoDeLogro } from './repisa-core.js';
 import { quitar as quitarDeLaRepisa } from './repisa.js';
 import { renderPet, petLibrosEnCurso } from './pet.js';
 import { agentOffered, bookBrief, isDenied } from './agent.js';
+import { soyMenor } from './cuenta.js';
 import { allShelves, shelvesOfBook, shelfCounts, toggleBookShelf } from './shelves.js';
 import { renderQuotes } from './quotesui.js';
 import { renderPlaylist } from './playlist.js';
@@ -604,9 +605,9 @@ export async function openDetail(id) {
       ${s === 'read' ? `<button class="btn-ghost full" onclick="shareBook('${id}')" style="margin-top:14px">
         Presumir de este libro
       </button>
-      <button class="btn-ghost full" onclick="openSwap('${id}')" style="margin-bottom:14px">
+      ${soyMenor() ? '' : `<button class="btn-ghost full" onclick="openSwap('${id}')" style="margin-bottom:14px">
         ${ico('cruce')} Ofrecerlo para intercambio
-      </button>` : ''}
+      </button>`}` : ''}
 
       <div id="also-slot"></div>
 
