@@ -82,7 +82,7 @@ const TIPOS = {
   prometidos: ['amor', ...igual(forma('su prometida', 'su prometido', 'su pareja'))],
   amor: ['amor', ...igual(forma('su amor', 'su amor', 'su amor'))],
   quiere: ['amor', forma('su enamorada', 'su enamorado', 'su enamorado o enamorada'), forma('a quien quiere', 'a quien quiere', 'a quien quiere')],
-  amigo: ['amistad', ...igual(forma('su amiga', 'su amigo', 'su amigo o amiga'))],
+  amigo: ['amistad', ...igual(forma('su amiga', 'su amigo', 'su amistad'))],
   maestro: ['amistad', forma('su maestra', 'su maestro', 'su maestro o maestra'), forma('su alumna', 'su alumno', 'su alumno o alumna')],
   cuida: ['amistad', forma('su cuidadora', 'su cuidador', 'quien le cuida'), forma('a quien cuida', 'a quien cuida', 'a quien cuida')],
   jefe: ['otro', forma('su jefa', 'su jefe', 'su jefe o jefa'), forma('su empleada', 'su empleado', 'su empleado o empleada')],
@@ -115,7 +115,7 @@ export const PARENTESCOS = [
   { id: 'abuelo', texto: 'abuela o abuelo' },
   { id: 'tio', texto: 'tía o tío' },
   { id: 'primo', texto: 'prima o primo' },
-  { id: 'amigo', texto: 'amiga o amigo' },
+  { id: 'amigo', texto: 'amistad' },
   { id: 'rival', texto: 'enemiga o enemigo' },
   { id: 'jefe', texto: 'jefa o jefe' },
 ];
