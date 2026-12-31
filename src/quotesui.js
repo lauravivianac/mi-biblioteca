@@ -24,6 +24,7 @@ import { openCamera, closeCamera, grabFrame, readText } from './scan.js';
 import { $, esc, toast, closeSheet, openSheet } from './ui.js';
 import { openDetail } from './views.js';
 import { openShare } from './shareui.js';
+import { coverOf } from './store.js';
 import { ico } from './icons.js';
 
 let capturaLibro = null;     // el libro al que se le está poniendo una cita
@@ -191,6 +192,7 @@ export function shareQuote(bookId, quoteId) {
   openShare('cita', {
     text: cita.text, page: cita.page,
     bookTitle: libro?.title, bookAuthor: libro?.author,
+    genre: libro?.genre, cover: coverOf(bookId),
   });
 }
 

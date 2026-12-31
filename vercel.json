@@ -1,6 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/portada-google/:path*",
+      "destination": "https://books.google.com/books/:path*"
+    }
+  ],
   "headers": [
     {
       "source": "/(sw.js|index.html|manifest.webmanifest)",
