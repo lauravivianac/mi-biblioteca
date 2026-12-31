@@ -10,7 +10,7 @@
 
 import { $, esc, toast, openSheet, closeSheet, confirmAction } from './ui.js';
 import { ico } from './icons.js';
-import { allBooks, findBook, statusOf, coverOf, entry, uid } from './store.js';
+import { allBooks, findBook, statusOf, coverOf, entry } from './store.js';
 import { ranuraDe } from './lomo.js';
 import { refreshAchievements } from './achievements.js';
 import {
@@ -20,7 +20,7 @@ import {
 import {
   repisa, probar, dejar, reponer, poner, quitar, ponerMadera, otraBalda, menosBalda,
   misAdornos, revisarGente, fotosDe, fotoLista, guardarFoto, subirPendientes,
-  postitsDe, guardarPostits, seVe, mostrarEnPerfil, tieneUsuario, repisaDe, fotoPublicada,
+  postitsDe, guardarPostits, seVe, mostrarEnPerfil, repisaDe, fotoPublicada,
 } from './repisa.js';
 import { muebleHtml, cosaHtml, caraHtml, banderitas, lugar, medir } from './repisa-dibujo.js';
 import { dibujoAdorno } from './adornos.js';
@@ -624,7 +624,6 @@ export async function quitarFoto() {
  */
 export async function alternarRepisaVisible() {
   if (!seVe()) {
-    if (!uid() || !tieneUsuario()) { toast('Primero elige tu @usuario en Ajustes.'); return; }
     const si = await confirmAction({
       title: '¿Mostrar tu repisa?',
       body: 'La va a poder ver <strong>cualquier persona</strong> que entre a tu perfil, tenga cuenta o no: '
@@ -639,6 +638,11 @@ export async function alternarRepisaVisible() {
   toast(!bien ? 'No se pudo cambiar. Inténtalo otra vez en un rato.'
     : quiere ? 'Tu repisa ya se ve en tu perfil' : 'Tu repisa vuelve a ser solo tuya', bien ? 'info' : 'error');
   pintar();
+  if (seVe()) {                                  // muestra: así se ve en un perfil
+    $('profile-body').innerHTML = '<div class="prof-head"><div class="prof-avatar">S</div><div class="prof-id"><div class="prof-name">Sofi</div><div class="prof-handle">@ejemplo</div></div></div><div class="prof-sec" id="prof-repisa"></div>';
+    openSheet('profile-overlay');
+    pintarRepisaAjena($('prof-repisa'), 'muestra');
+  }
 }
 
 /** La repisa de alguien dentro de su perfil. Solo se mira. */

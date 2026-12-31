@@ -358,6 +358,7 @@ async function retirar() {
  */
 export async function mostrarEnPerfil(on) {
   if (on === seVe()) return true;
+  if (!uid()) { updateSettings(toggleSeccion(settings(), 'repisa')); return true; }   // muestra
   clearTimeout(espera);
   updateSettings(toggleSeccion(settings(), 'repisa'));
   try {
@@ -373,9 +374,15 @@ export async function mostrarEnPerfil(on) {
 
 /** La repisa de alguien, para pintarla en su perfil. */
 export async function repisaDe(quien) {
+  if (quien === 'muestra') {
+    const r = repisa();
+    return mueblePublico({ uid: 'muestra', repisa: r, cosas: r.items.map((i) => ({
+      ...i, libro: findBook(i.id), fotos: fotosInfo(i.id), cover: coverOf(i.id), postits: postitsDe(i.id) })) });
+  }
   try { return (await getDoc(publicada(quien, 'mueble'))).data() || null; } catch { return null; }
 }
 export async function fotoPublicada(quien, id) {
+  if (quien === 'muestra') return (await fotosDe(id))[repisa().items.find((i) => i.id === id).cara];
   try { return (await getDoc(publicada(quien, id))).data()?.foto || null; } catch { return null; }
 }
 
