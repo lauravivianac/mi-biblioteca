@@ -34,6 +34,7 @@ import { fetchFullProfile, isFollowing } from './social.js';
 import { meBloqueo } from './moderation.js';
 import { petVista } from './pet.js';
 import { pintarRepisaAjena, alternarRepisaVisible } from './repisaui.js';
+import { SE_PUEDE_MOSTRAR } from './repisa-core.js';
 import { $, esc, toast, closeSheet, openSheet } from './ui.js';
 import { ico } from './icons.js';
 
@@ -378,7 +379,7 @@ function pintarAjustes() {
     <p class="set-fineprint">
       Esto no es un resumen: es la lista. Viene apagado y solo lo enciendes tú.
     </p>
-    ${SECCIONES.filter((sec) => sec.opt).map((sec) => filaSeccion(s, sec)).join('')}
+    ${SECCIONES.filter((sec) => sec.opt && (SE_PUEDE_MOSTRAR || sec.id !== 'repisa')).map((sec) => filaSeccion(s, sec)).join('')}
 
     ${bloqueEstanteriasAjustes()}
 

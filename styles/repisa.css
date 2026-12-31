@@ -161,7 +161,7 @@ body[class]:has(#view-repisa.active) .scroll-area { padding-bottom: 80px; -webki
 .l3-lomo { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
 .l3-canto { transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 2px)); background: repeating-linear-gradient(90deg, #efe6d3 0 1px, #cfc3aa 1px 2px); }
 .l3-arriba { width: var(--w); height: var(--g); margin: calc(var(--g) / -2) 0 0 calc(var(--w) / -2); transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 2px)); background: repeating-linear-gradient(0deg, #efe6d3 0 1px, #cfc3aa 1px 2px); }
-.l3 .rep-postits { z-index: auto; right: calc(var(--u) * -5); }
+.l3 .rep-postits { z-index: auto; right: calc(var(--u) * -9); }
 .rep-libro-titulo { text-align: center; font-family: var(--font-display); font-size: 18px; color: var(--text); margin: 2px 0 14px; }
 .rep-libro-titulo em { display: block; font-family: var(--font-body); font-size: 13px; color: var(--muted); margin-top: 3px; }
 .rep-foto { position: relative; cursor: pointer; text-align: center; }
