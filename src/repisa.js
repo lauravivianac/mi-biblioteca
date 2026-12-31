@@ -18,7 +18,7 @@
    ───────────────────────────────────────────────────────────── */
 
 import {
-  doc, getDoc, setDoc, collection, getDocs, writeBatch,
+  doc, getDoc, setDoc, collection, getDocsFromServer, writeBatch,
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { db } from './firebase.js';
 import {
@@ -349,8 +349,11 @@ async function publicar() {
 }
 
 async function retirar() {
+  /* Del servidor y no de la copia local: sin red, `getDocs` contesta
+     «no hay nada» en vez de fallar, y diríamos que ya es privada con la
+     copia todavía a la vista. */
   const lote = writeBatch(db);
-  (await getDocs(coleccion())).forEach((d) => lote.delete(d.ref));
+  (await getDocsFromServer(coleccion())).forEach((d) => lote.delete(d.ref));
   await lote.commit();
 }
 
@@ -372,6 +375,8 @@ export async function mostrarEnPerfil(on) {
   } catch (e) {
     console.warn('No se pudo cambiar si se ve la repisa:', e);
     updateSettings(toggleSeccion(settings(), 'repisa'));
+    /* Pudo fallar con alguna foto ya arriba: que no quede a la vista. */
+    if (on) await retirar().catch(() => {});
     return false;
   }
 }
