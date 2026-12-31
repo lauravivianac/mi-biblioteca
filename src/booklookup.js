@@ -9,7 +9,7 @@
    Books como respaldo porque cubre mucho mejor el catálogo en
    español y latinoamericano, que es buena parte de este plan.
 
-   DeepSeek NO participa aquí. Es el último recurso de src/agent.js,
+   El asistente NO participa aquí. Es el último recurso de src/agent.js,
    solo cuando estos catálogos no reconocen el texto de una portada.
    ───────────────────────────────────────────────────────────── */
 

@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────────────────────
    CLIENTE DEL AGENTE
 
-   Habla con el Worker de Cloudflare, nunca con DeepSeek directamente.
+   Habla con el Worker de Cloudflare, nunca con Claude directamente.
    La key vive allí; aquí no hay ninguna.
 
    Una sola key, en el Worker, sirviendo a toda la app: identificar
