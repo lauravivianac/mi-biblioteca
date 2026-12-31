@@ -59,6 +59,7 @@ export async function abrirMuestra() {
   }
   await openMapa(b.id);
   if (q.get('quien')) mirarA(q.get('quien'));
-  const y = +q.get('y') || 0;
+  if (!q.has('y')) return;
+  const y = +q.get('y');
   setTimeout(() => { document.getElementById('mapa-sheet').scrollTop = y; }, 500);
 }
