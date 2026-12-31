@@ -2,11 +2,10 @@
    es una de las cosas buenas que ya tenía y que el refactor no
    puede perder (criterio de la historia #12). */
 
-const CACHE = 'bib-v51';
+const CACHE = 'bib-v54';
 const SHELL = [
   './', './index.html',
-  './styles/tokens.css', './styles/app.css', './styles/worlds.css', './styles/ui.css', './styles/pet.css',
-  './styles/grupos.css',
+  './styles/tokens.css', './styles/app.css', './styles/worlds.css', './styles/ui.css', './styles/pet.css', './styles/repisa.css', './styles/separadores.css', './styles/grupos.css',
   './src/main.js', './src/store.js', './src/seed.js', './src/views.js',
   './src/screens.js', './src/themes.js', './src/theme-engine.js',
   './src/planner.js', './src/plan-core.js', './src/auth.js',
@@ -16,6 +15,7 @@ const SHELL = [
   './src/addbook.js', './src/booklookup.js', './src/scan.js', './src/agent.js',
   './src/ean.js', './src/shelves.js', './src/shelves-core.js',
   './src/quotes.js', './src/quotes-core.js', './src/quotesui.js',
+  './src/playlist.js', './src/playlists-datos.js',
   './src/suggest-core.js', './src/finished.js', './src/reviews-core.js',
   './src/taste-core.js', './src/taste.js',
   './src/gaps-core.js', './src/gaps.js', './src/gapsui.js',
@@ -34,6 +34,10 @@ const SHELL = [
   './src/habito-core.js', './src/habitoui.js',
   './src/push-core.js', './src/avisosui.js',
   './src/grupos-core.js', './src/grupos.js', './src/gruposui.js',
+  './styles/personajes.css', './src/personajes-core.js', './src/personajesui.js',
+  './src/repisa-core.js', './src/repisa.js', './src/repisaui.js', './src/repisa-dibujo.js',
+  './src/enderezar.js',
+  './src/separadores-core.js', './src/separadoresui.js',
 ];
 
 self.addEventListener('install', (e) => {

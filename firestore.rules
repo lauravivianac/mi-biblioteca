@@ -191,6 +191,22 @@ service cloud.firestore {
                         && exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + userId)));
         allow write: if isOwner(userId);
       }
+
+      /* ── LA REPISA PUBLICADA ────────────────────────────────
+         La copia que se hace al encender «Mi repisa» en el perfil: un
+         documento con el mueble y uno por cada foto que se ve. Las
+         fotos originales siguen en users/{uid}/fotos, donde no entra
+         nadie más; al apagar el interruptor, esto se borra entero.
+
+         Se lee igual que el perfil —sin cuenta, si es público— y con
+         la cuenta privada solo entra quien te sigue. */
+      match /repisa/{doc} {
+        allow read: if isOwner(userId)
+                    || !esPrivada(userId)
+                    || (request.auth != null
+                        && exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + userId)));
+        allow write: if isOwner(userId);
+      }
     }
 
     /* ── SOLICITUDES DE SEGUIMIENTO  ·  historia #52 ──────────

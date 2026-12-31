@@ -13,10 +13,14 @@ import {
 import { fetchCover } from './covers.js';
 import { $, esc, toast, confirmAction, openSheet } from './ui.js';
 import { refreshAchievements } from './achievements.js';
+import { adornoDeLogro } from './repisa-core.js';
+import { quitar as quitarDeLaRepisa } from './repisa.js';
 import { renderPet, petLibrosEnCurso } from './pet.js';
 import { agentOffered, bookBrief, isDenied } from './agent.js';
 import { allShelves, shelvesOfBook, shelfCounts, toggleBookShelf } from './shelves.js';
 import { renderQuotes } from './quotesui.js';
+import { renderPlaylist } from './playlist.js';
+import { botonMapa } from './personajesui.js';
 import { quoteCount } from './quotes.js';
 import { celebrateFinished } from './finished.js';
 import { visibilityLabel } from './reviews-core.js';
@@ -28,6 +32,7 @@ import { lectorasDe } from './social.js';
 import { alsoRead, porQueTexto, encabezado } from './alsoread-core.js';
 import { ico } from './icons.js';
 import { lomoHtml } from './lomo.js';
+import { separadorAsoma, separadorAlLado, renderSeparador } from './separadoresui.js';
 
 const STATUS_LABEL = {
   read: 'Leído', reading: 'Leyendo', pending: 'Pendiente',
@@ -156,6 +161,7 @@ function renderLeyendoAhora() {
               <span class="progress-pct">${pct}%</span>
             </div>
           </div>
+          ${separadorAlLado(l.id)}
         </div>`;
   }).join('')}
     </div>`;
@@ -309,6 +315,7 @@ export function renderLib() {
          de tus propios libros, sin red y sin gastar nada. */
       `<button class="btn-ghost full" onclick="openRecs()">${ico('marcador')} Qué leer después</button>`,
       `<button class="btn-ghost full" onclick="openDuel()">${ico('balanza')} ¿Cuál primero?</button>`,
+      `<button class="btn-ghost full" onclick="openSeparadores()">${ico('separador')} Separadores</button>`,
       /* Y salir de casa, que también es parte de leer: dónde ir a leer
          un rato y dónde comprar el siguiente. */
       '<button class="btn-ghost full" onclick="openDondeLeer()">☕ Dónde leer y comprar libros</button>',
@@ -460,7 +467,8 @@ export function setStatus(id, status) {
 
   /* Un logro que se consigue en silencio no motiva a nadie. */
   for (const a of refreshAchievements()) {
-    toast(`${a.icon}  ${a.name}${a.unlocksTheme ? ' · desbloqueaste un tema' : ''}`);
+    const premio = adornoDeLogro(a.id);
+    toast(`${a.icon}  ${a.name}${a.unlocksTheme ? ' · desbloqueaste un tema' : ''}${premio ? ` · ganaste «${premio.name}» para tu repisa` : ''}`);
   }
 
   /* Terminar un libro es el momento de mayor intención de la app.
@@ -534,7 +542,7 @@ export async function openDetail(id) {
          que había en ella. Ahora está de pie, entero, y a su lado los
          datos; como la portadilla de un libro de verdad. -->
     <div class="detail-portadilla">
-      <div class="detail-libro">${coverMarkup(book)}</div>
+      <div class="detail-pie">${separadorAsoma(id)}<div class="detail-libro">${coverMarkup(book)}</div></div>
       <div class="detail-ficha">
         <div class="detail-title">${esc(book.title)}</div>
         <div class="detail-author">${esc(book.author)}</div>
@@ -566,6 +574,10 @@ export async function openDetail(id) {
         ${ico('marcador')} ${pinned ? 'Fijado a ' + pinned + ' · toca para soltar' : 'Fijar a ' + book.month + ' para que el plan no lo mueva'}
       </button>` : ''}
 
+      ${botonMapa(id)}
+
+      ${renderSeparador(id)}
+
       <div class="section-heading"><span class="section-heading-text">Estanterías</span></div>
       <div class="shelf-picker">
         ${allShelves().map((sh) => `
@@ -577,6 +589,8 @@ export async function openDetail(id) {
       </div>
 
       ${renderQuotes(id)}
+
+      ${renderPlaylist(id)}
 
       ${agentOffered() ? renderBrief(id) : ''}
 
@@ -800,6 +814,7 @@ export async function deleteBook(id) {
     confirmLabel: 'Eliminar', danger: true,
   });
   if (!yes) return;
+  quitarDeLaRepisa(id);      // y de la copia del perfil, si se ve
   removeBook(id);
   $('detail-overlay').classList.remove('open');
   refreshAll();

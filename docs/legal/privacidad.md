@@ -1,7 +1,7 @@
 # Política de privacidad
 
 **Library**
-Última actualización: 6 de septiembre de 2026
+Última actualización: 31 de diciembre de 2026
 
 ---
 
@@ -37,6 +37,7 @@ En tu cuenta se guarda lo que vas registrando:
 - Tus **notas y entradas de blog**.
 - Tus estanterías, tus metas de lectura y los días que has leído.
 - El tema visual que has elegido.
+- Tu **repisa**: qué libros y adornos pusiste y dónde, las **fotos de tus libros** (portada, lomo y parte de atrás) si las haces, y los colores de post-it de cada libro. De cada foto se guarda **solo el libro recortado**; lo que hay alrededor se queda en tu teléfono.
 
 **Todo esto es privado por defecto.** Vive en un espacio de tu cuenta al que no accede ninguna otra usuaria.
 
@@ -47,6 +48,7 @@ Cuando publicas algo, se hace una **copia** en un sitio distinto, con lo justo p
 | Si publicas… | Se copia… | Lo ve… |
 |---|---|---|
 | Tu perfil público | nombre, @usuario, bio, ciudad, y las secciones que elijas | cualquiera con el link |
+| Tu repisa | cómo la armaste, el título y el autor de los libros puestos, las fotos que se ven en ella, los adornos y los post-its. Viene **apagada** | cualquiera que entre a tu perfil, tenga cuenta o no; si tu cuenta es privada, solo quien te sigue |
 | Una reseña | el texto, el libro y la puntuación | quien tenga la app |
 | Actividad de lectura | qué empezaste o terminaste | quien te sigue |
 | Una entrada de blog | según elijas: solo tú, quien te sigue, o cualquiera | según elijas |
@@ -98,9 +100,9 @@ Si reportas o bloqueas a alguien, guardamos ese reporte o ese bloqueo. **Los rep
 
 Es donde vive la aplicación: la autenticación y la base de datos. Google actúa como encargado del tratamiento. Sus servidores están en la Unión Europea y en Estados Unidos según la configuración del proyecto.
 
-### DeepSeek — **y esto conviene leerlo**
+### Claude (Anthropic) — **y esto conviene leerlo**
 
-El asistente de IA usa **DeepSeek**, cuyo procesamiento ocurre **en servidores situados en China**.
+El asistente de IA usa **Claude**, de **Anthropic**, una empresa de Estados Unidos. Anthropic guarda los datos **en Estados Unidos** y puede procesarlos también en otros países de Europa, Asia y en Australia. Según sus condiciones, borra lo que recibe y lo que contesta en un máximo de 30 días, salvo que la ley le obligue a guardarlo o que detecte un uso que incumple sus normas.
 
 **El asistente no se enciende solo.** La primera vez que algo va a usarlo, la app te pregunta, y hasta que digas que sí no sale nada. Puedes decir que no y toda la app sigue funcionando igual.
 
@@ -109,6 +111,7 @@ Lo que se le manda, exactamente:
 | Cuando pides… | Sale de la app… |
 |---|---|
 | «¿Me lo leo?» | el título y el autor de ese libro, y nada más |
+| Árbol de personajes | título y autor de ese libro; el servidor busca con ellos el libro en Wikipedia |
 | «Qué leer después» | hasta 25 títulos y autores que marcaste como leídos con su puntuación, y hasta 25 pendientes |
 | Identificar una portada | el texto que el móvil lee de la foto, y solo si ningún catálogo reconoció el libro |
 | Ordenar mis notas | las notas que elijas, tal como las escribiste |
@@ -118,19 +121,24 @@ Lo que se le manda, exactamente:
 
 > **Sobre hablar con la mascota.** Es el único sitio donde sale de la app un texto que
 > escribes libremente, así que conviene decirlo claro: lo que le escribas a la mascota se
-> consulta con DeepSeek. **No** se manda tu nombre, ni el nombre que le hayas puesto a
-> ella, ni tus notas, ni tus reseñas. La conversación **no se guarda en ninguna parte**:
+> consulta con Claude. **No** se manda tu nombre, ni el nombre que le hayas puesto a
+> ella, ni tus notas, ni tus reseñas. La conversación **no la guardamos en ninguna parte**:
 > vive solo mientras la pantalla está abierta y desaparece al cerrarla — ni en nuestros
-> servidores, ni en tu móvil. Como el resto del asistente, hay que activarlo a mano y se
+> servidores, ni en tu móvil. Anthropic sí puede conservar lo que recibe durante el plazo
+> de arriba. Como el resto del asistente, hay que activarlo a mano y se
 > puede apagar cuando quieras en Ajustes.
 
-Las peticiones pasan por un servidor propio (Cloudflare Workers) que añade la clave y aplica los límites de uso; DeepSeek no recibe ningún identificador tuyo.
+Las peticiones pasan por un servidor propio (Cloudflare Workers) que añade la clave y aplica los límites de uso; Anthropic no recibe ningún identificador tuyo.
 
-> **Si estás en la Unión Europea**, esa transferencia a China tiene implicaciones bajo el RGPD que conviene que conozcas. Puedes usar la app entera sin activar el asistente.
+> **Si estás en la Unión Europea**, lo que le mandes al asistente sale de ella y se guarda en Estados Unidos, y eso tiene implicaciones bajo el RGPD que conviene que conozcas. Puedes usar la app entera sin activar el asistente.
 
 ### OpenLibrary y Google Books
 
 Cuando buscas un libro o escaneas un código de barras, se consulta **OpenLibrary** y, si no aparece, **Google Books**. Se les manda **el término que buscaste o el código del libro**. No se les manda nada tuyo.
+
+### La música de cada libro
+
+La playlist de un libro se abre en una página con link propio, que solo dice de qué libro es: **no lleva nada tuyo**. Si tocas una canción se abre la app de música que elijas: a partir de ahí valen las condiciones de cada una.
 
 ### Cloudflare
 
@@ -167,4 +175,4 @@ Si cambia algo que afecte a lo que se recoge o a con quién se comparte, se avis
 
 ---
 
-*Este documento describe lo que la aplicación hace de verdad, contrastado con su código. No sustituye a una revisión legal: antes de publicar en tiendas, y especialmente antes de operar en la Unión Europea con la transferencia a China descrita arriba, conviene que lo revise alguien con formación jurídica.*
+*Este documento describe lo que la aplicación hace de verdad, contrastado con su código. No sustituye a una revisión legal: antes de publicar en tiendas, y especialmente antes de operar en la Unión Europea con la transferencia a Estados Unidos descrita arriba, conviene que lo revise alguien con formación jurídica.*

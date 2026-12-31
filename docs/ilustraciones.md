@@ -480,6 +480,32 @@ que ocho son buenas y dos flojas se notan más que si no hubiera ninguna.
 
 ---
 
+## El árbol de personajes
+
+Los retratos, el árbol y la corona de `img/arbol/` se hicieron en ChatGPT el 31
+de diciembre de 2026, todos en la misma conversación para que salgan de la misma
+mano. El bloque de estilo es el de las tarjetas, llevado a sepia:
+
+> Ilustración de libro álbum en acuarela con línea de tinta suave, pintada a
+> mano, grano de papel visible, luz de vela, en tonos SEPIA cálidos, como un
+> álbum de familia antiguo. Cada retrato es un busto dentro de un óvalo de papel
+> crema. Personas inventadas, rasgos muy distintos entre sí. PNG con FONDO
+> TRANSPARENTE. Sin texto, sin letras, sin números, sin firma.
+
+Son tres láminas de 4 × 4 recortadas a 168 px:
+
+- `f1`–`f16` mujeres y `m1`–`m16` hombres, de cuatro en cuatro por edad: niñez,
+  juventud, adultez y vejez. `repartirCaras` cuenta con ese orden.
+- los seres: caballo, dragón, tortuga, león, lobo, cabra, ave, perro, gato,
+  gnomo, hada, centauro, criatura, mago, fantasma y grupo.
+
+**Un retrato no dice cómo es el personaje.** Son caras inventadas que se reparten
+para no confundir a dos personas; la app lo aclara al pie del árbol. No se dibuja
+a nadie como sale en una película o en una portada.
+
+`raiz.webp` es el árbol que nace del libro; `corona.webp`, el aro de hojas del
+protagonista. Las ramas que unen a la gente las dibuja la app.
+
 ## Las tarjetas para compartir · `img/tarjeta/`
 
 Encargadas a ChatGPT el 31 de diciembre de 2026, en una sola conversación para
@@ -505,3 +531,41 @@ sin fondo.
 | `logro-<id>` | un dibujo por logro | el `id` es el de `src/achievements.js` |
 
 Un logro sin dibujo no rompe nada: su medalla lleva el emoji.
+
+---
+
+## Los separadores · `img/separadores/`
+
+Encargados a ChatGPT el 31 de diciembre de 2026, en una sola conversación y de a
+dos por imagen (1024 × 1536, separados por una línea blanca). Se recortan a
+560 × 1641, que a 43 × 126 mm salen a unos 300 puntos por pulgada: aguantan papel.
+
+El estilo que se repite en cada encargo:
+
+```
+Ilustración de libro álbum en acuarela con línea de tinta suave, pintada a
+mano, grano de papel visible, colores cálidos y ricos, luz de vela, mucho
+detalle, composición pensada para un formato muy vertical. Sin texto, sin
+letras, sin números, sin firma. Diseños y personajes originales, que no se
+parezcan a ninguna película, serie, libro ni marca.
+```
+
+Los nombres y el orden de cada temática están en `src/separadores-core.js`. En
+`mini/` va la misma lámina pequeña, que es la que se ve en las listas.
+
+---
+
+## Los botones de la página de la playlist · `img/playlist/`
+
+Encargados a ChatGPT el 31 de diciembre de 2026, en una sola conversación y con
+el estilo de siempre: acuarela con línea de tinta suave, grano de papel, luz de
+vela, sin letras.
+
+| Ficheros | Qué es |
+|---|---|
+| `funda-1` verde, `funda-2` rosa, `funda-3` burdeos | funda de disco entelada: Spotify, Apple Music y YouTube Music |
+| `disco-1`…`disco-3` | el disco de cada funda; asoma cuando está escogida |
+| `compartir` | la placa del botón de compartir; el texto lo pone `api/_pagina.js` |
+
+Los adornos (helecho, lira, gramófono) son nuestros: no se usa el logotipo de
+ninguna app.

@@ -18,7 +18,7 @@ Las respuestas exactas para rellenar la **App Privacy** de la App Store y el
 | Tercero | Para qué | Dónde procesa | Recibe datos de la usuaria |
 |---|---|---|---|
 | **Firebase** (Google) | autenticación y base de datos | UE / EE. UU. | sí: correo, nombre, y todo lo que guarda la app |
-| **DeepSeek** | el asistente de IA | **China** | solo títulos y autores, o las notas que ella elija |
+| **Claude** (Anthropic) | el asistente de IA | **guarda en EE. UU.**; puede procesar en otros países | solo títulos y autores, o las notas que ella elija |
 | **Cloudflare Workers** | servidor intermedio del asistente y caché | red global | no: añade la clave y aplica límites |
 | **OpenLibrary** | datos de libros | EE. UU. | no: solo el término buscado o el ISBN |
 | **Google Books** | datos de libros, como respaldo | EE. UU. | no: solo el término buscado o el ISBN |
@@ -49,7 +49,7 @@ Las respuestas exactas para rellenar la **App Privacy** de la App Store y el
 
 | Dato | ¿Se recoge? | ¿Vinculado? | ¿Rastreo? | Uso |
 |---|---|---|---|---|
-| Fotos | **Sí**: la foto del ejemplar, solo si publica un libro para intercambio | **Sí** | No | Funcionalidad de la app |
+| Fotos | **Sí**: la foto del ejemplar, solo si publica un libro para intercambio, y las de los libros de su repisa, solo si las hace | **Sí** | No | Funcionalidad de la app |
 | Contenido de audio | No | — | — | — |
 | Mensajes | **Sí**: los del chat de intercambio | **Sí** | No | Funcionalidad de la app |
 | Otro contenido | **Sí**: libros, reseñas, citas, notas, entradas de blog | **Sí** | No | Funcionalidad de la app |
@@ -137,7 +137,7 @@ Código: `store.js` · `deleteAllUserData` y `auth.js` · `deleteAccount`.
 |---|---|---|---|---|
 | Fotos | Sí | Sí | Opcional | Funciones de la app |
 
-Solo la foto del ejemplar que se ofrece para intercambio, y solo si se sube una. La ven quienes miran esa publicación.
+La foto del ejemplar que se ofrece para intercambio, si se sube una; la ven quienes miran esa publicación. Y las fotos de los libros de la repisa, si se hacen: son privadas, salvo que se encienda «Mi repisa» en el perfil, que viene apagado.
 
 ### Mensajes
 
@@ -168,7 +168,7 @@ Información financiera, salud y forma física, contactos, calendario, SMS, hist
 
 # Lo que hay que declarar sí o sí
 
-## 1. DeepSeek procesa en China
+## 1. Claude (Anthropic) guarda los datos en Estados Unidos
 
 **Hay que declararlo**, tanto en la política de privacidad como al responder sobre terceros.
 
@@ -176,6 +176,7 @@ Información financiera, salud y forma física, contactos, calendario, SMS, hist
 - Lo que sale: **títulos y autores de libros**, o **las notas que la usuaria elija** para ordenar. Está enumerado en `agent.js` · `WHAT_WE_SEND`.
 - **Nunca** sale su correo, su nombre, su ciudad ni sus mensajes.
 - No se manda ningún identificador: las peticiones pasan por un Worker propio.
+- **Ojo con el respaldo**: `worker/index.js` vuelve a DeepSeek (China) si el Worker se queda sin `ANTHROPIC_API_KEY`. Si eso pasara, la política dejaría de ser cierta y habría que cambiarla antes.
 
 ## 2. Debe cuadrar con lo que dice la app
 
@@ -184,13 +185,13 @@ El aviso que se enseña al activar el asistente (historia #61) dice lo mismo que
 Sitios que tienen que decir lo mismo:
 
 - `src/agent.js` → `WHAT_WE_SEND`
-- `docs/legal/privacidad.md` → sección de DeepSeek
+- `docs/legal/privacidad.md` → sección de Claude
 - esta ficha
 - las respuestas en App Store Connect y Play Console
 
 ## 3. Antes de lanzar en la Unión Europea
 
-La transferencia a China tiene implicaciones bajo el RGPD. **Conviene revisarlo con alguien con formación jurídica antes de publicar allí.** Una salida posible es no ofrecer el asistente en la UE hasta tenerlo resuelto; la app no depende de él.
+La transferencia a Estados Unidos tiene implicaciones bajo el RGPD. **Conviene revisarlo con alguien con formación jurídica antes de publicar allí.** Una salida posible es no ofrecer el asistente en la UE hasta tenerlo resuelto; la app no depende de él.
 
 ---
 

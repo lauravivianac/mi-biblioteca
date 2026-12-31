@@ -234,7 +234,7 @@ ok('sin uid, null', publicProfileDoc({ username: 'laura', name: 'Laura' }) === n
 /* ── LAS SECCIONES ───────────────────────────────────────────── */
 
 grupo('LAS SECCIONES');
-ok('hay ocho', SECCIONES.length === 8);
+ok('hay nueve', SECCIONES.length === 9);
 ok('todas tienen id, etiqueta y pista', SECCIONES.every((s) => s.id && s.label && s.hint));
 ok('las de la tarjeta se ven por defecto',
   IDS_SECCION.filter((id) => !esOpt(id)).every((id) => seccionVisible({}, id)));
