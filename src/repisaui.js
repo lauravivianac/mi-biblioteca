@@ -22,8 +22,7 @@ import {
   misAdornos, revisarGente, fotosDe, fotoLista, guardarFoto, subirPendientes,
   postitsDe, guardarPostits, seVe, mostrarEnPerfil, repisaDe, fotoPublicada,
 } from './repisa.js';
-import { muebleHtml, cosaHtml, caraHtml, banderitas, lugar, medir } from './repisa-dibujo.js';
-import { dibujoAdorno } from './adornos.js';
+import { muebleHtml, cosaHtml, caraHtml, banderitas, lugar, medir, dibujoAdorno, COLOR_TELA } from './repisa-dibujo.js';
 import { abrirFoto, girarFoto, enderezar } from './enderezar.js';
 import { openDetail } from './views.js';
 
@@ -35,7 +34,7 @@ let mirada = false;          // ¿ya se miró, en esta visita, si hay premios nu
 const ficha = (id) => {
   const b = findBook(id) || {};
   return {
-    title: b.title, author: b.author, tela: ranuraDe(b.genre || b.title),
+    title: b.title, author: b.author, tela: ranuraDe(b.title),
     ...medidasLibro(b, entry(id).fotos), cover: coverOf(id) || '', postits: postitsDe(id),
   };
 };
@@ -52,7 +51,7 @@ export function renderRepisa() {
   revisarGente().then(() => {
     const nuevos = refreshAchievements().map((a) => adornoDeLogro(a.id)).filter(Boolean);
     if (!nuevos.length) return;
-    toast(`Ganaste ${nuevos.map((a) => `«${a.name}»`).join(' y ')} para tu repisa`);
+    toast(`Ganaste para tu repisa: ${nuevos.map((a) => a.name.toLowerCase()).join(', ')}`);
     pintar();
   });
 }
@@ -492,7 +491,7 @@ async function paleta() {
   if (!px) {
     const lienzo = document.createElement('canvas'); lienzo.width = 1; lienzo.height = 1;
     const y = lienzo.getContext('2d');
-    y.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(`--tela-${l.tela}`).trim() || 'gray';
+    y.fillStyle = COLOR_TELA[l.tela - 1];
     y.fillRect(0, 0, 1, 1);
     px = y.getImageData(0, 0, 1, 1).data;
   }

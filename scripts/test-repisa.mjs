@@ -9,7 +9,7 @@ import {
   medidasLibro, caraDe, huella, girar, inclinar, idAdorno, adornoDe, adornoDeLogro,
   limpiarPostits, paletaDe, proponerPostits, mueblePublico, leerMueble,
 } from '../src/repisa-core.js';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 let malas = 0; let buenas = 0;
 const ok = (que, bien) => {
@@ -110,8 +110,10 @@ ok('y si todo cabía, nada se mueve', JSON.stringify(enSuSitio(pila, 1).items) =
 grupo('ADORNOS');
 const logros = readFileSync(new URL('../src/achievements.js', import.meta.url), 'utf8');
 ok('cada premio cuelga de un logro que existe', ADORNOS.every((a) => a.logro === null || logros.includes(`id: '${a.logro}'`)));
-const dibujos = readFileSync(new URL('../src/adornos.js', import.meta.url), 'utf8');
-ok('y cada uno tiene su dibujo', ADORNOS.every((a) => new RegExp(`^  ${a.id}:`, 'm').test(dibujos)));
+const hay = (n) => existsSync(new URL(`../img/repisa/${n}.webp`, import.meta.url));
+ok('y cada uno tiene su dibujo', ADORNOS.every((a) => hay(a.id)));
+ok('y cada madera el suyo', MADERAS.every((m) => ['hueco', 'cornisa', 'zocalo'].every((p) => hay(`${p}-${m.id}`))));
+ok('y cada una de las ocho telas', [1, 2, 3, 4, 5, 6, 7, 8].every((n) => hay(`lomo-${n}`) && hay(`tapa-${n}`)));
 ok('la vela se gana con el tomo de 500', adornoDeLogro('tomo-500').id === 'vela');
 ok('la plantita, haciendo una amistad', adornoDeLogro('primera-amistad').id === 'planta');
 ok('un adorno no se confunde con un libro', adornoDe(idAdorno('vela')).id === 'vela' && adornoDe('seed-3') === null);

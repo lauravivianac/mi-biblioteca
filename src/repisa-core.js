@@ -25,7 +25,7 @@ import { ranuraDe } from './lomo.js';
 
 export const ANCHO = 300;          // el hueco de una balda
 export const ALTO = 150;
-export const TABLA = 11;           // el grueso de la tabla
+export const TABLA = 16.5;         // el grueso de la tabla, el del dibujo
 export const PASO = ALTO + TABLA;  // de una balda a la siguiente
 export const MAX_BALDAS = 12;
 
@@ -49,18 +49,19 @@ export const CARAS = [
     la app o suscribirte a otra account.»
 
    PARA AÑADIR UNO: una línea aquí con el logro del que cuelga (los de
-   src/achievements.js) y su dibujo en src/adornos.js. Nada más.
+   src/achievements.js) y su dibujo en img/repisa/<id>.webp. El ancho y
+   el alto llevan la proporción del dibujo, que ya viene recortado.
    `logro: null` es el que viene puesto de regalo, para que la repisa no
    empiece pelada. */
 export const ADORNOS = [
-  { id: 'gato', name: 'Gatito', w: 40, h: 50, logro: null },
-  { id: 'vela', name: 'Vela', w: 30, h: 66, logro: 'tomo-500' },
-  { id: 'planta', name: 'Plantita', w: 54, h: 78, logro: 'primera-amistad' },
-  { id: 'velita', name: 'Velita de frasco', w: 36, h: 40, logro: 'primera-cuenta' },
-  { id: 'taza', name: 'Taza', w: 42, h: 36, logro: 'primer-libro' },
-  { id: 'flores', name: 'Florero', w: 46, h: 86, logro: 'primera-resena' },
-  { id: 'globo', name: 'Globo terráqueo', w: 56, h: 76, logro: 'cinco-generos' },
-  { id: 'trofeo', name: 'Trofeo', w: 46, h: 60, logro: 'diez-libros' },
+  { id: 'gato', name: 'Gatito', w: 54, h: 73, logro: null },
+  { id: 'vela', name: 'Vela', w: 49, h: 80, logro: 'tomo-500' },
+  { id: 'planta', name: 'Plantita', w: 80, h: 78, logro: 'primera-amistad' },
+  { id: 'velita', name: 'Velita de frasco', w: 42, h: 48, logro: 'primera-cuenta' },
+  { id: 'taza', name: 'Taza', w: 46, h: 64, logro: 'primer-libro' },
+  { id: 'flores', name: 'Florero', w: 72, h: 110, logro: 'primera-resena' },
+  { id: 'globo', name: 'Globo terráqueo', w: 61, h: 95, logro: 'cinco-generos' },
+  { id: 'trofeo', name: 'Trofeo', w: 59, h: 75, logro: 'diez-libros' },
 ];
 
 const entre = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -337,7 +338,7 @@ export function mueblePublico({ uid, repisa = {}, cosas = [], at = Date.now() } 
         ...lugar,
         title: texto(c.libro?.title, 120),
         author: texto(c.libro?.author, 80),
-        tela: ranuraDe(c.libro?.genre || c.libro?.title),
+        tela: ranuraDe(c.libro?.title),
         ...m,
         /* La portada de catálogo es una dirección pública; una foto
            guardada como portada NO se manda por aquí. */
