@@ -246,6 +246,12 @@ export function mirarA(id, centrar = true) {
     ${p.quien ? `<p class="arbol-ficha-quien">${esc(p.quien)}</p>` : ''}
     ${suyos.length ? `<ul class="arbol-suyos">${suyos.map((l) => `
       <li><span class="arbol-punto" data-clase="${l.clase}"></span>${esc(l.otro.corto || l.otro.nombre)}, ${esc(l.dice)}</li>`).join('')}</ul>` : ''}`;
+  /* Que la ficha pegada abajo no tape justo a quien se abrió. */
+  if (centrar) {
+    const tapa = corre.querySelector(`[data-id="${id}"]`).getBoundingClientRect().bottom
+      - $('mapa-ficha').getBoundingClientRect().top;
+    if (tapa > 0) $('mapa-sheet').scrollTop += tapa + 14;
+  }
 }
 
 /* ── LA LISTA, PARA BUSCAR UN NOMBRE ─────────────────────────── */
