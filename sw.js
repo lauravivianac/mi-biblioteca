@@ -33,7 +33,7 @@ const SHELL = [
   './src/habito-core.js', './src/habitoui.js',
   './src/push-core.js', './src/avisosui.js',
   './src/repisa-core.js', './src/repisa.js', './src/repisaui.js', './src/repisa-dibujo.js',
-  './src/adornos.js', './src/enderezar.js',
+  './src/enderezar.js',
 ];
 
 self.addEventListener('install', (e) => {
