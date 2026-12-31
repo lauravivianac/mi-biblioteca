@@ -227,6 +227,9 @@ export async function loadMyBlocks() {
   } catch (e) {
     console.warn('No se pudo leer la lista de bloqueadas:', e);
   }
+  /* Quien tenga una conversación en pantalla se entera de que cambió la
+     lista y la vuelve a pintar, sin que este módulo sepa quién es. */
+  document.dispatchEvent(new Event('bloqueos'));
   return cache;
 }
 

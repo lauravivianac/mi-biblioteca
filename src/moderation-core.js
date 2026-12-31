@@ -121,7 +121,7 @@ export const MOTIVOS = [
   { id: 'otro', label: 'Otra cosa' },
 ];
 
-export const TIPOS_REPORTABLES = ['perfil', 'comentario', 'resena', 'intercambio'];
+export const TIPOS_REPORTABLES = ['perfil', 'comentario', 'resena', 'intercambio', 'grupo'];
 
 /**
  * El parte que llega a la cola de revisión.

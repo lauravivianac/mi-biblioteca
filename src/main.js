@@ -36,6 +36,8 @@ import * as shelvesui from './shelvesui.js';
 import * as habitoui from './habitoui.js';
 import * as avisosui from './avisosui.js';
 import * as postsui from './postsui.js';
+import * as gruposui from './gruposui.js';
+import { olvidarGrupos } from './grupos.js';
 import { loadMyBlocks } from './moderation.js';
 import { setConsentPrompt } from './agent.js';
 import { $, backdropClose, closeSheet } from './ui.js';
@@ -54,7 +56,7 @@ function nav(view, el) {
   if (view === 'plan') views.renderPlan();
   if (view === 'biblioteca') views.renderLib();
   if (view === 'tracker') views.renderTracker();
-  if (view === 'feed') feedui.renderFeed();
+  if (view === 'feed') { gruposui.renderGrupos(); feedui.renderFeed(); }
   if (view === 'trueque') exploreui.renderTrueque();
 }
 
@@ -82,14 +84,14 @@ setConsentPrompt(screens.ensureAgentConsent);
    cosas sin importarlo — lo importa él a su vez y sería una vuelta
    cerrada. Se enchufan aquí, por lo mismo que la línea de arriba. */
 onReadingDay(sincronizarPush);
-onDeleteUserData(olvidarPush);
+onDeleteUserData(() => Promise.all([olvidarPush(), olvidarGrupos()]));
 
 Object.assign(window, {
   nav, closeSheet,
   ...addbook, ...quotesui, ...finished, ...gapsui, ...duel, ...yearui, ...shareui,
   ...profileui, ...socialui, ...inviteui, ...feedui, ...commentsui, ...swapui,
   ...exploreui, ...chatui, ...postsui, ...lugaresui, ...shelvesui, ...habitoui, ...avisosui,
-  ...petchat, ...petask,
+  ...petchat, ...petask, ...gruposui,
   ...instalar,
   closeStore: (e) => backdropClose(e, 'store-overlay'),
   closeRecs: (e) => backdropClose(e, 'recs-overlay'),

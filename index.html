@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="./styles/worlds.css">
 <link rel="stylesheet" href="./styles/ui.css">
 <link rel="stylesheet" href="./styles/pet.css">
+<link rel="stylesheet" href="./styles/grupos.css">
 
 <script>
 /* Pinta el tema guardado ANTES del primer pintado.
@@ -358,6 +359,7 @@
 
     <!-- FEED DE AMISTADES -->
     <div class="view" id="view-feed">
+      <div id="grupos-slot"></div>
       <p class="planner-lede">Lo que están leyendo las personas que sigues.</p>
       <div id="feed-body"></div>
     </div>
@@ -685,6 +687,37 @@
     <button class="sheet-close" onclick="closeSheet('comments-overlay')" aria-label="Cerrar">✕</button>
     <div class="sheet-title">Comentarios</div>
     <div id="comments-body"></div>
+  </div>
+</div>
+
+<!-- GRUPOS DE LECTURA · los pinta src/gruposui.js
+     Tres hojas y no una: la lista, un grupo, y lo que se hace con él
+     (crearlo, invitar, el menú de una persona). Van apiladas, así que
+     cerrar una deja donde estabas. -->
+<div class="overlay" id="grupos-overlay" onclick="closeGrupos(event)">
+  <div class="sheet sheet-alta">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeGrupos()" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Grupos de lectura</div>
+    <div id="grupos-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="grupo-overlay" onclick="closeGrupo(event)">
+  <div class="sheet sheet-alta">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeGrupo()" aria-label="Cerrar">✕</button>
+    <div class="sheet-title" id="grupo-titulo">Grupo</div>
+    <div id="grupo-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="grupomas-overlay" onclick="closeGrupoMas(event)">
+  <div class="sheet sheet-alta">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeGrupoMas()" aria-label="Cerrar">✕</button>
+    <div class="sheet-title" id="grupomas-titulo"></div>
+    <div id="grupomas-body"></div>
   </div>
 </div>
 

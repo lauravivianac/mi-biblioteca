@@ -324,7 +324,9 @@ service cloud.firestore {
                     && (noticeId == 'follow_' + request.auth.uid
                         || noticeId == 'comment_' + request.auth.uid
                         || noticeId == 'swapreq_' + request.auth.uid
-                        || noticeId == 'swapres_' + request.auth.uid)
+                        || noticeId == 'swapres_' + request.auth.uid
+                        || noticeId == 'grupo_' + request.auth.uid
+                        || noticeId == 'permiso_' + request.auth.uid)
                     && userId != request.auth.uid;
 
       /* La dueña, para marcarlo leído; y quien lo dejó, para
@@ -341,7 +343,9 @@ service cloud.firestore {
                         && (noticeId == 'follow_' + request.auth.uid
                             || noticeId == 'comment_' + request.auth.uid
                             || noticeId == 'swapreq_' + request.auth.uid
-                            || noticeId == 'swapres_' + request.auth.uid));
+                            || noticeId == 'swapres_' + request.auth.uid
+                            || noticeId == 'grupo_' + request.auth.uid
+                            || noticeId == 'permiso_' + request.auth.uid));
 
       allow delete: if isOwner(userId)
                     || (request.auth != null
@@ -774,6 +778,218 @@ service cloud.firestore {
       // Al volverla privada, o al borrarla, la copia se va.
       allow delete: if request.auth != null
                     && (noHayNada() || resource.data.uid == request.auth.uid);
+    }
+
+    /* ── GRUPOS DE LECTURA ────────────────────────────────────
+       Un grupo, un libro y la gente que lo lee a la vez. Hay de dos
+       clases y NO SE PUEDE PASAR DE UNA A OTRA: quien entró a un grupo
+       cerrado contando lo que cuenta entre amistades no puede
+       descubrir un día que lo lee cualquiera.
+
+         · con invitación — invita solo quien lo creó, y solo a quien YA
+           LE SIGUE. Seguir es un gesto de la persona invitada, así que
+           una desconocida no puede ni mandarte la invitación.
+         · abierto — lo encuentra y entra cualquiera con cuenta.
+
+       LA CUENTA DE ALGUIEN MENOR no entra a un grupo abierto ni crea
+       uno sin el permiso, grupo a grupo, de la persona adulta que la
+       cuida. Se comprueba aquí y no solo en la pantalla, porque la
+       pantalla se puede saltar.
+
+       NO HAY MENSAJES ENTRE DOS: lo que se escribe lo lee el grupo
+       entero, que es lo que evita que nadie se quede a solas con una
+       niña por aquí. */
+
+    /* QUÉ CUENTAS SON DE ALGUIEN MENOR, Y QUIÉN LAS CUIDA. El documento
+       solo guarda los dos uid: ni nombre, ni edad.
+
+       Es una puerta de un solo sentido a propósito: la abre la propia
+       cuenta, y solo la persona adulta la quita. Si no, el permiso se
+       saltaría borrando el documento. */
+    match /cuidados/{menorId} {
+      allow read: if request.auth != null
+                  && (request.auth.uid == menorId || resource.data.adulto == request.auth.uid);
+      allow create: if isOwner(menorId)
+                    && request.resource.data.keys().hasOnly(['menor', 'adulto', 'at'])
+                    && request.resource.data.menor == menorId
+                    && request.resource.data.adulto is string
+                    && request.resource.data.adulto != menorId;
+
+      /* La adulta dice «no soy yo» y el hueco queda libre; solo
+         entonces la cuenta puede nombrar a otra. */
+      allow update: if request.auth != null
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adulto'])
+                    && ((resource.data.adulto == request.auth.uid
+                         && request.resource.data.adulto == '')
+                        || (request.auth.uid == menorId
+                            && resource.data.adulto == ''
+                            && request.resource.data.adulto is string
+                            && request.resource.data.adulto != menorId));
+      allow delete: if request.auth != null && resource.data.adulto == request.auth.uid;
+    }
+
+    function esMenor(userId) {
+      return exists(/databases/$(database)/documents/cuidados/$(userId));
+    }
+    function quienCuidaA(userId) {
+      return get(/databases/$(database)/documents/cuidados/$(userId)).data.adulto;
+    }
+
+    /* El permiso para UN grupo. Lo pide la cuenta menor y solo lo
+       concede quien la cuida hoy. */
+    match /grupoPermisos/{permisoId} {
+      allow read: if request.auth != null
+                  && (resource.data.menor == request.auth.uid
+                      || resource.data.adulto == request.auth.uid);
+      allow create: if request.auth != null
+                    && permisoId == request.resource.data.grupoId + '_' + request.auth.uid
+                    && request.resource.data.keys().hasOnly(['grupoId', 'grupo', 'menor', 'adulto', 'estado', 'at'])
+                    && request.resource.data.menor == request.auth.uid
+                    && request.resource.data.estado == 'pedido'
+                    && request.resource.data.grupo.size() <= 60
+                    && request.resource.data.adulto != ''
+                    && request.resource.data.adulto == quienCuidaA(request.auth.uid);
+      allow update: if request.auth != null
+                    && request.auth.uid == quienCuidaA(resource.data.menor)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+                    && request.resource.data.estado == 'si';
+      allow delete: if request.auth != null
+                    && (noHayNada()
+                        || resource.data.menor == request.auth.uid
+                        || resource.data.adulto == request.auth.uid);
+    }
+
+    /* La invitación. Como la escribe en casa ajena quien invita, va
+       igual de apretada que los avisos: un documento por grupo y
+       persona, sin sitio para un mensaje escrito. */
+    match /grupoInvitaciones/{invId} {
+      allow read: if request.auth != null
+                  && (resource.data.para == request.auth.uid
+                      || resource.data.de == request.auth.uid);
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['grupoId', 'grupo', 'libro', 'de', 'para', 'fromName', 'fromUsername', 'at'])
+                    && request.resource.data.de == request.auth.uid
+                    && invId == request.resource.data.grupoId + '_' + request.resource.data.para
+                    && request.resource.data.grupo.size() <= 60
+                    && get(/databases/$(database)/documents/grupos/$(request.resource.data.grupoId)).data.duena == request.auth.uid
+                    && !(request.resource.data.para in get(/databases/$(database)/documents/grupos/$(request.resource.data.grupoId)).data.miembros)
+                    && exists(/databases/$(database)/documents/follows/$(request.resource.data.para + '_' + request.auth.uid))
+                    && !meBloqueo(request.resource.data.para);
+      allow update: if false;
+      allow delete: if request.auth != null
+                    && (noHayNada()
+                        || resource.data.para == request.auth.uid
+                        || resource.data.de == request.auth.uid);
+    }
+
+    match /grupos/{grupoId} {
+      function yo() { return request.auth.uid; }
+      function meInvitaron() {
+        return exists(/databases/$(database)/documents/grupoInvitaciones/$(grupoId + '_' + yo()));
+      }
+      function meDieronPermiso() {
+        return exists(/databases/$(database)/documents/grupoPermisos/$(grupoId + '_' + yo()))
+          && get(/databases/$(database)/documents/grupoPermisos/$(grupoId + '_' + yo())).data.estado == 'si';
+      }
+      function cambia(campos) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+      }
+      function datosValidos(d) {
+        return d.nombre is string && d.nombre.size() >= 3 && d.nombre.size() <= 60
+          && d.descripcion is string && d.descripcion.size() <= 300
+          && d.libro.title is string && d.libro.title.size() > 0 && d.libro.title.size() <= 200;
+      }
+
+      /* Entrar: añadirse una misma y no tocar nada más. */
+      function entro() {
+        return !(yo() in resource.data.miembros)
+          && !(yo() in resource.data.fuera)
+          && cambia(['miembros'])
+          && request.resource.data.miembros == resource.data.miembros.concat([yo()])
+          && request.resource.data.miembros.size() <= 50
+          && !meBloqueo(resource.data.duena)
+          && (resource.data.abierto == true
+              ? (!esMenor(yo()) || meDieronPermiso())
+              : meInvitaron());
+      }
+      /* Salir puede cualquiera, siempre. Si sale quien lo lleva, tiene
+         que dejar a alguien del grupo en su lugar. */
+      function salgo() {
+        return yo() in resource.data.miembros
+          && cambia(['miembros', 'duena'])
+          && request.resource.data.miembros == resource.data.miembros.removeAll([yo()])
+          && (resource.data.duena == yo()
+              ? request.resource.data.duena in request.resource.data.miembros
+              : request.resource.data.duena == resource.data.duena);
+      }
+      /* Quien lo lleva cambia los datos y puede sacar gente, pero no
+         meterla: para entrar hace falta que entre la persona. */
+      function loLlevo() {
+        return resource.data.duena == yo()
+          && cambia(['nombre', 'descripcion', 'libro', 'meta', 'miembros', 'fuera'])
+          && datosValidos(request.resource.data)
+          && yo() in request.resource.data.miembros
+          && resource.data.miembros.hasAll(request.resource.data.miembros)
+          && request.resource.data.fuera.hasAll(resource.data.fuera);
+      }
+
+      allow get: if request.auth != null
+                 && (resource.data.abierto == true
+                     || yo() in resource.data.miembros
+                     || meInvitaron());
+      allow list: if request.auth != null
+                  && (resource.data.abierto == true || yo() in resource.data.miembros);
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['nombre', 'descripcion', 'abierto', 'duena', 'miembros', 'fuera', 'libro', 'meta', 'at'])
+                    && datosValidos(request.resource.data)
+                    && request.resource.data.duena == yo()
+                    && request.resource.data.miembros == [yo()]
+                    && request.resource.data.fuera == []
+                    && request.resource.data.abierto is bool
+                    && (request.resource.data.abierto == false || !esMenor(yo()));
+      allow update: if request.auth != null && (entro() || salgo() || loLlevo());
+      // Se borra al irse la última persona, no antes: es de todas.
+      allow delete: if request.auth != null
+                    && resource.data.duena == yo()
+                    && resource.data.miembros.size() == 1;
+
+      function grupo() {
+        return get(/databases/$(database)/documents/grupos/$(grupoId)).data;
+      }
+      function soyDelGrupo() {
+        return request.auth != null && request.auth.uid in grupo().miembros;
+      }
+
+      /* Por dónde va cada quien. Solo lo ve el grupo. */
+      match /avances/{userId} {
+        allow read: if soyDelGrupo();
+        allow create, update: if isOwner(userId) && soyDelGrupo()
+                              && request.resource.data.keys().hasOnly(['uid', 'name', 'username', 'libro', 'pct', 'page', 'at'])
+                              && request.resource.data.uid == userId
+                              && request.resource.data.pct >= 0
+                              && request.resource.data.pct <= 100;
+        allow delete: if isOwner(userId) || (request.auth != null && grupo().duena == request.auth.uid);
+      }
+
+      /* Lo que se escribe. Lleva por dónde iba quien lo escribió, para
+         taparlo a quien va más atrás. No se edita, igual que los
+         comentarios: lo que ya se leyó o se reportó no puede cambiar. */
+      match /mensajes/{mensajeId} {
+        allow read: if soyDelGrupo();
+        allow create: if soyDelGrupo()
+                      && request.resource.data.keys().hasOnly(['uid', 'name', 'username', 'texto', 'libro', 'pct', 'at'])
+                      && request.resource.data.uid == request.auth.uid
+                      && request.resource.data.texto is string
+                      && request.resource.data.texto.size() > 0
+                      && request.resource.data.texto.size() <= 500
+                      && request.resource.data.pct >= 0
+                      && request.resource.data.pct <= 100;
+        allow update: if false;
+        allow delete: if request.auth != null
+                      && (noHayNada()
+                          || resource.data.uid == request.auth.uid
+                          || grupo().duena == request.auth.uid);
+      }
     }
 
     /* La colección `biblioteca` era de la época sin autenticación.
