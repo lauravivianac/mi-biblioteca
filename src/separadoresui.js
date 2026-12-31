@@ -14,7 +14,7 @@
 import { allBooks, findBook, entry, statusOf, updateEntry } from './store.js';
 import {
   TEMATICAS, SEPARADORES, PAPELES, POR_HOJA,
-  findSeparador, deTematica, imagenDe, repartir, hacerPdf,
+  findSeparador, deTematica, imagenDe, huecosDe, repartir, hacerPdf,
 } from './separadores-core.js';
 import { $, esc, toast, openSheet, closeSheet } from './ui.js';
 import { ico } from './icons.js';
@@ -26,8 +26,8 @@ let pdf = null;                 // la hoja ya hecha, lista para compartir
 
 const separadorDe = (bookId) => findSeparador(entry(bookId).separador);
 
-const mini = (id, cls = '') =>
-  `<img class="sep-img ${cls}" src="${imagenDe(id, { mini: true })}" alt="" loading="lazy" width="172" height="504">`;
+const mini = (id) =>
+  `<img class="sep-img" src="${imagenDe(id, { mini: true })}" alt="" loading="lazy" width="172" height="504">`;
 
 /* ── DENTRO DE OTRAS PANTALLAS ───────────────────────────────── */
 
@@ -158,7 +158,7 @@ function pintarHoja({ arriba = true } = {}) {
         <button class="chip ${papel === id ? 'active' : ''}" onclick="papelSeparadores('${id}')">${p.name}</button>`).join('')}
     </div>
     ${hojas.length ? `
-      <div class="sep-hoja" style="aspect-ratio:${PAPELES[papel].ancho}/${PAPELES[papel].alto}">
+      <div class="sep-hoja" style="aspect-ratio:${PAPELES[papel].ancho}/${PAPELES[papel].alto};padding-inline:${100 * huecosDe(papel)[0].x / PAPELES[papel].ancho}%">
         ${hojas[0].map((id) => mini(id)).join('')}
       </div>
       <div id="sep-hacer"><button class="btn-magic full" onclick="hacerHoja()">
@@ -206,7 +206,7 @@ export async function hacerHoja() {
   const comparte = Boolean(navigator.canShare?.({ files: [pdf] }));
   slot.innerHTML = `
     ${comparte ? `<button class="btn-magic full" onclick="compartirHoja()">Imprimir o guardar</button>
-      <p class="set-fineprint">Se abre el menú del celular: ahí está Imprimir.</p>` : ''}
+      <p class="set-fineprint sep-nota">Se abre el menú del celular: ahí está Imprimir.</p>` : ''}
     <button class="btn-ghost full" onclick="descargarHoja()">⤓ Descargar el PDF</button>`;
 }
 
