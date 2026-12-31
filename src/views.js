@@ -13,6 +13,7 @@ import {
 import { fetchCover } from './covers.js';
 import { $, esc, toast, confirmAction, openSheet } from './ui.js';
 import { refreshAchievements } from './achievements.js';
+import { adornoDeLogro } from './repisa-core.js';
 import { renderPet, petLibrosEnCurso } from './pet.js';
 import { agentOffered, bookBrief, isDenied } from './agent.js';
 import { allShelves, shelvesOfBook, shelfCounts, toggleBookShelf } from './shelves.js';
@@ -459,7 +460,8 @@ export function setStatus(id, status) {
 
   /* Un logro que se consigue en silencio no motiva a nadie. */
   for (const a of refreshAchievements()) {
-    toast(`${a.icon}  ${a.name}${a.unlocksTheme ? ' · desbloqueaste un tema' : ''}`);
+    const premio = adornoDeLogro(a.id);
+    toast(`${a.icon}  ${a.name}${a.unlocksTheme ? ' · desbloqueaste un tema' : ''}${premio ? ` · ganaste «${premio.name}» para tu repisa` : ''}`);
   }
 
   /* Terminar un libro es el momento de mayor intención de la app.

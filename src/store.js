@@ -376,6 +376,10 @@ export function removeBook(id) {
     state.books = state.books.filter((b) => b.id !== id);
     writeLS('custom', state.books.filter((b) => b.custom));
     if (state.uid) deleteDoc(doc(db, 'users', state.uid, 'books', id)).catch(() => {});
+    /* Y las fotos de su lomo y sus tapas (src/repisa.js), si las tenía. */
+    if (state.uid && state.entries[id]?.fotos) {
+      deleteDoc(doc(db, 'users', state.uid, 'fotos', id)).catch(() => {});
+    }
     delete state.entries[id];
     state.dirty.delete(id);
   } else {
@@ -890,9 +894,13 @@ export async function deleteAllUserData() {
      que las hace legibles. Por eso hay que ir a buscarlas: borrar la
      cuenta y dejar tus reseñas publicadas con tu nombre sería el peor
      fallo posible de esta historia. */
-  const [booksSnap, publicSnap] = await Promise.all([
+  const nada = () => ({ forEach: () => {} });
+  const [booksSnap, publicSnap, fotosSnap, repisaSnap] = await Promise.all([
     getDocs(collection(db, 'users', state.uid, 'books')),
-    getDocs(collection(db, 'reviews', state.uid, 'entries')).catch(() => ({ forEach: () => {} })),
+    getDocs(collection(db, 'reviews', state.uid, 'entries')).catch(nada),
+    /* Las fotos de los libros y la repisa publicada (src/repisa.js). */
+    getDocs(collection(db, 'users', state.uid, 'fotos')).catch(nada),
+    getDocs(collection(db, 'profiles', state.uid, 'repisa')).catch(nada),
   ]);
   const chunks = [];
   let batch = writeBatch(db); let n = 0;
@@ -902,6 +910,8 @@ export async function deleteAllUserData() {
   };
   booksSnap.forEach(borrar);
   publicSnap.forEach(borrar);
+  fotosSnap.forEach(borrar);
+  repisaSnap.forEach(borrar);
   chunks.push(batch.commit());
   await Promise.all(chunks);
   await deleteDoc(doc(db, 'reviews', state.uid)).catch(() => {});

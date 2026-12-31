@@ -37,6 +37,7 @@ En tu cuenta se guarda lo que vas registrando:
 - Tus **notas y entradas de blog**.
 - Tus estanterías, tus metas de lectura y los días que has leído.
 - El tema visual que has elegido.
+- Tu **repisa**: qué libros y adornos pusiste y dónde, las **fotos de tus libros** (portada, lomo y parte de atrás) si las haces, y los colores de post-it de cada libro. De cada foto se guarda **solo el libro recortado**; lo que hay alrededor se queda en tu teléfono.
 
 **Todo esto es privado por defecto.** Vive en un espacio de tu cuenta al que no accede ninguna otra usuaria.
 
@@ -47,6 +48,7 @@ Cuando publicas algo, se hace una **copia** en un sitio distinto, con lo justo p
 | Si publicas… | Se copia… | Lo ve… |
 |---|---|---|
 | Tu perfil público | nombre, @usuario, bio, ciudad, y las secciones que elijas | cualquiera con el link |
+| Tu repisa | cómo la armaste, el título y el autor de los libros puestos, las fotos que se ven en ella, los adornos y los post-its. Viene **apagada** | cualquiera que entre a tu perfil, tenga cuenta o no; si tu cuenta es privada, solo quien te sigue |
 | Una reseña | el texto, el libro y la puntuación | quien tenga la app |
 | Actividad de lectura | qué empezaste o terminaste | quien te sigue |
 | Una entrada de blog | según elijas: solo tú, quien te sigue, o cualquiera | según elijas |
