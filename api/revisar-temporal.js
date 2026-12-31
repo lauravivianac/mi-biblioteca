@@ -5,7 +5,7 @@ export const config = { maxDuration: 120 };
 export default async function (req, res) {
   const u = new URL(req.url, 'http://x').searchParams;
   const de = Number(u.get('de')); const n = Number(u.get('n') || 18);
-  const unicas = [...new Map(Object.values(PLAYLISTS).flatMap((p) => p.canciones).map((c) => [`${c.t} ~ ${c.a}`, c])).values()];
+  const unicas = [{"t": "Flyday Chinatown", "a": "Yasuha"}, {"t": "Rydeen", "a": "Yellow Magic Orchestra"}, {"t": "Carrying You", "a": "Joe Hisaishi"}, {"t": "Una mattina", "a": "Ludovico Einaudi"}, {"t": "I Giorni", "a": "Ludovico Einaudi"}, {"t": "Four Seasons Winter", "a": "Itzhak Perlman"}, {"t": "Youth", "a": "Daughter"}, {"t": "Enta Omri", "a": "Oum Kalthoum"}, {"t": "A Night in Tunisia", "a": "Dizzy Gillespie"}, {"t": "Four Seasons Spring", "a": "Itzhak Perlman"}, {"t": "Hymne à l’amour", "a": "Édith Piaf"}, {"t": "Fantasia on Greensleeves", "a": "Vaughan Williams"}, {"t": "Book of Days", "a": "Enya"}, {"t": "Fairytale", "a": "Enya"}, {"t": "Com’è triste Venezia", "a": "Charles Aznavour"}, {"t": "Totentanz", "a": "Liszt"}, {"t": "Highway to Hell", "a": "AC/DC"}, {"t": "Double Trouble", "a": "John Williams"}, {"t": "Los guaduales", "a": "Garzón y Collazos"}, {"t": "To Build a Home", "a": "The Cinematic Orchestra"}, {"t": "Yolanda", "a": "Pablo Milanés"}, {"t": "Take On Me", "a": "a-ha"}, {"t": "Ruslan and Lyudmila Overture", "a": "Glinka"}, {"t": "Misirlou", "a": "Dick Dale"}, {"t": "La chanson de Prévert", "a": "Serge Gainsbourg"}];
   const ids = []; const ojo = [];
   for (const c of unicas.slice(de, de + n)) {
     try {

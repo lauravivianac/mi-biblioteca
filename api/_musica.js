@@ -22,6 +22,9 @@ const palabras = (s, min = 1) => limpio(s).split(' ').filter((p) => p.length >= 
 /* Versiones de otros que se cuelan con el nombre del original. */
 const IMITACION = /karaoke|tribute|made famous|originally performed|in the style of|ringtone|8 bit|music box|lullaby (version|rendition)|cover version/;
 
+/* «a-ha» y «AC/DC» no tienen ninguna palabra de tres letras. */
+const deArtista = (a) => { const largas = palabras(a, 3); return largas.length ? largas : palabras(a, 2); };
+
 /** ¿Este resultado es la canción que se pidió? */
 export function esLaMisma({ t, a }, r) {
   const todo = limpio(`${r.trackName} ${r.artistName} ${r.collectionName}`);
@@ -34,7 +37,7 @@ export function esLaMisma({ t, a }, r) {
 
   /* En la clásica el «artista» de Apple es quien toca y el compositor
      va en el título o en el álbum, así que se mira en los tres. */
-  return palabras(a, 3).some((p) => todo.split(' ').includes(p));
+  return deArtista(a).some((p) => todo.split(' ').includes(p));
 }
 
 const forma = (r) => ({ id: r.trackId, t: r.trackName, a: r.artistName });
@@ -56,7 +59,7 @@ export async function buscar(cancion) {
   const buenas = (await pedir(`${ITUNES}/search?${q}`)).filter((r) => esLaMisma(cancion, r));
   /* Primero la que canta quien se pidió: si no, una versión de otros
      que nombra al original en el título se cuela por delante. */
-  const suya = buenas.find((r) => palabras(cancion.a, 3).some((p) => palabras(r.artistName).includes(p)));
+  const suya = buenas.find((r) => deArtista(cancion.a).some((p) => palabras(r.artistName).includes(p)));
   const hallada = suya || buenas[0];
   return hallada ? forma(hallada) : null;
 }
