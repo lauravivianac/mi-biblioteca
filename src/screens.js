@@ -338,10 +338,6 @@ export function shareAchievement(nombre) {
 export async function maybeOnboard() {
   const s = settings();
   if (s.onboarded) return;
-  if (!s.mayorDeEdad && !soyMenor()) {
-    if (altaDe(currentUser()) === 'adulta') updateSettings({ mayorDeEdad: true });
-    else if (faltaPreguntar(currentUser())) { pintarParaQuien(); return; }
-  }
 
   /* La migración se ofrecía a TODA cuenta nueva sin mirar quién era,
      así que cualquiera que se registrara podía llevarse la biblioteca
@@ -376,17 +372,27 @@ export async function maybeOnboard() {
 
 /* Quien entró con Google o Apple no pasó por la pregunta de «Crear
    cuenta», así que se le hace aquí, antes de empezar. */
-function pintarParaQuien() {
+export function preguntarParaQuien() {
+  const s = settings();
+  if (s.onboarded || s.mayorDeEdad || soyMenor()) return false;
+  if (altaDe(currentUser()) === 'adulta') { updateSettings({ mayorDeEdad: true }); return false; }
+  if (!faltaPreguntar(currentUser())) return false;
   $('onboard-screen').innerHTML = `
     <div class="onb-card">
       <div class="onb-step">Bienvenida</div>
       ${preguntaParaQuien('decirParaQuien')}
     </div>`;
   $('onboard-screen').classList.add('visible');
+  return true;
 }
 
 export async function decirParaQuien(cual) {
-  if (cual === 'adulta') { updateSettings({ mayorDeEdad: true }); await maybeOnboard(); return; }
+  if (cual === 'adulta') {
+    updateSettings({ mayorDeEdad: true });
+    $('onboard-screen').classList.remove('visible');
+    if (!window.openProfileFromHash()) await maybeOnboard();
+    return;
+  }
   $('onboard-screen').innerHTML = `
     <div class="onb-card">
       <div class="onb-step">Para alguien menor de 18</div>
@@ -396,7 +402,7 @@ export async function decirParaQuien(cual) {
       </p>
       <div class="onb-actions">
         <button class="btn-magic full" onclick="empezarConAdulta()">Empezar de nuevo</button>
-        <button class="btn-ghost full" onclick="maybeOnboard()">Volver</button>
+        <button class="btn-ghost full" onclick="preguntarParaQuien()">Volver</button>
       </div>
     </div>`;
 }

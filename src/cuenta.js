@@ -15,7 +15,7 @@ import { db } from './firebase.js';
 
 /* A las cuentas creadas antes de esto no se les pregunta de quién son:
    ya estaban, y siguen exactamente igual. */
-export const PREGUNTA_DESDE = Date.UTC(2026, 11, 31, 20, 30);
+export const PREGUNTA_DESDE = Date.UTC(2026, 11, 31, 20, 45);
 
 export const ESPERA = 'Falta que tu persona adulta confirme la cuenta desde su correo.';
 export const TRUEQUE_CERRADO = 'El trueque es entre personas adultas. Esta cuenta es de alguien menor de edad.';

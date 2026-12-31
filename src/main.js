@@ -204,6 +204,10 @@ watchAuth(async (user) => {
      pintar nada social, porque es lo que decide qué no se enseña. */
   loadMyBlocks().catch(() => {});
 
+  /* Antes que nada, de quién es la cuenta nueva: también si llegó por
+     el link de alguien. */
+  if (screens.preguntarParaQuien()) return;
+
   /* Un link de perfil también manda estando dentro, y el onboarding
      espera: quien llega desde una invitación viene a ver a alguien, no
      a configurar su plan lector. */

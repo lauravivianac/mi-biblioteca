@@ -816,6 +816,8 @@ async function no(nombre, fn) {
   await no('baja · la marca de otra cuenta no', () => deleteDoc(doc(v, 'cuidados', LEO)));
   await ok('baja · una menor también puede irse', () => setDoc(doc(l, 'bajas', LEO), { at: 1 }));
   await ok('baja · y se lleva su marca', () => deleteDoc(doc(l, 'cuidados', LEO)));
+  await no('baja · que no sirve para saltarse el trueque', () => setDoc(doc(l, 'swaps', 'truco'), ofrece(LEO)));
+  await no('baja · ni para entrar a un grupo abierto', () => updateDoc(doc(l, 'grupos', 'g'), { miembros: arrayUnion(LEO) }));
 }
 
 /* ═══ LO QUE NO TIENE REGLA, SIGUE CERRADO ════════════════════

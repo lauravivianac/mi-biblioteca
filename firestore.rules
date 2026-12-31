@@ -86,7 +86,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/cuidados/$(request.auth.uid)).data.get('via', '') == 'registro';
     }
     function puedeCompartir() {
-      return request.auth != null && !esperaAdulto();
+      return request.auth != null && !esperaAdulto() && !seVa(request.auth.uid);
     }
 
     /* ── CUANDO ALGUIEN BORRA SU CUENTA ───────────────────────
@@ -94,8 +94,9 @@ service cloud.firestore {
        por separado: son lo que queda si hay que reportar a alguien.
        Borrar la cuenta entera sí se los lleva, y para eso primero se
        deja aquí la señal. No tiene vuelta atrás y quien la deja ya no
-       puede mandar mensajes ni pedir libros: si no, serviría para
-       borrar una conversación incómoda y seguir como si nada.
+       puede compartir nada más: si no, serviría para borrar una
+       conversación incómoda, o la marca de cuenta menor, y seguir como
+       si nada.
 
        Solo guarda la fecha. */
     match /bajas/{userId} {
@@ -605,6 +606,7 @@ service cloud.firestore {
 
       allow create: if request.auth != null
                     && !esMenor(request.auth.uid)
+                    && puedeCompartir()
                     && request.auth.token.email_verified == true
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.city is string
@@ -626,7 +628,7 @@ service cloud.firestore {
                     && !('lon' in request.resource.data)
                     && !('precio' in request.resource.data)
                     && (request.resource.data.get('activa', false) == false
-                        || !esMenor(request.auth.uid));
+                        || (!esMenor(request.auth.uid) && puedeCompartir()));
 
       allow delete: if request.auth != null
                     && (noHayNada() || resource.data.uid == request.auth.uid);
@@ -698,7 +700,8 @@ service cloud.firestore {
                                && request.resource.data.estado == 'cancelada')))
                     )
                     && (request.resource.data.estado in ['rechazada', 'cancelada']
-                        || (!esMenor(resource.data.de) && !esMenor(resource.data.para)));
+                        || (!esMenor(resource.data.de) && !esMenor(resource.data.para)
+                            && puedeCompartir()));
 
       allow delete: if request.auth != null
                     && (noHayNada()
@@ -958,7 +961,8 @@ service cloud.firestore {
                             && request.resource.data.adulto != menorId
                             && !esMenor(request.resource.data.adulto)));
       allow delete: if request.auth != null
-                    && (resource.data.adulto == request.auth.uid
+                    && (noHayNada()
+                        || resource.data.adulto == request.auth.uid
                         || (request.auth.uid == menorId && seVa(menorId)));
     }
 
