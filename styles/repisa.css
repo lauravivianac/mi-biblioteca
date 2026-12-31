@@ -33,8 +33,8 @@
    Las medidas son las del dibujo, en unidades de repisa: 300 de hueco
    entre dos montantes. */
 .rep-mueble { --u: 1px; margin: 14px 0; border-radius: 8px; box-shadow: 0 14px 34px rgb(0 0 0 / .42); }
-.rep-mueble::before, .rep-mueble::after { content: ''; display: block; background: var(--cornisa) 0 0 / 100% 100%; height: calc(var(--u) * 37.5); }
-.rep-mueble::after { background-image: var(--zocalo); height: calc(var(--u) * 20.6); }
+.rep-mueble::before, .rep-mueble::after { content: ''; display: block; background: var(--cornisa) 0 0 / 100% 100%; height: calc(var(--u) * 36.8); }
+.rep-mueble::after { background-image: var(--zocalo); height: calc(var(--u) * 18.2); }
 .rep-dentro { position: relative; width: calc(var(--u) * 300); margin-left: calc(var(--u) * 25.1); }
 .rep-balda { height: calc(var(--u) * 166.5); position: relative; }
 /* Medio píxel de más arriba y abajo: sin él se ve la junta. */
@@ -72,7 +72,7 @@
    cuento de 60 salen del mismo dibujo. */
 .rep-tela-lomo {
   border-image: var(--lomo) 116 13 120 13 fill /
-    calc(var(--u) * 14) max(calc(var(--u) * 1.2), calc(50% - var(--u) * 6)) calc(var(--u) * 14.5) / 0 stretch;
+    calc(var(--u) * 14) max(calc(var(--u) * 1.2), calc(32% - var(--u) * 3.8)) calc(var(--u) * 14.5) / 0 stretch;
 }
 .rep-tela-lomo b {
   writing-mode: vertical-rl; max-height: calc(100% - var(--u) * 32); max-width: 100%; overflow: hidden;

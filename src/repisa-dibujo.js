@@ -46,7 +46,7 @@ function letraDeLomo(titulo, { grueso, alto }) {
   for (let letra = 9.5; letra > 5.6; letra -= 0.4) {
     let renglones = 1; let van = 0;
     for (const p of palabras) {
-      const mide = p.length * letra * 0.53;
+      const mide = p.length * letra * 0.58;
       if (van && van + mide > largo) { renglones += 1; van = 0; }
       van += mide + letra * 0.27;
     }
