@@ -531,17 +531,19 @@ async function tarjetaCita(ctx, c, p, { portada, pet, tonos }) {
   if (hayLibro) libro(ctx, portada, c, M - 10, ly, lw, lh);
   const tx = M + lw + 32;
   const ancho = (pet ? 800 : ANCHO - M) - tx;
+  let fin = 0;
   if (c.libro) {
-    const fin = texto(ctx, c.libro, {
+    fin = texto(ctx, c.libro, {
       x: tx, y: ly + 10, ancho, alinear: 'left', fuente: p.display, color: p.texto,
       desde: 46, hasta: c.libro.length > 60 ? 26 : 30, maxLineas: c.libro.length > 60 ? 3 : 2,
     });
-    texto(ctx, c.autor, {
+    fin = texto(ctx, c.autor, {
       x: tx, y: fin + 8, ancho, alinear: 'left', fuente: LETRA_LIBRO, color: p.tenue,
       desde: 34, hasta: 24, estilo: 'italic ',
     });
   }
   mascota(ctx, pet, 790, 1700, 260);
+  return fin;
 }
 
 async function tarjetaAnio(ctx, c, p, { pet }) {
