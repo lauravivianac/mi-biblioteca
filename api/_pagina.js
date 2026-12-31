@@ -53,7 +53,7 @@ h2{font:600 20px/1.25 Fraunces,Georgia,serif;margin:36px 0 12px;color:var(--pape
 .donde button{display:block;padding:0 0 4px;border:0;background:none;color:var(--gris);font:500 14px/1.25 Literata,Georgia,serif;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .donde span{display:block;position:relative;max-width:150px;margin:0 auto 10px;aspect-ratio:1.32}
 .donde img{position:absolute;display:block;transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .3s}
-.donde .f{left:0;top:0;height:100%;filter:brightness(.6) saturate(.8)}
+.donde .f{left:0;top:0;height:100%;filter:brightness(.72) saturate(.85)}
 .donde .d{left:1%;top:3%;height:94%;transform:translateX(6%) rotate(-80deg);filter:brightness(.6)}
 .donde [aria-pressed=false] span{translate:9% 0}
 .donde span{transition:translate .45s cubic-bezier(.2,.8,.2,1)}
