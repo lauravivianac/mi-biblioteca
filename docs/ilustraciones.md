@@ -505,3 +505,24 @@ sin fondo.
 | `logro-<id>` | un dibujo por logro | el `id` es el de `src/achievements.js` |
 
 Un logro sin dibujo no rompe nada: su medalla lleva el emoji.
+
+---
+
+## Los separadores · `img/separadores/`
+
+Encargados a ChatGPT el 31 de diciembre de 2026, en una sola conversación y de a
+dos por imagen (1024 × 1536, separados por una línea blanca). Se recortan a
+560 × 1641, que a 43 × 126 mm salen a unos 300 puntos por pulgada: aguantan papel.
+
+El estilo que se repite en cada encargo:
+
+```
+Ilustración de libro álbum en acuarela con línea de tinta suave, pintada a
+mano, grano de papel visible, colores cálidos y ricos, luz de vela, mucho
+detalle, composición pensada para un formato muy vertical. Sin texto, sin
+letras, sin números, sin firma. Diseños y personajes originales, que no se
+parezcan a ninguna película, serie, libro ni marca.
+```
+
+Los nombres y el orden de cada temática están en `src/separadores-core.js`. En
+`mini/` va la misma lámina pequeña, que es la que se ve en las listas.
