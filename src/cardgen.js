@@ -475,7 +475,7 @@ async function tarjetaCita(ctx, c, p, { portada, pet, tonos }) {
   /* La frase, en letra de libro y tan grande como quepa. */
   const anchoFrase = 690;
   const arriba = y + 200;
-  const altoFrase = 800;
+  const altoFrase = 750;
   const interlinea = 1.42;
   const medir = (s, size) => { ctx.font = `${size}px ${LETRA_LIBRO}`; return ctx.measureText(s).width; };
   const f = fitText(c.titulo, {
@@ -534,7 +534,7 @@ async function tarjetaCita(ctx, c, p, { portada, pet, tonos }) {
   if (c.libro) {
     const fin = texto(ctx, c.libro, {
       x: tx, y: ly + 10, ancho, alinear: 'left', fuente: p.display, color: p.texto,
-      desde: 46, hasta: 30, maxLineas: 2,
+      desde: 46, hasta: c.libro.length > 60 ? 26 : 30, maxLineas: c.libro.length > 60 ? 3 : 2,
     });
     texto(ctx, c.autor, {
       x: tx, y: fin + 8, ancho, alinear: 'left', fuente: LETRA_LIBRO, color: p.tenue,

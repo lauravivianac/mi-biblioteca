@@ -152,20 +152,20 @@ igual('un tipo que no existe no devuelve una tarjeta a medias', cardContent('loq
 grupo('UNA CITA LARGA CABE EN LA HOJA');
 const parrafo = 'Una frase larguísima de las que se copian enteras porque no hay por dónde cortarlas. '.repeat(8).trim();
 const enHoja = fitText(parrafo, {
-  maxAncho: 690, maxLineas: 40, maxAlto: 800, interlinea: 1.42, desde: 92, hasta: 26, paso: 2, medir,
+  maxAncho: 690, maxLineas: 40, maxAlto: 750, interlinea: 1.42, desde: 92, hasta: 26, paso: 2, medir,
 });
-ok('sin salirse por abajo', enHoja.lineas.length * enHoja.size * 1.42 <= 800,
+ok('sin salirse por abajo', enHoja.lineas.length * enHoja.size * 1.42 <= 750,
   `${enHoja.lineas.length} líneas de ${enHoja.size}`);
 ok('sin recortarla', !enHoja.recortado);
 const corta = fitText('Vivir es fácil.', {
-  maxAncho: 690, maxLineas: 40, maxAlto: 800, interlinea: 1.42, desde: 92, hasta: 26, paso: 2, medir,
+  maxAncho: 690, maxLineas: 40, maxAlto: 750, interlinea: 1.42, desde: 92, hasta: 26, paso: 2, medir,
 });
 igual('y una corta va a tamaño grande', corta.size, 92);
 const imposible = fitText(parrafo.repeat(4), {
-  maxAncho: 690, maxLineas: 40, maxAlto: 800, interlinea: 1.42, desde: 92, hasta: 26, paso: 2, medir,
+  maxAncho: 690, maxLineas: 40, maxAlto: 750, interlinea: 1.42, desde: 92, hasta: 26, paso: 2, medir,
 });
 ok('la que no cabe ni así se corta con puntos, dentro del papel',
-  imposible.lineas.at(-1).endsWith('…') && imposible.lineas.length * imposible.size * 1.42 <= 800);
+  imposible.lineas.at(-1).endsWith('…') && imposible.lineas.length * imposible.size * 1.42 <= 750);
 
 /* ── EL MÉRITO ───────────────────────────────────────────────── */
 
