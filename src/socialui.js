@@ -332,7 +332,7 @@ export async function openNotices() {
   $('notices-body').innerHTML = avisos.length
     ? avisos.map((a) => `
         <div class="pers-row ${a.leido ? '' : 'nuevo'}"
-             onclick="closeSheet('notices-overlay');openProfile('${esc(a.fromUsername || '')}')">
+             onclick="closeSheet('notices-overlay');${['grupo', 'permiso'].includes(a.tipo) ? 'openGrupos()' : `openProfile('${esc(a.fromUsername || '')}')`}">
           <div class="pers-avatar">${esc(inicial(a.fromName || a.fromUsername))}</div>
           <div class="pers-txt">
             <div class="pers-name">${esc(noticeText(a))}</div>

@@ -2,10 +2,10 @@
    es una de las cosas buenas que ya tenía y que el refactor no
    puede perder (criterio de la historia #12). */
 
-const CACHE = 'bib-v53';
+const CACHE = 'bib-v54';
 const SHELL = [
   './', './index.html',
-  './styles/tokens.css', './styles/app.css', './styles/worlds.css', './styles/ui.css', './styles/pet.css', './styles/repisa.css', './styles/separadores.css',
+  './styles/tokens.css', './styles/app.css', './styles/worlds.css', './styles/ui.css', './styles/pet.css', './styles/repisa.css', './styles/separadores.css', './styles/grupos.css',
   './src/main.js', './src/store.js', './src/seed.js', './src/views.js',
   './src/screens.js', './src/themes.js', './src/theme-engine.js',
   './src/planner.js', './src/plan-core.js', './src/auth.js',
@@ -33,6 +33,7 @@ const SHELL = [
   './src/shelvesui.js',
   './src/habito-core.js', './src/habitoui.js',
   './src/push-core.js', './src/avisosui.js',
+  './src/grupos-core.js', './src/grupos.js', './src/gruposui.js',
   './styles/personajes.css', './src/personajes-core.js', './src/personajesui.js',
   './src/repisa-core.js', './src/repisa.js', './src/repisaui.js', './src/repisa-dibujo.js',
   './src/enderezar.js',

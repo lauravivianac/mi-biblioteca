@@ -1,0 +1,56 @@
+/* ── GRUPOS DE LECTURA ─────────────────────────────────────────
+   Casi todo es de lo que ya había —`pers-row`, `cmt`, `prof-book`—, y
+   es a propósito: un grupo es gente, un libro y una conversación, y las
+   tres cosas ya tenían su aspecto. Aquí va solo lo que faltaba. */
+.gru-caja { margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border-soft); }
+.gru-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.gru-cab .prof-sec-title { margin: 0; }
+.gru-lede { margin: 0 0 12px; font-size: 13px; }
+
+.gru-fila {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 12px; margin-bottom: 8px; text-align: left; cursor: pointer;
+  border: var(--card-border); border-radius: var(--radius);
+  background: var(--card); color: inherit; font: inherit;
+}
+.gru-txt { display: block; min-width: 0; flex: 1; }
+.gru-txt > span { display: block; }
+.gru-nombre { font-family: var(--font-display); font-size: 15px; color: var(--text); line-height: 1.3; }
+.gru-libro { font-size: 12.5px; color: var(--lilac); margin-top: 3px; }
+.gru-dato { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+/* Lo que espera respuesta. Tiene fondo propio porque es lo único de la
+   pantalla que no se puede dejar para luego sin que alguien espere. */
+.gru-aviso {
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; margin-bottom: 10px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--accent-wash);
+}
+.gru-aviso-txt { flex: 1 0 60%; font-size: 13px; line-height: 1.5; color: var(--text); }
+
+.btn-magic.full.gru-crear { margin: 14px 0 24px; }
+.gru-antes { margin-top: 12px; }
+.gru-charla { margin-top: 24px; }
+.gru-quieta { cursor: default; }
+.gru-linea { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.gru-lleva { display: flex; gap: 8px; margin-bottom: 18px; }
+.gru-lleva > button { flex: 1; }
+.gru-cuidado { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
+#gru-abiertos { margin-top: 12px; }
+
+.gru-tipo {
+  display: flex; gap: 11px; align-items: center; cursor: pointer;
+  padding: 12px; margin-top: 8px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--fog-soft);
+}
+.gru-tipo:has(input:checked) { border-color: var(--gold); background: var(--accent-wash); }
+.gru-tipo input { accent-color: var(--gold); }
+.gru-tipo b { display: block; font-size: 14px; font-weight: 500; color: var(--text); }
+.gru-tipo small { display: block; font-size: 12px; line-height: 1.5; color: var(--muted); margin-top: 2px; }
+.gru-no { opacity: .55; cursor: default; }
+
+.gru-mesa { display: block; width: min(210px, 56%); margin: 4px auto 14px; }
+.gru-sello { width: 58px; height: 58px; object-fit: contain; flex-shrink: 0; }
+
+.gru-puerta { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.gru-puerta .prof-sec-title { margin-bottom: 8px; }
+.gru-puerta .planner-hint { margin-bottom: 0; }

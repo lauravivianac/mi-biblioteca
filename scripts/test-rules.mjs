@@ -39,7 +39,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, setDoc, deleteDoc, updateDoc, collection, getDocs,
-  query, where, limit, addDoc,
+  query, where, limit, addDoc, arrayUnion, arrayRemove,
 } from 'firebase/firestore';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -571,6 +571,126 @@ async function no(nombre, fn) {
 
   await ok('entrada · su autora la despublica', () => deleteDoc(doc(a, 'posts', 'p3')));
   await no('entrada · nadie más la borra', () => deleteDoc(doc(b, 'posts', 'p2')));
+}
+
+/* ═══ GRUPOS DE LECTURA ═══════════════════════════════════════
+   Ana lleva los grupos, Bea la sigue, Cris no. Dani tiene una cuenta de
+   alguien menor y la cuida Bea. */
+{
+  const DANI = 'dani';
+  const a = ctx(ANA).firestore();
+  const b = ctx(BEA).firestore();
+  const c = ctx(CRIS).firestore();
+  const d = ctx(DANI).firestore();
+  const grupo = (duena, abierto, mas = {}) => ({
+    nombre: 'Club de prueba', descripcion: '', abierto, duena, miembros: [duena], fuera: [],
+    libro: { title: 'Momo', author: 'Michael Ende', cover: '', pages: 300 }, meta: '', at: 1, ...mas,
+  });
+  const inv = (grupoId, para, mas = {}) => ({
+    grupoId, grupo: 'Club de prueba', libro: 'Momo', de: ANA, para, fromName: 'Ana', fromUsername: 'ana', at: 1, ...mas,
+  });
+  const permiso = (grupoId, adulto, mas = {}) => ({
+    grupoId, grupo: 'Club de prueba', menor: DANI, adulto, estado: 'pedido', at: 1, ...mas,
+  });
+  const entra = (db, id, uid) => updateDoc(doc(db, 'grupos', id), { miembros: arrayUnion(uid) });
+  await seed(async (s) => {
+    for (const x of [[BEA, ANA], [DANI, ANA]]) await setDoc(doc(s, 'follows', x.join('_')), { follower: x[0], following: x[1] });
+    await deleteDoc(doc(s, 'follows', `${CRIS}_${ANA}`));
+    for (const x of [`${ANA}_${BEA}`, `${BEA}_${ANA}`, `${ANA}_${CRIS}`, `${CRIS}_${ANA}`]) await deleteDoc(doc(s, 'blocks', x));
+  });
+
+  await ok('grupo · creo uno cerrado', () => setDoc(doc(a, 'grupos', 'cerrado'), grupo(ANA, false)));
+  await ok('grupo · creo uno abierto', () => setDoc(doc(a, 'grupos', 'abierto'), grupo(ANA, true)));
+  await no('grupo · no a nombre de otra', () => setDoc(doc(b, 'grupos', 'x1'), grupo(ANA, false)));
+  await no('grupo · no con gente metida a la fuerza', () =>
+    setDoc(doc(a, 'grupos', 'x2'), grupo(ANA, false, { miembros: [ANA, BEA] })));
+  await no('grupo · sin cuenta, nada', () => getDoc(doc(anon().firestore(), 'grupos', 'abierto')));
+
+  // Con invitación
+  await no('cerrado · desde fuera no se ve', () => getDoc(doc(b, 'grupos', 'cerrado')));
+  await no('cerrado · sin invitación no se entra', () => entra(b, 'cerrado', BEA));
+  await ok('invitar · a quien me sigue', () => setDoc(doc(a, 'grupoInvitaciones', `cerrado_${BEA}`), inv('cerrado', BEA)));
+  await no('invitar · a quien NO me sigue, no', () => setDoc(doc(a, 'grupoInvitaciones', `cerrado_${CRIS}`), inv('cerrado', CRIS)));
+  await no('invitar · solo quien lleva el grupo', () =>
+    setDoc(doc(c, 'grupoInvitaciones', `cerrado_${DANI}`), inv('cerrado', DANI, { de: CRIS })));
+  await no('invitar · no cabe un mensaje escrito', () =>
+    setDoc(doc(a, 'grupoInvitaciones', `cerrado_${DANI}`), inv('cerrado', DANI, { mensaje: 'hola' })));
+  await ok('cerrado · con invitación se ve', () => getDoc(doc(b, 'grupos', 'cerrado')));
+  await no('cerrado · con invitación, todavía no la conversación', () => getDocs(collection(b, 'grupos', 'cerrado', 'mensajes')));
+  await no('entrar · no puedo meter a otra', () => entra(b, 'cerrado', CRIS));
+  await no('entrar · ni cambiarle el nombre de paso', () =>
+    updateDoc(doc(b, 'grupos', 'cerrado'), { miembros: arrayUnion(BEA), nombre: 'Mío' }));
+  await ok('entrar · con invitación sí', () => entra(b, 'cerrado', BEA));
+  await no('cerrado · la lista de abiertos no lo enseña por otra puerta', () => getDocs(query(collection(c, 'grupos'), limit(60))));
+  await ok('lista · los abiertos', () => getDocs(query(collection(c, 'grupos'), where('abierto', '==', true), limit(60))));
+  await ok('lista · los míos', () => getDocs(query(collection(b, 'grupos'), where('miembros', 'array-contains', BEA), limit(60))));
+
+  // Lo de dentro
+  const msj = (uid, mas = {}) => ({ uid, name: 'x', username: 'x', texto: 'me gusta', libro: 'momo', pct: 10, at: 1, ...mas });
+  const avance = (uid) => ({ uid, name: 'x', username: 'x', libro: 'momo', pct: 10, page: 30, at: 1 });
+  await ok('dentro · escribo', () => setDoc(doc(b, 'grupos', 'cerrado', 'mensajes', 'm1'), msj(BEA)));
+  await no('dentro · no firmando como otra', () => setDoc(doc(b, 'grupos', 'cerrado', 'mensajes', 'm2'), msj(ANA)));
+  await no('dentro · ni 501 letras', () => setDoc(doc(b, 'grupos', 'cerrado', 'mensajes', 'm2'), msj(BEA, { texto: 'x'.repeat(501) })));
+  await no('dentro · no se edita', () => updateDoc(doc(b, 'grupos', 'cerrado', 'mensajes', 'm1'), { texto: 'otra cosa' }));
+  await ok('dentro · digo por dónde voy', () => setDoc(doc(b, 'grupos', 'cerrado', 'avances', BEA), avance(BEA)));
+  await no('dentro · no por dónde va otra', () => setDoc(doc(b, 'grupos', 'cerrado', 'avances', ANA), avance(ANA)));
+  await no('fuera · no se lee la conversación', () => getDocs(collection(c, 'grupos', 'cerrado', 'mensajes')));
+  await no('fuera · ni la de un grupo abierto', () => getDocs(collection(c, 'grupos', 'abierto', 'mensajes')));
+  await no('fuera · ni se escribe', () => setDoc(doc(c, 'grupos', 'abierto', 'mensajes', 'm1'), msj(CRIS)));
+
+  // Quien lo lleva
+  await no('llevar · no puedo volver abierto uno cerrado', () => updateDoc(doc(a, 'grupos', 'cerrado'), { abierto: true }));
+  await no('llevar · ni meter gente', () => entra(a, 'cerrado', CRIS));
+  await no('llevar · quien no lo lleva no lo cambia', () => updateDoc(doc(b, 'grupos', 'cerrado'), { nombre: 'Otro nombre' }));
+  await ok('llevar · cambio la fecha', () => updateDoc(doc(a, 'grupos', 'cerrado'), { meta: '2027-01-31' }));
+  await ok('llevar · borro lo que escribió otra', () => deleteDoc(doc(a, 'grupos', 'cerrado', 'mensajes', 'm1')));
+  await no('llevar · no lo borro con gente dentro', () => deleteDoc(doc(a, 'grupos', 'cerrado')));
+
+  // Abierto
+  await ok('abierto · entra cualquiera con cuenta', () => entra(c, 'abierto', CRIS));
+  await no('sacar · otra persona no puede', () =>
+    updateDoc(doc(c, 'grupos', 'abierto'), { miembros: [CRIS] }));
+  await ok('sacar · quien lo lleva sí', () =>
+    updateDoc(doc(a, 'grupos', 'abierto'), { miembros: arrayRemove(CRIS), fuera: arrayUnion(CRIS) }));
+  await no('sacar · y no vuelve a entrar', () => entra(c, 'abierto', CRIS));
+  await seed((s) => setDoc(doc(s, 'blocks', `${ANA}_${BEA}`), { de: ANA, a: BEA }));
+  await no('abierto · a quien bloqueé no entra', () => entra(b, 'abierto', BEA));
+  await seed((s) => deleteDoc(doc(s, 'blocks', `${ANA}_${BEA}`)));
+
+  // La cuenta de alguien menor
+  await no('cuidado · nadie marca la cuenta de otra', () => setDoc(doc(b, 'cuidados', DANI), { menor: DANI, adulto: BEA, at: 1 }));
+  await no('cuidado · no se cuida sola', () => setDoc(doc(d, 'cuidados', DANI), { menor: DANI, adulto: DANI, at: 1 }));
+  await ok('cuidado · la marca su cuenta', () => setDoc(doc(d, 'cuidados', DANI), { menor: DANI, adulto: BEA, at: 1 }));
+  await no('cuidado · y no la puede quitar', () => deleteDoc(doc(d, 'cuidados', DANI)));
+  await no('cuidado · ni cambiar de persona adulta', () => updateDoc(doc(d, 'cuidados', DANI), { adulto: CRIS }));
+  await no('cuidado · nadie más sabe que es de alguien menor', () => getDoc(doc(c, 'cuidados', DANI)));
+  await ok('cuidado · quien la cuida lo ve', () => getDocs(query(collection(b, 'cuidados'), where('adulto', '==', BEA), limit(60))));
+  await no('menor · no entra a un grupo abierto', () => entra(d, 'abierto', DANI));
+  await no('menor · no crea uno abierto', () => setDoc(doc(d, 'grupos', 'x3'), grupo(DANI, true)));
+  await ok('menor · uno con invitación sí', () => setDoc(doc(d, 'grupos', 'dedani'), grupo(DANI, false)));
+  await no('permiso · no se lo da sola', () =>
+    setDoc(doc(d, 'grupoPermisos', `abierto_${DANI}`), permiso('abierto', BEA, { estado: 'si' })));
+  await no('permiso · no se lo pide a otra', () => setDoc(doc(d, 'grupoPermisos', `abierto_${DANI}`), permiso('abierto', CRIS)));
+  await ok('permiso · lo pide', () => setDoc(doc(d, 'grupoPermisos', `abierto_${DANI}`), permiso('abierto', BEA)));
+  await no('permiso · pedido no es dado', () => entra(d, 'abierto', DANI));
+  await no('permiso · ella no lo aprueba', () => updateDoc(doc(d, 'grupoPermisos', `abierto_${DANI}`), { estado: 'si' }));
+  await no('permiso · otra persona tampoco', () => updateDoc(doc(c, 'grupoPermisos', `abierto_${DANI}`), { estado: 'si' }));
+  await ok('permiso · su persona adulta sí', () => updateDoc(doc(b, 'grupoPermisos', `abierto_${DANI}`), { estado: 'si' }));
+  await ok('menor · con permiso entra', () => entra(d, 'abierto', DANI));
+  await ok('cuidado · «no soy yo»', () => updateDoc(doc(b, 'cuidados', DANI), { adulto: '' }));
+  await ok('cuidado · y entonces elige a otra', () => updateDoc(doc(d, 'cuidados', DANI), { adulto: CRIS }));
+  await ok('cuidado · quien la cuida la suelta', () => deleteDoc(doc(c, 'cuidados', DANI)));
+
+  // Salir
+  await ok('salir · siempre se puede', () => updateDoc(doc(b, 'grupos', 'cerrado'), { miembros: arrayRemove(BEA) }));
+  await no('salir · quien lo lleva deja a alguien del grupo, no a cualquiera', () =>
+    updateDoc(doc(a, 'grupos', 'abierto'), { miembros: arrayRemove(ANA), duena: CRIS }));
+  await ok('salir · y se lo deja a quien está', () =>
+    updateDoc(doc(a, 'grupos', 'abierto'), { miembros: arrayRemove(ANA), duena: DANI }));
+  await ok('borrar · la última persona', () => deleteDoc(doc(a, 'grupos', 'cerrado')));
+
+  await ok('aviso · de invitación a un grupo', () =>
+    setDoc(doc(a, 'notifs', CRIS, 'items', `grupo_${ANA}`), { tipo: 'grupo', from: ANA, at: 1, leido: false }));
 }
 
 /* ═══ LO QUE NO TIENE REGLA, SIGUE CERRADO ════════════════════

@@ -107,6 +107,8 @@ export const NOTICE_FIELDS = ['tipo', 'from', 'fromName', 'fromUsername', 'at', 
 export function noticeText(n = {}) {
   const quien = n.fromUsername ? `@${n.fromUsername}` : (n.fromName || 'Alguien');
   if (n.tipo === 'follow') return `${quien} te sigue`;
+  if (n.tipo === 'grupo') return `${quien} te invitó a un grupo de lectura`;
+  if (n.tipo === 'permiso') return `${quien} te pide permiso para entrar a un grupo abierto`;
   return `${quien} hizo algo`;
 }
 

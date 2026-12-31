@@ -8,7 +8,7 @@
       que hace que una revisión se caiga.
 
    2. Que los documentos dicen lo que la app hace de verdad: que
-      DeepSeek procesa en China, que se puede borrar la cuenta, que no
+      el asistente es Claude y guarda en EE. UU., que se puede borrar la cuenta, que no
       se guarda la dirección. */
 
 import { readFile, readdir } from 'node:fs/promises';
@@ -43,8 +43,13 @@ for (const doc of ['privacidad', 'terminos', 'eula']) {
 }
 
 console.log('\nDICEN LO QUE LA APP HACE DE VERDAD');
-ok('la privacidad declara que DeepSeek procesa en China',
-  /DeepSeek[\s\S]{0,400}China/i.test(md.privacidad || ''));
+ok('la privacidad declara que el asistente es Claude y guarda en Estados Unidos',
+  /Claude[\s\S]{0,400}Estados Unidos/i.test(md.privacidad || ''));
+/* El proveedor se nombra en tres sitios, y tienen que decir lo mismo. */
+const aviso = await readFile(join(raiz, 'src', 'screens.js'), 'utf8');
+ok('el aviso de la app y los términos nombran al mismo proveedor',
+  /<strong>Claude<\/strong>/.test(aviso) && /Usa Claude/.test(md.terminos || '')
+  && ![aviso, md.privacidad, md.terminos].some((t) => /DeepSeek/i.test(t || '')));
 ok('y que el asistente es opcional',
   /no se enciende solo|opcional/i.test(md.privacidad || ''));
 ok('la privacidad dice que NO se guarda la dirección',
@@ -52,7 +57,7 @@ ok('la privacidad dice que NO se guarda la dirección',
 ok('y explica el recorte de la ubicación a ~1 km',
   /kil[óo]metro/i.test(md.privacidad || ''));
 ok('la privacidad enumera los cuatro terceros',
-  ['Firebase', 'DeepSeek', 'OpenLibrary', 'Google Books']
+  ['Firebase', 'Anthropic', 'OpenLibrary', 'Google Books']
     .every((t) => (md.privacidad || '').includes(t)));
 ok('y dice que se puede borrar la cuenta desde la app',
   /borrar la cuenta/i.test(md.privacidad || ''));
