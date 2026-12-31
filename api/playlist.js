@@ -21,7 +21,7 @@ import { pagina, noEsta } from './_pagina.js';
     segundo, sin clave ya no contesta. `firme` dice si vale la pena guardarla:
     si Apple falló, la del otro catálogo es solo mientras tanto. */
 async function portada({ titulo, autor }) {
-  const pedir = async (url) => (await fetch(url, { signal: AbortSignal.timeout(4000) })).json();
+  const pedir = async (url) => (await fetch(url, { signal: AbortSignal.timeout(3000) })).json();
   const q = encodeURIComponent(`${titulo} ${autor}`);
   const suyo = slugDe(autor).split('-').filter((p) => p.length > 2);
   let firme = true;
