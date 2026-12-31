@@ -232,7 +232,9 @@ export function lazosDe({ gente, lazos }, id) {
     const entero = padres.length < 2 || suyos.length < 2 || suyos.every((p) => padres.includes(p));
     fuera.push({ otro, clase: 'familia', dice: nombreDelLazo({ a: otro.id, tipo: entero ? 'hermano' : 'medio' }, otro) });
   }
-  return fuera;
+  /* La pareja y la familia primero: es lo que más se pregunta. */
+  const peso = { amor: 0, familia: 1 };
+  return fuera.sort((x, y) => (peso[x.clase] ?? 2) - (peso[y.clase] ?? 2));
 }
 
 /* ── LAS FILAS DE UN ÁRBOL QUE NO VIENE ACOMODADO ────────────
