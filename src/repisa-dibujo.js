@@ -31,8 +31,8 @@ export const banderitas = (postits) => (postits.length
 export const COLOR_TELA = ['#8d2b30', '#c5592c', '#cf8827', '#7c7535', '#344c35', '#34606e', '#343957', '#753f57'];
 
 /* El dibujo de la vela no se mueve; lo que tiembla es su luz. */
-const LUZ = { vela: '50% 16%', velita: '50% 26%' };
-export const dibujoAdorno = (id) => `${LUZ[id] ? `<i class="rep-luz" style="--foco:${LUZ[id]}"></i>` : ''}<img class="adorno" src="./img/repisa/${id}.webp" alt="" draggable="false">`;
+const LUZ = { vela: 17, velita: 30 };
+export const dibujoAdorno = (id) => `${LUZ[id] ? `<i class="rep-luz" style="top:${LUZ[id]}%"></i>` : ''}<img class="adorno" src="./img/repisa/${id}.webp" alt="" draggable="false">`;
 
 /**
  * La letra más grande con la que el título cabe en el lomo.

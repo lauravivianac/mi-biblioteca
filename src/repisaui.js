@@ -11,11 +11,10 @@
 import { $, esc, toast, openSheet, closeSheet, confirmAction } from './ui.js';
 import { ico } from './icons.js';
 import { allBooks, findBook, statusOf, coverOf, entry, uid, soyPrivada } from './store.js';
-import { ranuraDe } from './lomo.js';
 import { refreshAchievements } from './achievements.js';
 import {
   MADERAS, CARAS, ANCHO, ALTO, PASO, MAX_POSTITS, adornoDe, adornoDeLogro, medidasLibro,
-  girar, inclinar, paletaDe, proponerPostits, caraDe, leerMueble,
+  girar, inclinar, encuadernacion, paletaDe, proponerPostits, caraDe, leerMueble,
 } from './repisa-core.js';
 import {
   repisa, probar, dejar, reponer, poner, quitar, ponerMadera, otraBalda, menosBalda,
@@ -34,7 +33,7 @@ let mirada = false;          // ¿ya se miró, en esta visita, si hay premios nu
 const ficha = (id) => {
   const b = findBook(id) || {};
   return {
-    title: b.title, author: b.author, tela: ranuraDe(b.title),
+    title: b.title, author: b.author, tela: encuadernacion(b),
     ...medidasLibro(b, entry(id).fotos), cover: coverOf(id) || '', postits: postitsDe(id),
   };
 };

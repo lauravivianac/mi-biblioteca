@@ -155,6 +155,10 @@ export function paletaDe(rgba, cuantos = 5) {
 export const proponerPostits = (paleta) => USOS_DE_ENTRADA
   .map((uso, i) => ({ color: paleta[i % paleta.length], uso }));
 
+/* En las listas la tela dice el género; aquí es una repisa que se arma
+   por gusto, y tres del mismo género salían del mismo color. */
+export const encuadernacion = (libro) => ranuraDe(`${libro?.author} ${libro?.title}`);
+
 /* ── CUÁNTO MIDE CADA COSA ───────────────────────────────────
    Con foto manda la foto: se recorta por las esquinas del libro, así
    que su proporción ES la del libro. Sin foto, el grueso sale de las
@@ -197,8 +201,9 @@ export function huella({ w, h }, ang = 0) {
 
 /* Un cuarto de vuelta cada vez. Con el lomo a la vista eso ya es todo
    lo que pidió: de pie, acostado boca arriba, de cabeza y acostado boca
-   abajo. */
-export const girar = (ang = 0) => ((Math.round(ang / 90) + 1) % 4) * 90;
+   abajo. La primera vuelta es hacia la izquierda, para que el título
+   quede al derecho. */
+export const girar = (ang = 0) => ((Math.round(ang / 90) + 7) % 4) * 90;
 
 /** Recostado hacia un lado, hacia el otro, y derecho otra vez. */
 export function inclinar(ang = 0) {
@@ -338,7 +343,7 @@ export function mueblePublico({ uid, repisa = {}, cosas = [], at = Date.now() } 
         ...lugar,
         title: texto(c.libro?.title, 120),
         author: texto(c.libro?.author, 80),
-        tela: ranuraDe(c.libro?.title),
+        tela: encuadernacion(c.libro),
         ...m,
         /* La portada de catálogo es una dirección pública; una foto
            guardada como portada NO se manda por aquí. */
