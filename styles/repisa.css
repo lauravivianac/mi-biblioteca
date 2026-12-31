@@ -32,7 +32,7 @@
 /* ── EL MUEBLE ──
    Las medidas son las del dibujo, en unidades de repisa: 300 de hueco
    entre dos montantes. */
-.rep-mueble { --u: 1px; margin: 14px 0; border-radius: 8px; box-shadow: 0 14px 34px rgb(0 0 0 / .42); }
+.rep-mueble { --u: 1px; max-width: 520px; margin: 14px auto; border-radius: 8px; box-shadow: 0 14px 34px rgb(0 0 0 / .42); }
 .rep-mueble::before, .rep-mueble::after { content: ''; display: block; background: var(--cornisa) 0 0 / 100% 100%; height: calc(var(--u) * 36.8); }
 .rep-mueble::after { background-image: var(--zocalo); height: calc(var(--u) * 18.2); }
 .rep-dentro { position: relative; width: calc(var(--u) * 300); margin-left: calc(var(--u) * 25.1); }
