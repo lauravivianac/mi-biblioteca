@@ -165,9 +165,15 @@ Desde **Ajustes**, dentro de la propia app y sin escribir a nadie:
 
 También puedes escribir a **soporte@mibiblioteca.app** para ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad.
 
-## Menores
+## Niñas, niños y adolescentes
 
-La app no está dirigida a menores de 13 años. Si eres madre, padre o tutora y crees que un menor a tu cargo ha creado una cuenta, escríbenos y la borramos.
+Library es para todas las edades. Si tienes menos de 18 años, úsala con la autorización de tu mamá, tu papá o la persona adulta responsable de ti.
+
+**Qué se guarda.** Lo mismo que de cualquier persona, y está explicado arriba: el correo, el nombre, los libros y lo que se escribe o se publica. Si la cuenta se marca como de alguien menor de edad, se guarda además qué persona adulta da los permisos. No se pide ni se guarda la edad.
+
+**Lo que la app todavía no hace.** No pregunta la edad al crear la cuenta ni comprueba que haya autorización. Por eso, crea la cuenta junto con tu hija o tu hijo y decidan qué se publica y si se enciende el asistente, que es una inteligencia artificial y no una persona.
+
+**Si eres la persona adulta responsable**, puedes ver y descargar sus datos, o borrar la cuenta, desde sus Ajustes. También puedes escribir a **soporte@mibiblioteca.app** con su @usuario para pedir que los corrijamos o los borremos. Antes de hacerlo podemos pedirte que confirmes que eres su representante legal.
 
 ## Cambios en esta política
 

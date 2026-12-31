@@ -135,6 +135,8 @@ export function renderAuth() {
           y la <a href="/legal/privacidad" target="_blank" rel="noopener">política de privacidad</a>.
           Las normas son cortas y la primera es la que importa:
           <b>tolerancia cero al contenido ofensivo y a quien se comporta mal</b>.
+          Si eres menor de edad, crea la cuenta con tu mamá, tu papá o la persona
+          adulta responsable de ti.
         </p>` : ''}
     </div>`;
 }
