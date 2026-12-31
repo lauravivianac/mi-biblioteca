@@ -1,0 +1,21 @@
+<!DOCTYPE html><meta charset="utf-8"><title>portadas</title><style>body{font:11px monospace}#g{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}img{width:100%;height:90px;object-fit:contain}</style>
+<pre id="s"></pre><p id="f"></p><div id="g"></div>
+<script type="module">
+import { PLAYLISTS } from './src/playlists-datos.js';
+const libros = Object.values(PLAYLISTS).filter((p) => !p.genero);
+const s = document.getElementById('s'), g = document.getElementById('g');
+const cola = [...libros];
+async function uno() {
+  while (cola.length) {
+    const p = cola.shift(); let r = '';
+    for (let i = 0; i < 2 && !r; i++) try {
+      const d = await (await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(`${p.titulo} ${p.autor}`)}&limit=3&fields=cover_i,title,author_name`)).json();
+      const h = d.docs.find((x) => x.cover_i); r = h ? `${h.cover_i} ${h.title} / ${h.author_name?.[0]}` : 'NADA';
+    } catch (e) { r = ''; await new Promise((k) => setTimeout(k, 1500)); }
+    s.textContent += `${p.slug} = ${r || 'FALLO'}\n`;
+    const d = document.createElement('div'); d.innerHTML = `<img src="https://covers.openlibrary.org/b/id/${parseInt(r)}-M.jpg"><div>${p.slug.slice(0, 22)}</div>`; g.append(d);
+  }
+}
+await Promise.all([uno(), uno(), uno()]);
+document.getElementById('f').textContent = 'TERMINADO';
+</script>
