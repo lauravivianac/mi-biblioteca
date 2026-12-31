@@ -65,6 +65,7 @@ Un único endpoint. Recibe un `intent` de una lista cerrada y responde JSON.
 |---|---|---|
 | `identify_book` | Traduce el texto sucio del OCR de una portada a título y autor | Al añadir un libro con la cámara, **solo si** ni OpenLibrary ni Google Books la reconocen |
 | `book_brief` | ¿Me lo leo? Resumen sin spoilers, para quién es y para quién no | Botón en la ficha de cada libro |
+| `family_tree` | El árbol de personajes de un libro, solo con lo que dice Wikipedia y comprobado contra ese texto (`arbol.js`). Tiene freno propio: 5 nuevos al día por persona y como mucho la mitad del mes | «Árbol de personajes», en la ficha de cada libro |
 | `recommend` | Qué leer después, a partir de lo leído y puntuado | Botón en la Biblioteca |
 
 Ninguno es imprescindible: sin Worker desplegado, la app funciona igual y los

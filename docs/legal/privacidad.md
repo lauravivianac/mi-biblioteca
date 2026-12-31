@@ -104,6 +104,7 @@ Lo que se le manda, exactamente:
 | Cuando pides… | Sale de la app… |
 |---|---|
 | «¿Me lo leo?» | el título y el autor de ese libro, y nada más |
+| Árbol de personajes | título y autor de ese libro; el servidor busca con ellos el libro en Wikipedia |
 | «Qué leer después» | hasta 25 títulos y autores que marcaste como leídos con su puntuación, y hasta 25 pendientes |
 | Identificar una portada | el texto que el móvil lee de la foto, y solo si ningún catálogo reconoció el libro |
 | Ordenar mis notas | las notas que elijas, tal como las escribiste |

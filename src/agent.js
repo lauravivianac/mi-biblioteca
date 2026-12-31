@@ -80,6 +80,7 @@ const MESSAGES = {
   'intent-no-permitido': 'Esa consulta no está permitida.',
   'fuera-de-tema': 'El agente solo habla de libros.',
   'proveedor': 'El servicio no respondió. Inténtalo más tarde.',
+  'limite-arboles': 'Ya armaste cinco árboles hoy. Mañana puedes hacer más.',
   'fallo-interno': 'El asistente falló por dentro. No es cosa tuya.',
   'origin': 'Este dominio no está autorizado en el Worker.',
 };
@@ -184,6 +185,34 @@ export async function bookBrief(book) {
 }
 
 /**
+ * ¿El Worker que está desplegado ya sabe armar árboles?
+ *
+ * La app se publica sola y el Worker a mano, así que puede llegar antes
+ * una que el otro. Se pregunta en vez de ofrecer un botón que falla.
+ */
+let encargos = null;
+export async function sabeArmarArboles() {
+  if (!agentOffered() || !workerUrl()) return false;
+  try {
+    encargos ??= (await (await fetch(new URL('/stats', workerUrl()))).json()).encargos || [];
+  } catch { return false; }
+  return encargos.includes('family_tree');
+}
+
+/**
+ * El árbol de personajes de un libro, armado a partir de Wikipedia.
+ *
+ * Devuelve null cuando no hay una fuente de la que sacarlo: no es un
+ * fallo, es que de ese libro no se sabe lo bastante para no inventar.
+ */
+export async function bookTree(book) {
+  const out = await call('family_tree', `${book.title} — ${book.author}`);
+  if (out.desconocido) return null;
+  const { cacheado, ...arbol } = out;
+  return arbol;
+}
+
+/**
  * Qué leer después · historia #49
  *
  * Se le manda lo LEÍDO con su puntuación y lo pendiente. Lo puntuado
@@ -234,6 +263,11 @@ export const WHAT_WE_SEND = [
   {
     que: '¿Me lo leo?',
     manda: 'El título y el autor de ese libro. Nada más.',
+  },
+  {
+    que: 'Árbol de personajes',
+    manda: 'El título y el autor de ese libro. El asistente busca el libro en '
+         + 'Wikipedia y arma el árbol con lo que dice ahí.',
   },
   {
     que: 'Qué leer después',
