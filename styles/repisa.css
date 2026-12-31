@@ -55,7 +55,7 @@
 .rep-libro img, .l3-cara img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; pointer-events: none;
 }
-.rep-lomo img, .rep-libro.rep-frente img, .rep-libro.rep-atras img { object-fit: fill; }
+.rep-lomo img { object-fit: fill; }
 /* La luz: un lomo es redondo, una tapa es plana y tiene bisagra. */
 .rep-libro::after, .l3-cara::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
 .rep-lomo::after { background: linear-gradient(90deg, rgb(0 0 0 / .42), rgb(255 255 255 / .2) 24%, transparent 48%, rgb(0 0 0 / .36)); }
@@ -73,7 +73,7 @@
 .rep-tela-lomo {
   writing-mode: vertical-rl; display: flex; align-items: center; justify-content: space-between;
   gap: calc(var(--u) * 4); padding: calc(var(--u) * 9) 0;
-  border-block: 0; white-space: nowrap; font-size: calc(var(--u) * 7.2);
+  white-space: nowrap; font-size: calc(var(--u) * 7.2);
 }
 .rep-tela-lomo::before, .rep-tela-lomo::after {
   content: ''; position: absolute; left: 0; right: 0; height: calc(var(--u) * .8); background: currentColor; opacity: .7;
@@ -176,8 +176,8 @@ body:has(#view-repisa.active) .fab, body:has(#view-repisa.active) .atajos { disp
 .rep-postit .finput { flex: 1; min-width: 0; font-size: 16px; }
 
 /* ── LAS CUATRO ESQUINAS ── */
-.esq-foto { position: relative; width: fit-content; margin: 12px auto; touch-action: none; }
-.esq-foto canvas { display: block; max-width: 100%; max-height: 56vh; border-radius: 6px; }
+.esq-foto { position: relative; max-width: 100%; margin: 12px auto; touch-action: none; }
+.esq-foto canvas { display: block; width: 100%; border-radius: 6px; }
 .esq-foto svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .esq-foto path { fill: rgb(0 0 0 / .55); fill-rule: evenodd; stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .esq-punto { position: absolute; width: 48px; height: 48px; margin: -24px; padding: 0; background: none; border: 0; touch-action: none; cursor: grab; }

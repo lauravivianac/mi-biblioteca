@@ -118,7 +118,10 @@ export function poner(ids) {
   return puestas;
 }
 
-export const quitar = (id) => dejar(repisa().items.filter((i) => i.id !== id));
+export function quitar(id) {
+  const { items } = repisa();
+  if (items.some((i) => i.id === id)) dejar(items.filter((i) => i.id !== id));
+}
 
 export function otraBalda() {
   const { baldas } = cruda();
@@ -183,7 +186,9 @@ function almacen() {
   abierta ||= new Promise((si, no) => {
     const p = indexedDB.open('bib-repisa', 1);
     p.onupgradeneeded = () => p.result.createObjectStore('fotos');
-    p.onsuccess = () => si(p.result);
+    /* Al borrar la cuenta se borra esto también (ver store.js), y no
+       puede si esta pestaña lo tiene agarrado. */
+    p.onsuccess = () => { p.result.onversionchange = () => { p.result.close(); abierta = null; }; si(p.result); };
     p.onerror = () => no(p.error);
   });
   return abierta;

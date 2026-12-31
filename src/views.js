@@ -14,6 +14,7 @@ import { fetchCover } from './covers.js';
 import { $, esc, toast, confirmAction, openSheet } from './ui.js';
 import { refreshAchievements } from './achievements.js';
 import { adornoDeLogro } from './repisa-core.js';
+import { quitar as quitarDeLaRepisa } from './repisa.js';
 import { renderPet, petLibrosEnCurso } from './pet.js';
 import { agentOffered, bookBrief, isDenied } from './agent.js';
 import { allShelves, shelvesOfBook, shelfCounts, toggleBookShelf } from './shelves.js';
@@ -797,6 +798,7 @@ export async function deleteBook(id) {
     confirmLabel: 'Eliminar', danger: true,
   });
   if (!yes) return;
+  quitarDeLaRepisa(id);      // y de la copia del perfil, si se ve
   removeBook(id);
   $('detail-overlay').classList.remove('open');
   refreshAll();

@@ -936,6 +936,7 @@ export async function deleteAllUserData() {
   for (const k of ['entries', 'settings', 'custom']) {
     try { localStorage.removeItem(lsKey(k)); } catch {}
   }
+  try { indexedDB.deleteDatabase('bib-repisa'); } catch {}
 }
 
 /** Para la migración: escribe de golpe un conjunto de entradas y libros propios. */
