@@ -41,6 +41,11 @@ export const closeGrupos = cerradora('grupos-overlay');
 export const closeGrupo = cerradora('grupo-overlay');
 export const closeGrupoMas = cerradora('grupomas-overlay');
 
+/* Los dibujos se hicieron en ChatGPT el 31 de diciembre de 2026, los
+   cuatro en la misma lámina para que sean de la misma mano. */
+const dibujo = (cual, clase) =>
+  `<img class="${clase}" src="./img/grupos/${cual}.webp" alt="" loading="lazy">`;
+
 const portada = (libro) => (libro.cover
   ? `<img class="prof-cover" src="${esc(libro.cover)}" alt="" loading="lazy">`
   : `<div class="prof-cover prof-cover-none">${esc(inicial(libro.title))}</div>`);
@@ -94,6 +99,7 @@ function pintarSlot() {
       ${pendientes()}
       ${mios.slice(0, 3).map(filaGrupo).join('')}
       ${mios.length ? '' : `
+        ${dibujo('mesa', 'gru-mesa')}
         <p class="planner-hint gru-lede">Lean el mismo libro a la vez y cuéntense qué les va pareciendo, sin contarse el final.</p>
         <button class="btn-magic full" onclick="openGrupos()">Crear o buscar un grupo</button>`}
     </div>`;
@@ -112,6 +118,7 @@ function pendientes() {
       </div>`).join('')}
     ${invitaciones.map((i) => `
       <div class="gru-aviso">
+        ${dibujo('sobre', 'gru-sello')}
         <div class="gru-aviso-txt"><b>${esc(i.fromName || `@${i.fromUsername}`)}</b> te invitó a «${esc(i.grupo)}», para leer ${esc(i.libro)}.</div>
         <button class="btn-mini activo" onclick="openGrupo('${esc(i.grupoId)}')">Ver la invitación</button>
         <button class="btn-mini" onclick="rechazarGrupo('${esc(i.grupoId)}')">No, gracias</button>
@@ -150,12 +157,18 @@ export async function openGrupos() {
 function pintarLista() {
   const { mios, cuidado, cuidadas } = datos;
   $('grupos-body').innerHTML = `
+    ${dibujo('mesa', 'gru-mesa')}
     ${pendientes()}
     ${mios.length ? `<h4 class="prof-sec-title">Los tuyos</h4>${mios.map(filaGrupo).join('')}` : ''}
     <button class="btn-magic full gru-crear" onclick="openCrearGrupo()">Crear un grupo</button>
 
-    <h4 class="prof-sec-title">Grupos abiertos</h4>
-    <p class="planner-hint">Los encuentra y entra cualquiera que use la app.</p>
+    <div class="gru-puerta">
+      ${dibujo('puerta', 'gru-sello')}
+      <div>
+        <h4 class="prof-sec-title">Grupos abiertos</h4>
+        <p class="planner-hint">Los encuentra y entra cualquiera que use la app.</p>
+      </div>
+    </div>
     <input class="finput" placeholder="Buscar por libro, autor o nombre" value="${esc(filtro)}"
            oninput="filtrarGrupos(this.value)" aria-label="Buscar grupos abiertos">
     <div id="gru-abiertos"></div>
@@ -357,11 +370,12 @@ function mensaje(m, pct) {
   const { grupo, perfiles } = abierto;
   const yo = myUid();
   const p = perfiles.find((x) => x.uid === m.uid);
-  const nombre = m.uid === yo ? 'Tú' : (p?.name || m.name || m.username || 'Alguien');
+  const deQuien = p?.name || m.name || m.username || 'Alguien';
+  const nombre = m.uid === yo ? 'Tú' : deQuien;
   const cubierto = tapado(m, { libro: grupo.libro, pct, yo }) && !destapados.has(m.id);
   return `
     <div class="cmt">
-      <div class="pers-avatar cmt-avatar">${esc(inicial(nombre))}</div>
+      <div class="pers-avatar cmt-avatar">${esc(inicial(deQuien))}</div>
       <div class="cmt-cuerpo">
         <div class="cmt-cab">
           <span class="cmt-quien">${esc(nombre)}</span>
@@ -551,10 +565,12 @@ export function openCrearGrupo() {
       <span class="flabel">Quién puede entrar</span>
       <label class="gru-tipo">
         <input type="radio" name="gru-tipo" value="cerrado" checked>
+        ${dibujo('llave', 'gru-sello')}
         <span><b>Solo con invitación</b><small>Invitas tú, a gente que ya te sigue.</small></span>
       </label>
       <label class="gru-tipo ${menor ? 'gru-no' : ''}">
         <input type="radio" name="gru-tipo" value="abierto" ${menor ? 'disabled' : ''}>
+        ${dibujo('puerta', 'gru-sello')}
         <span><b>Abierto</b><small>${menor
           ? 'Una cuenta de alguien menor de edad no puede crear grupos abiertos.'
           : 'Lo encuentra y entra cualquiera que use la app. Es para mayores de edad.'}</small></span>
@@ -612,7 +628,7 @@ export async function openInvitar() {
           : `<button class="btn-mini activo" onclick="invitarA('${esc(p.uid)}')">Invitar</button>`}
       </div>`).join('') || '<p class="set-fineprint">No queda nadie por invitar entre quienes te siguen.</p>'}
     <p class="set-fineprint">¿Falta alguien? Pásale tu link, y cuando te siga aparecerá aquí.</p>
-    <button class="btn-ghost full" onclick="openInvite()">Compartir mi link</button>`;
+    <button class="btn-ghost full gru-antes" onclick="openInvite()">Compartir mi link</button>`;
 }
 
 export async function invitarA(quien) {
