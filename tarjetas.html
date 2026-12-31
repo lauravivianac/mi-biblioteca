@@ -30,25 +30,22 @@ import { meritoDe, enPrimeraPersona } from './src/cards-core.js';
 import { THEMES } from './src/themes.js';
 import { applyTheme } from './src/theme-engine.js';
 const $ = (i) => document.getElementById(i);
+const OL = (n) => `https://covers.openlibrary.org/b/id/${n}-M.jpg`;
 /* La misma búsqueda de portadas que hace la app (src/covers.js). */
-async function portada(t, a, google) {
-  const gb = async () => { const d = await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(`intitle:${t} inauthor:${a}`)}&maxResults=3`)).json();
-    return d.items?.map((i) => i.volumeInfo?.imageLinks?.thumbnail).find(Boolean)?.replace(/^http:/, 'https:'); };
-  const ol = async () => { const d = await (await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(`${t} ${a}`)}&limit=3&fields=cover_i,title`)).json();
-    const h = d.docs?.find((x) => x.cover_i); return h && `https://covers.openlibrary.org/b/id/${h.cover_i}-M.jpg`; };
-  for (const f of google ? [gb, ol] : [ol, gb]) { const u = await f().catch(() => null); if (u) return u; }
-  return null;
+async function portada(t, a) {
+  const d = await (await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(`${t} ${a}`)}&limit=3&fields=cover_i,title`)).json().catch(() => ({}));
+  const h = d.docs?.find((x) => x.cover_i); return h ? OL(h.cover_i) : null;
 }
 const pet = (s, e) => `./img/mascota/${e}-${s}.webp`;
 const hoy = Date.now(), DIA = 86400000, yo = 'lectora';
 const PILA = [['Don Quijote de la Mancha','Clásico universal',1072],['Frankenstein','Terror / Misterio',280],['Mujercitas','Juvenil',560],['El conde de Montecristo','Novela histórica',1240],['Alicia en el país de las maravillas','Fantasía',160],['Orgullo y prejuicio','Romance',420],['Drácula','Terror / Misterio',418],['La metamorfosis','Clásico universal',96],['Veinte mil leguas de viaje submarino','Aventura',470]];
 const CARTAS = [
-  { id:'libro', t:'Libro terminado', d:'La pared toma los colores de la portada. El sello sale desde 500 páginas.', tipo:'libro', pet:pet('celebrando','gato'), c:['Orgullo y prejuicio','Jane Austen'],
-    datos:{ title:'Orgullo y prejuicio', author:'Jane Austen', genre:'Romance', rating:5, ...meritoDe({paginas:512,startedAt:hoy-12*DIA,finishedAt:hoy}, Array(23).fill(hoy)) } },
+  { id:'libro', t:'Libro terminado', d:'La pared toma los colores de la portada. El sello sale desde 500 páginas.', tipo:'libro', pet:pet('celebrando','gato'),
+    datos:{ title:'Don Quijote de la Mancha', author:'Miguel de Cervantes', genre:'Clásico universal', rating:5, cover:OL(12330477), ...meritoDe({paginas:1072,startedAt:hoy-44*DIA,finishedAt:hoy}, Array(23).fill(hoy)) } },
   { id:'libro2', t:'Libro sin portada', d:'Si no hay portada, la app le hace una tapa de tela con su título.', tipo:'libro', pet:pet('celebrando','buho'),
-    datos:{ title:'El ingenioso hidalgo don Quijote de la Mancha', author:'Miguel de Cervantes', genre:'Clásico universal', rating:4, review:'Me reí mucho más de lo que esperaba.', ...meritoDe({paginas:1072,startedAt:hoy-44*DIA,finishedAt:hoy}, Array(7).fill(hoy)) } },
-  { id:'cita', t:'Frase del libro', d:'Subrayada y con post-its de los colores de la portada, la idea de Sofi.', tipo:'cita', pet:pet('leyendo','gato'), c:['Don Quijote de la Mancha','Miguel de Cervantes', true],
-    datos:{ text:'El que lee mucho y anda mucho, ve mucho y sabe mucho.', bookTitle:'Don Quijote de la Mancha', bookAuthor:'Miguel de Cervantes', page:738, genre:'Clásico universal' } },
+    datos:{ title:'Veinte mil leguas de viaje submarino', author:'Julio Verne', genre:'Aventura', rating:4, review:'Me dieron ganas de vivir debajo del agua.', ...meritoDe({paginas:470,startedAt:hoy-12*DIA,finishedAt:hoy}, Array(7).fill(hoy)) } },
+  { id:'cita', t:'Frase del libro', d:'Subrayada y con post-its de los colores de la portada, la idea de Sofi.', tipo:'cita', pet:pet('leyendo','gato'),
+    datos:{ text:'¿De qué sirve un libro si no tiene dibujos ni diálogos?', bookTitle:'Alicia en el país de las maravillas', bookAuthor:'Lewis Carroll', cover:OL(11165954), genre:'Fantasía' } },
   { id:'anio', t:'Tu año', d:'Una pila con los libros que terminaste.', tipo:'anio', pet:pet('celebrando','gato'),
     datos:{ anio:new Date().getFullYear(), leidos:23, paginas:7412, generosDistintos:8, rachaMasLarga:31, libros:PILA.map(([title,genre,paginas])=>({title,genre,paginas})) } },
   { id:'logro', t:'Logro', d:'Cada logro tiene su propio dibujo en la medalla.', tipo:'logro', pet:pet('celebrando','zorro'),
@@ -72,9 +69,7 @@ THEMES.forEach((t) => $('tema').add(new Option(t.name, t.id)));
 applyTheme('exlibris', { persistLocal: false });
 const sitios = CARTAS.map((k) => { const s = caja(k); $('lista').append(s); return s; });
 const todas = async () => { for (const [i, k] of CARTAS.entries()) await pinta(k, sitios[i]); };
-await todas(); window.__listas = 1;
-await Promise.all(CARTAS.filter((k) => k.c).map(async (k) => { k.datos.cover = await portada(...k.c); }));
-await todas(); window.__listas = 2; window.__datos = CARTAS;
+await todas(); window.__listas = 2;
 $('tema').onchange = async () => { applyTheme($('tema').value, { persistLocal: false }); await document.fonts.ready; await todas(); };
 $('hacer').onclick = async () => { const text = $('f').value.trim(); if (!text) { $('mia').textContent = 'Escribe primero la frase.'; return; }
   const k = { id:'mia', tipo:'cita', pet:pet('leyendo','gato'), datos:{ text, bookTitle:$('tt').value.trim(), bookAuthor:$('aa').value.trim() } };
