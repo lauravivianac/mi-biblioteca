@@ -19,13 +19,14 @@ const LIBROS = [
   ['Notre-Dame de París', 'Victor Hugo', 'Clásico universal', 700, 0],
   ['La importancia de llamarse Ernesto', 'Oscar Wilde', 'Clásico universal', 110, 0],
   ['El dios de las pequeñas cosas', 'Arundhati Roy', 'Oriente / Espiritualidad', 380, 0],
+  ['Mujercitas', 'Louisa May Alcott', 'Novela contemporánea', 560, 60],
   ['Fairy Oak: El secreto de las gemelas', 'Elisabetta Gnone', 'Fantasía / Juvenil', 380, 0],
 ];
 
 export async function arrancarMuestra() {
   await loadStore(null);
-  if (!settings().muestraMapa) {
-    updateSettings({ muestraMapa: 1, onboarded: true, semillaEnBD: true });
+  if (!settings().muestraMapa2) {
+    updateSettings({ muestraMapa2: 1, onboarded: true, semillaEnBD: true });
     for (const [title, author, genre, pages, page] of LIBROS) {
       const b = addBook({ title, author, genre, pages: String(pages), role: '⚓ Ancla', year: null, month: '' });
       updateEntry(b.id, { status: page ? 'reading' : 'pending', page });
@@ -36,6 +37,8 @@ export async function arrancarMuestra() {
 
 /* ?libro=cien&pct=30&quien=ursula&tema=pergamino&auto=1 */
 export async function abrirMuestra() {
+  const muj = allBooks().find((x) => x.title === 'Mujercitas');
+  if (muj) updateEntry(muj.id, { arbol: await (await fetch('/src/muj-arbol.json')).json() });
   const q = new URLSearchParams(location.search);
   if (q.get('tema')) applyTheme(q.get('tema'));
   if (!q.get('libro')) return;
