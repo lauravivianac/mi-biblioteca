@@ -25,8 +25,8 @@ body{background:radial-gradient(ellipse 90% 420px at 50% -60px,rgb(201 162 74/.1
 main{max-width:560px;margin:0 auto;padding:36px 22px calc(40px + env(safe-area-inset-bottom))}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--laton);outline-offset:3px;border-radius:3px}
-.disco{position:relative;width:min(58vw,232px);aspect-ratio:2/3;margin:0 auto 30px;transform:translateX(-15%)}
-.vinilo{position:absolute;top:50%;left:32%;width:112%;aspect-ratio:1;translate:0 -50%;border-radius:50%;
+.disco{position:relative;width:min(58vw,232px);aspect-ratio:2/3;margin:0 auto 30px;transform:translateX(-20%)}
+.vinilo{position:absolute;top:50%;left:40%;width:112%;aspect-ratio:1;translate:0 -50%;border-radius:50%;
   background:radial-gradient(circle,var(--noche) 0 2.2%,var(--laton) 2.6% 3%,var(--vino) 3.4% 17%,#0b0a09 17.4% 19%,transparent 19.2%),
     conic-gradient(from 20deg,transparent 0 8%,rgb(255 255 255/.13) 13%,transparent 19% 58%,rgb(255 255 255/.1) 64%,transparent 70%),
     repeating-radial-gradient(circle,#171412 0 1.5px,#0d0b0a 1.5px 3.5px);
