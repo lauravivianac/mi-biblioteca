@@ -236,14 +236,16 @@ export function mirarA(id, centrar = true) {
   }
 
   $('mapa-ficha').innerHTML = `
-    <div class="arbol-ficha-nombre">${esc(p.nombre)}${p.prota ? ' <span class="arbol-sello">protagonista</span>' : ''}</div>
+    <div class="arbol-ficha-alto">
+      <div class="arbol-ficha-nombre">${esc(p.nombre)}${p.prota ? ' <span class="arbol-sello">protagonista</span>' : ''}</div>
+      <div class="arbol-ficha-pie">
+        <button class="link-btn" onclick="editarPersona('${id}')">Corregir</button>
+        <button class="link-btn" onclick="quitarPersona('${id}')">Quitar</button>
+      </div>
+    </div>
     ${p.quien ? `<p class="arbol-ficha-quien">${esc(p.quien)}</p>` : ''}
     ${suyos.length ? `<ul class="arbol-suyos">${suyos.map((l) => `
-      <li><span class="arbol-punto" data-clase="${l.clase}"></span>${esc(l.otro.corto || l.otro.nombre)}, ${esc(l.dice)}</li>`).join('')}</ul>` : ''}
-    <div class="arbol-ficha-pie">
-      <button class="btn-mini" onclick="editarPersona('${id}')">Corregir</button>
-      <button class="btn-mini" onclick="quitarPersona('${id}')">Quitar</button>
-    </div>`;
+      <li><span class="arbol-punto" data-clase="${l.clase}"></span>${esc(l.otro.corto || l.otro.nombre)}, ${esc(l.dice)}</li>`).join('')}</ul>` : ''}`;
 }
 
 /* ── LA LISTA, PARA BUSCAR UN NOMBRE ─────────────────────────── */
