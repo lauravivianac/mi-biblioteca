@@ -29,7 +29,7 @@
   background: rgb(var(--void-rgb) / .35) url('../img/arbol/raiz.webp') center bottom 8px / 180px no-repeat;
   overflow: hidden;
 }
-.arbol-corre { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.arbol-corre { overflow: auto hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .arbol { position: relative; margin: 0 auto; }
 .arbol-ramas { position: absolute; inset: 0; }
 
@@ -88,9 +88,9 @@
 /* Pegada abajo mientras se recorre el árbol: tocas a alguien de la
    primera fila y lees quién es sin bajar hasta el final. */
 .arbol-ficha {
-  position: sticky; bottom: 0; z-index: 2;
+  position: sticky; bottom: -26px; z-index: 2;
   margin-top: 12px; padding: 12px 16px;
-  background: var(--card-solid); border: var(--card-border); border-radius: var(--radius);
+  background: var(--deep); border: var(--card-border); border-radius: var(--radius);
   box-shadow: 0 -6px 18px rgb(0 0 0 / .35);
 }
 .arbol-ficha:empty { display: none; }
@@ -99,14 +99,16 @@
   font-family: var(--font-body); font-size: 11.5px; color: var(--gold);
   border: 1px solid currentColor; border-radius: var(--pill-radius); padding: 1px 8px; vertical-align: middle;
 }
-.arbol-ficha-quien { font-size: 15px; line-height: 1.45; margin: 6px 0 0; }
+.arbol-ficha-quien { font-size: 14.5px; line-height: 1.4; margin: 4px 0 0; }
 .arbol-suyos {
   list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; line-height: 1.4;
-  display: flex; flex-wrap: wrap; gap: 3px 14px; max-height: 84px; overflow-y: auto;
+  display: flex; flex-wrap: wrap; gap: 3px 14px; max-height: 64px; overflow-y: auto;
 }
 .arbol-suyos li { display: flex; align-items: baseline; gap: 6px; }
 .arbol-punto { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--marca, var(--border)); }
-.arbol-ficha-pie { display: flex; gap: 8px; margin-top: 8px; }
+.arbol-ficha-alto { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.arbol-ficha-pie { display: flex; flex: none; gap: 14px; }
+.arbol-ficha-pie .link-btn { width: auto; margin: 0; padding: 4px 0; }
 
 /* ── LA LISTA ────────────────────────────────────────────────── */
 .arbol-fila {
