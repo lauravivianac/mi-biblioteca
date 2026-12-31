@@ -228,7 +228,7 @@ const GENEROS = [
     'Goldberg Variations Aria ~ Glenn Gould ~ 594521563', 'Music for Airports 1/1 ~ Brian Eno ~ 724436237', 'Spiegel im Spiegel ~ Arvo Pärt ~ 356926261', 'So What ~ Miles Davis ~ 268443097', 'Peace Piece ~ Bill Evans ~ 1440926603', 'Avril 14th ~ Aphex Twin ~ 282559791', 'Metamorphosis One ~ Philip Glass ~ 267427345']],
   ['Fantasía', 'Reinos, bosques y puertas que no estaban ayer.', [
     'Concerning Hobbits ~ Howard Shore ~ 323714096', 'May It Be ~ Enya ~ 323714152', 'Book of Days ~ Enya ~ 1442845528', 'Merry-Go-Round of Life ~ Joe Hisaishi ~ 1498699387', 'Hedwig’s Theme ~ John Williams ~ 89285956', 'Game of Thrones ~ Ramin Djawadi ~ 1440800348', 'The NeverEnding Story ~ Limahl ~ 691264357']],
-  ['Fantasía / Juvenil', 'Magia, amigos y corazones a mil.', [
+  ['Fantasía / Juvenil', 'Magia, amistades y el corazón a mil.', [
     'Hedwig’s Theme ~ John Williams ~ 89285956', 'A Thousand Years ~ Christina Perri ~ 467980724', 'Merry-Go-Round of Life ~ Joe Hisaishi ~ 1498699387', 'Safe & Sound ~ Taylor Swift ~ 1676966710', 'Demons ~ Imagine Dragons ~ 1698582839', 'Somewhere Only We Know ~ Keane ~ 1443262883', 'Enchanted ~ Taylor Swift ~ 1440920614']],
   ['Historia / Mitología', 'Imperios, dioses y batallas antiguas.', [
     'Now We Are Free ~ Hans Zimmer ~ 1440563274', 'Conquest of Paradise ~ Vangelis ~ 207999311', 'Mars, the Bringer of War ~ Holst ~ 283371994', 'Ride of the Valkyries ~ Wagner ~ 1500977773', 'Zorba’s Dance ~ Mikis Theodorakis ~ 1842603707', 'Pines of the Appian Way ~ Respighi ~ 1452545150', 'The Rite of Spring ~ Stravinsky ~ 881240693']],
