@@ -2,5 +2,5 @@
 <body><script>
 const q=new URLSearchParams(location.search),w=q.get('w');
 ['spotify','apple','youtube'].forEach((app,i)=>{const f=document.createElement('iframe');if(w)f.style.width=w+'px';f.src='/playlist/'+(q.get('l')||'paris-era-una-fiesta');f.scrolling='no';
-f.onload=()=>{const d=f.contentDocument;const s=d.createElement('style');s.textContent='::-webkit-scrollbar{display:none}';d.head.append(s);d.querySelector('[data-app='+app+']').click();f.contentWindow.scrollTo(0,i==2?99999:q.get('y')||300);if(d.documentElement.scrollWidth>d.documentElement.clientWidth)document.title='SE SALE'};document.body.append(f)});
+f.onload=()=>{const d=f.contentDocument;const s=d.createElement('style');s.textContent='::-webkit-scrollbar{display:none}';d.head.append(s);d.querySelector('[data-app='+app+']').click();f.contentWindow.scrollTo(0,i==2&&!q.get('y')?99999:q.get('y')||300);if(d.documentElement.scrollWidth>d.documentElement.clientWidth)document.title='SE SALE'};document.body.append(f)});
 </script>
