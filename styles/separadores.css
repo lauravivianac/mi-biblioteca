@@ -1,0 +1,77 @@
+/* ── LOS SEPARADORES ──
+   La colección, el que lleva puesto cada libro y la hoja de imprimir.
+   Ver src/separadoresui.js. */
+
+.sep-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 43 / 126;
+  border-radius: 2px;
+}
+
+.sep-fila { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.sep-todos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.sep-boton {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  border-radius: 3px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / .4);
+}
+.sep-boton.on { outline: 2px solid var(--gold); outline-offset: 3px; }
+.sep-todos .sep-boton:not(.on) { opacity: .5; }
+.sep-imprimir { margin-top: 14px; }
+
+.sep-grande {
+  display: block;
+  width: min(58%, 230px);
+  height: auto;
+  margin: 4px auto 20px;
+  border-radius: 3px;
+  box-shadow: 0 12px 30px rgb(0 0 0 / .5);
+}
+.sep-libros { border-top: 1px solid var(--border-soft); }
+.sep-libro {
+  display: flex; justify-content: space-between; gap: 12px;
+  width: 100%; min-height: 44px; align-items: center;
+  padding: 10px 2px; border: 0; border-bottom: 1px solid var(--border-soft);
+  background: none; color: var(--text); text-align: left;
+  font-family: var(--font-body); font-size: 14px; cursor: pointer;
+}
+.sep-libro-on { color: var(--gold); }
+
+/* ── En la ficha del libro ── */
+.sep-puesto { display: flex; gap: 18px; align-items: center; }
+.sep-puesto .sep-img { width: 62px; flex: none; box-shadow: 0 6px 16px rgb(0 0 0 / .45); }
+.sep-nombre { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 16px; }
+.sep-tematica { font-size: 12px; color: var(--muted); margin: 2px 0 12px; }
+.sep-puesto .link-btn { display: inline-block; width: auto; margin: 0 0 0 8px; }
+
+/* Asoma por detrás de la tapa: va antes en el marcado y la portada lo
+   tapa, así que solo se ve lo que sobresale. */
+.detail-pie { position: relative; flex: none; }
+.detail-pie .detail-libro { position: relative; }
+.detail-pie:has(.sep-asoma) { margin-top: 26px; }
+.sep-asoma {
+  position: absolute; top: -28px; right: 14px; width: 27px;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / .5));
+}
+
+/* ── En «Leyendo ahora» ── */
+.sep-lado {
+  flex: none; width: 25px; padding: 0; border: 0; background: none; cursor: pointer;
+  transform: rotate(3deg);
+  filter: drop-shadow(0 2px 5px rgb(0 0 0 / .45));
+}
+
+/* ── La hoja, a escala ── */
+.sep-papeles { display: flex; gap: 8px; margin-bottom: 14px; }
+.sep-papeles .chip { font-family: var(--font-body); font-size: 14px; padding-block: 10px; }
+.sep-nota { margin: 0 0 14px; }
+.sep-hoja {
+  display: grid; grid-template-columns: repeat(4, 1fr); align-content: start;
+  gap: 1.9%; padding-top: 3.7%; box-sizing: border-box;
+  width: min(74%, 300px); margin: 0 auto 18px;
+  background: #FFFFFF; border-radius: 2px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .45);
+}
+.sep-hoja .sep-img { border-radius: 0; outline: 1px dashed rgb(0 0 0 / .35); }
