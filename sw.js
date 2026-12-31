@@ -32,6 +32,7 @@ const SHELL = [
   './src/shelvesui.js',
   './src/habito-core.js', './src/habitoui.js',
   './src/push-core.js', './src/avisosui.js',
+  './styles/personajes.css', './src/personajes-core.js', './src/personajesui.js',
   './src/repisa-core.js', './src/repisa.js', './src/repisaui.js', './src/repisa-dibujo.js',
   './src/enderezar.js',
   './src/separadores-core.js', './src/separadoresui.js',

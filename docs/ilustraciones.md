@@ -480,6 +480,32 @@ que ocho son buenas y dos flojas se notan más que si no hubiera ninguna.
 
 ---
 
+## El árbol de personajes
+
+Los retratos, el árbol y la corona de `img/arbol/` se hicieron en ChatGPT el 31
+de diciembre de 2026, todos en la misma conversación para que salgan de la misma
+mano. El bloque de estilo es el de las tarjetas, llevado a sepia:
+
+> Ilustración de libro álbum en acuarela con línea de tinta suave, pintada a
+> mano, grano de papel visible, luz de vela, en tonos SEPIA cálidos, como un
+> álbum de familia antiguo. Cada retrato es un busto dentro de un óvalo de papel
+> crema. Personas inventadas, rasgos muy distintos entre sí. PNG con FONDO
+> TRANSPARENTE. Sin texto, sin letras, sin números, sin firma.
+
+Son tres láminas de 4 × 4 recortadas a 168 px:
+
+- `f1`–`f16` mujeres y `m1`–`m16` hombres, de cuatro en cuatro por edad: niñez,
+  juventud, adultez y vejez. `repartirCaras` cuenta con ese orden.
+- los seres: caballo, dragón, tortuga, león, lobo, cabra, ave, perro, gato,
+  gnomo, hada, centauro, criatura, mago, fantasma y grupo.
+
+**Un retrato no dice cómo es el personaje.** Son caras inventadas que se reparten
+para no confundir a dos personas; la app lo aclara al pie del árbol. No se dibuja
+a nadie como sale en una película o en una portada.
+
+`raiz.webp` es el árbol que nace del libro; `corona.webp`, el aro de hojas del
+protagonista. Las ramas que unen a la gente las dibuja la app.
+
 ## Las tarjetas para compartir · `img/tarjeta/`
 
 Encargadas a ChatGPT el 31 de diciembre de 2026, en una sola conversación para
