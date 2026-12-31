@@ -114,7 +114,7 @@ const porcentaje = (v) => (typeof v === 'number' && v >= 0 && v <= 100 ? Math.ro
 /* Un parentesco lo tiene que decir la frase con su palabra. Que dos
    nombres salgan juntos no prueba que uno sea hijo del otro. Son
    principios de palabra, en español y en inglés. */
-const hijos = 'madre padre mama papa hij mother father son sons daughter child parent';
+const hijos = 'madre padre mama papa hij gemel melliz mother father son sons daughter child parent twin';
 const boda = 'espos casa caso marid mujer matrimoni boda viud wife husband marr wed spouse widow';
 const DICE = {
   progenitor: hijos,
@@ -186,7 +186,10 @@ export function podar(o, fuentes) {
     const deFamilia = l.tipo in DICE;
     if (deFamilia && !dicelo(l.tipo, prueba)) continue;
     if (!suyos.some((x) => [a, b][deFamilia ? 'some' : 'every']((p) => sale(p.nombre, x)))) continue;
-    if (lazos.some((x) => (x.a === a.id && x.b === b.id) || (x.a === b.id && x.b === a.id))) continue;
+    /* Dos personas pueden ser amigas y después esposas: caben dos lazos
+       distintos, y la app enseña el último que ya se sabe. */
+    const mismos = lazos.filter((x) => [x.a, x.b].includes(a.id) && [x.a, x.b].includes(b.id));
+    if (mismos.length > 1 || mismos.some((x) => x.tipo === l.tipo)) continue;
     if (l.tipo === 'progenitor' && lazos.filter((x) => x.tipo === 'progenitor' && x.b === b.id).length >= 2) continue;
     lazos.push({ a: a.id, tipo: l.tipo, b: b.id, desde: Math.max(porcentaje(l.desde), a.desde, b.desde) });
   }
