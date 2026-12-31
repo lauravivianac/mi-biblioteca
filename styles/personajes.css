@@ -16,13 +16,17 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
   margin: 10px 0 0; font-size: 13.5px; color: var(--muted);
 }
+.arbol-candado .link-btn { width: auto; margin: 0; padding: 4px 0; }
 
 /* ── EL DIBUJO ───────────────────────────────────────────────── */
 .arbol-marco {
   position: relative;
   border: var(--hairline);
   border-radius: var(--radius);
-  background: rgb(var(--void-rgb) / .35) url('../img/arbol/raiz.webp') center bottom / min(300px, 80%) no-repeat;
+  /* El árbol pintado va al pie, y la gente crece encima: detrás de las
+     caras no dejaba leer los nombres. */
+  padding-bottom: 196px;
+  background: rgb(var(--void-rgb) / .35) url('../img/arbol/raiz.webp') center bottom 8px / 180px no-repeat;
   overflow: hidden;
 }
 .arbol-corre { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
@@ -81,9 +85,13 @@
 [data-clase='otro'] { --marca: var(--lilac); }
 
 /* ── LA FICHA DE QUIEN TOCASTE ───────────────────────────────── */
+/* Pegada abajo mientras se recorre el árbol: tocas a alguien de la
+   primera fila y lees quién es sin bajar hasta el final. */
 .arbol-ficha {
-  margin-top: 12px; padding: 14px 16px;
-  background: var(--card-bg); border: var(--card-border); border-radius: var(--radius);
+  position: sticky; bottom: 0; z-index: 2;
+  margin-top: 12px; padding: 12px 16px;
+  background: var(--card-solid); border: var(--card-border); border-radius: var(--radius);
+  box-shadow: 0 -6px 18px rgb(0 0 0 / .35);
 }
 .arbol-ficha:empty { display: none; }
 .arbol-ficha-nombre { font-family: var(--font-display); font-size: 18px; line-height: 1.25; }
@@ -92,10 +100,13 @@
   border: 1px solid currentColor; border-radius: var(--pill-radius); padding: 1px 8px; vertical-align: middle;
 }
 .arbol-ficha-quien { font-size: 15px; line-height: 1.45; margin: 6px 0 0; }
-.arbol-suyos { list-style: none; margin: 10px 0 0; padding: 0; font-size: 14px; line-height: 1.5; }
-.arbol-suyos li { display: flex; align-items: baseline; gap: 8px; padding: 2px 0; }
+.arbol-suyos {
+  list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; line-height: 1.4;
+  display: flex; flex-wrap: wrap; gap: 3px 14px; max-height: 84px; overflow-y: auto;
+}
+.arbol-suyos li { display: flex; align-items: baseline; gap: 6px; }
 .arbol-punto { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--marca, var(--border)); }
-.arbol-ficha-pie { display: flex; gap: 8px; margin-top: 12px; }
+.arbol-ficha-pie { display: flex; gap: 8px; margin-top: 8px; }
 
 /* ── LA LISTA ────────────────────────────────────────────────── */
 .arbol-fila {
