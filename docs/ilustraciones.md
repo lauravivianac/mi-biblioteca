@@ -480,11 +480,39 @@ que ocho son buenas y dos flojas se notan más que si no hubiera ninguna.
 
 ---
 
+## Las tarjetas para compartir · `img/tarjeta/`
+
+Encargadas a ChatGPT el 31 de diciembre de 2026, en una sola conversación para
+que salieran de la misma mano. Todas en **PNG con fondo transparente** y, lo más
+importante, **sin una sola letra**: el texto lo escribe `src/cardgen.js`, así que
+sirven para cualquier libro.
+
+El estilo que se repite en cada encargo:
+
+```
+Ilustración de libro álbum en acuarela con línea de tinta suave, pintada a
+mano, grano de papel visible, colores cálidos y ricos, luz de vela. PNG con
+FONDO TRANSPARENTE. Sin texto, sin letras, sin números, sin firma, sin marco,
+sin fondo.
+```
+
+| Fichero | Qué es | Lo que no se puede mover |
+|---|---|---|
+| `repisa` | tabla con vela, taza y planta | el centro vacío: ahí va el libro |
+| `hoja` | hoja suelta de papel antiguo | el 80 % central liso: ahí va la frase |
+| `medalla` | latón con cinta que sale por arriba | el disco del centro, vacío |
+| `sello` | lacre burdeos, para los de 500 páginas o más | el centro, liso |
+| `logro-<id>` | un dibujo por logro | el `id` es el de `src/achievements.js` |
+
+Un logro sin dibujo no rompe nada: su medalla lleva el emoji.
+
+---
+
 ## Los separadores · `img/separadores/`
 
 Encargados a ChatGPT el 31 de diciembre de 2026, en una sola conversación y de a
 dos por imagen (1024 × 1536, separados por una línea blanca). Se recortan a
-560 × 1641, que a 43 × 126 mm son unos 330 puntos por pulgada: aguantan papel.
+560 × 1641, que a 43 × 126 mm salen a unos 300 puntos por pulgada: aguantan papel.
 
 El estilo que se repite en cada encargo:
 

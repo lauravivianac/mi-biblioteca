@@ -250,6 +250,12 @@ function pasoSugerencias() {
         : 'Esto es lo que te propondría ahora mismo.'}
     </p>
 
+    ${/* El mérito, cuando está caliente: hasta ahora la tarjeta solo se
+          podía pedir volviendo a entrar en la ficha del libro. */''}
+    <button class="btn-ghost full" onclick="shareBook('${libro.id}')" style="margin-bottom:14px">
+      Presumir de que lo terminaste
+    </button>
+
     ${propias.length ? `
       <div class="store-shelf-label">De los tuyos</div>
       ${propias.map((b, i) => tarjeta(b, `

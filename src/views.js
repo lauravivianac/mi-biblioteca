@@ -23,6 +23,7 @@ import { visibilityLabel } from './reviews-core.js';
 import { gapsOf, fillableGaps, describeGap } from './gaps.js';
 import { streakLine, freezeNotice } from './streak-core.js';
 import { openShare } from './shareui.js';
+import { meritoDe } from './cards-core.js';
 import { lectorasDe } from './social.js';
 import { alsoRead, porQueTexto, encabezado } from './alsoread-core.js';
 import { ico } from './icons.js';
@@ -707,9 +708,13 @@ export function toggleReviewPublicHere(id) {
 export function shareBook(id) {
   const b = findBook(id);
   if (!b) return;
+  const { startedAt, finishedAt } = entry(id);
+  const terminados = allBooks().filter((x) => statusOf(x.id) === 'read')
+    .map((x) => entry(x.id).finishedAt);
   openShare('libro', {
-    title: b.title, author: b.author, rating: ratingOf(id),
+    title: b.title, author: b.author, genre: b.genre, rating: ratingOf(id),
     review: reviewOf(id), cover: coverOf(id),
+    ...meritoDe({ paginas: pageCount(b.pages), startedAt, finishedAt }, terminados),
   });
 }
 
