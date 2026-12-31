@@ -24,15 +24,20 @@ const pedir = async (url) => {
   await handler({ url }, { setHeader: (k, v) => { sale.headers[k] = v; }, end: (c) => { sale.cuerpo = c; }, set statusCode(v) { sale.estado = v; } });
   return sale;
 };
-globalThis.fetch = async () => ({ json: async () => ({ docs: [{ cover_i: 5 }] }) });
+const catalogos = (apple) => async (url) => ({ json: async () => (url.includes('itunes') ? { results: apple } : { docs: [{ cover_i: 5 }] }) });
+globalThis.fetch = catalogos([
+  { trackName: 'París era una fiesta', artistName: 'Otra Persona', artworkUrl100: 'https://a/no/100x100bb.jpg' },
+  { trackName: 'París era una fiesta', artistName: 'Ernest Hemingway', artworkUrl100: 'https://a/si/100x100bb.jpg' }]);
 
 const paris = await pedir('/api/playlist?libro=paris-era-una-fiesta');
 ok('la página de un libro abre', paris.estado === 200 && paris.cuerpo.includes('París era una Fiesta'));
-ok('con su portada, también para WhatsApp', paris.cuerpo.includes('og:image" content="https://covers.openlibrary.org/b/id/5-L.jpg"'));
+ok('con su portada, también para WhatsApp', paris.cuerpo.includes('og:image" content="https://a/si/600x900bb.jpg"'));
 ok('con las tres apps en cada canción', (paris.cuerpo.match(/data-spotify=/g) || []).length === 8
   && paris.cuerpo.includes('data-apple="https://music.apple.com/song/422627218"') && paris.cuerpo.includes('data-youtube="https://music.youtube.com/search?q='));
 ok('la de un género dice para qué es', (await pedir('/api/playlist?libro=leer-romance')).cuerpo.includes('Música para leer Romance'));
 for (const malo of ['', 'no-existe', '__proto__', 'constructor']) ok(`«${malo}» no es una playlist`, (await pedir(`/api/playlist?libro=${malo}`)).estado === 404);
+globalThis.fetch = catalogos([]);
+ok('si Apple no la tiene, la de OpenLibrary', (await pedir('/api/playlist?libro=moby-dick')).cuerpo.includes('covers.openlibrary.org/b/id/5-L.jpg'));
 globalThis.fetch = async () => { throw new Error('sin red'); };
 ok('sin portada la página abre igual', (await pedir('/api/playlist?libro=moby-dick')).estado === 200);
 
