@@ -19,6 +19,7 @@ import { renderPet, petLibrosEnCurso } from './pet.js';
 import { agentOffered, bookBrief, isDenied } from './agent.js';
 import { allShelves, shelvesOfBook, shelfCounts, toggleBookShelf } from './shelves.js';
 import { renderQuotes } from './quotesui.js';
+import { renderPlaylist } from './playlist.js';
 import { quoteCount } from './quotes.js';
 import { celebrateFinished } from './finished.js';
 import { visibilityLabel } from './reviews-core.js';
@@ -585,6 +586,8 @@ export async function openDetail(id) {
       </div>
 
       ${renderQuotes(id)}
+
+      ${renderPlaylist(id)}
 
       ${agentOffered() ? renderBrief(id) : ''}
 

@@ -15,6 +15,7 @@ const SHELL = [
   './src/addbook.js', './src/booklookup.js', './src/scan.js', './src/agent.js',
   './src/ean.js', './src/shelves.js', './src/shelves-core.js',
   './src/quotes.js', './src/quotes-core.js', './src/quotesui.js',
+  './src/playlist.js', './src/playlists-datos.js',
   './src/suggest-core.js', './src/finished.js', './src/reviews-core.js',
   './src/taste-core.js', './src/taste.js',
   './src/gaps-core.js', './src/gaps.js', './src/gapsui.js',

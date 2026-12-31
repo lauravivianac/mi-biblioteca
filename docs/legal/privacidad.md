@@ -127,6 +127,10 @@ Las peticiones pasan por un servidor propio (Cloudflare Workers) que añade la c
 
 Cuando buscas un libro o escaneas un código de barras, se consulta **OpenLibrary** y, si no aparece, **Google Books**. Se les manda **el término que buscaste o el código del libro**. No se les manda nada tuyo.
 
+### La música de cada libro
+
+La playlist de un libro se abre en una página con link propio, que solo dice de qué libro es: **no lleva nada tuyo**. Si tocas «Escucharla aquí» se carga el reproductor de **YouTube**, y si tocas una canción se abre la app de música que elijas: a partir de ahí valen las condiciones de cada una.
+
 ### Cloudflare
 
 Aloja el servidor intermedio del asistente y guarda una **caché de los resúmenes por libro**, para no pagar dos veces por la misma pregunta. Esa caché guarda el resumen del libro, no quién preguntó.
