@@ -14,4 +14,5 @@ const guardar = () => caja.setItem(LLAVE, JSON.stringify([...base.docs]));
 guardar();
 const db = base.mirar(() => ({ uid: quienSoy().uid, token: { email_verified: true } }));
 db.oir(guardar);
+export const reiniciar = async () => { base.docs.clear(); await sembrar(base.docs); guardar(); };
 export const getFirestore = () => db;

@@ -1,10 +1,16 @@
 import { quienSoy } from './personas.js';
-const p = quienSoy();
-const user = { uid: p.uid, displayName: p.nombre, email: `${p.uid}@ejemplo.invalid`, emailVerified: true, providerData: [], getIdToken: async () => 'demo' };
-const auth = { currentUser: user };
+const persona = () => {
+  const p = quienSoy();
+  return { uid: p.uid, displayName: p.nombre, email: `${p.uid}@ejemplo.invalid`, emailVerified: true, providerData: [], getIdToken: async () => 'demo' };
+};
+const auth = { currentUser: persona() };
+const oyentes = new Set();
 const nada = async () => null;
 export const getAuth = () => auth;
-export const onAuthStateChanged = (a, f) => { setTimeout(() => f(user)); return () => {}; };
+export const onAuthStateChanged = (a, f) => { oyentes.add(f); setTimeout(() => f(auth.currentUser)); return () => oyentes.delete(f); };
+/* Cambiar de persona sin recargar: la app pasa por lo mismo que cuando
+   alguien entra con otra cuenta en el mismo teléfono. */
+export const cambiar = () => { auth.currentUser = persona(); return Promise.all([...oyentes].map((f) => f(auth.currentUser))); };
 export const browserLocalPersistence = {};
 export class GoogleAuthProvider {}
 export class OAuthProvider {}
