@@ -85,6 +85,28 @@ export const INTENTS = {
     }),
   },
 
+  /* LA PLAYLIST DE UN LIBRO. Es la misma para todo el mundo, así que se
+     cachea como el resumen, con su propio prefijo para no pisarlo.
+     Devuelve NOMBRES: que existan lo comprueba api/_musica.js. */
+  book_playlist: {
+    cacheable: true,
+    prefijo: 'lista',
+    maxInput: 300,
+    maxTokens: 700,
+    system: `${REGLA} Te dan un título y un autor, y propones la MÚSICA PARA LEER ese libro: ` +
+      'esto sí es hablar de lectura. Formato: {"canciones":[{"titulo":"...","artista":"..."}]}. ' +
+      'Doce canciones REALES y conocidas, por el lugar, la época y el ánimo del libro, de ' +
+      'varios artistas y en el idioma que mejor le vaya. Ninguna con letra explícita: puede ' +
+      'escucharla una niña. No inventas títulos ni escribes letras. Si no conoces el libro ' +
+      'devuelves {"canciones":[]}.',
+    shape: (o) => {
+      const canciones = (Array.isArray(o.canciones) ? o.canciones : [])
+        .map((c) => ({ titulo: str(c?.titulo, 120), artista: str(c?.artista, 80) }))
+        .filter((c) => c.titulo && c.artista).slice(0, 12);
+      return canciones.length ? { canciones } : { desconocido: true };
+    },
+  },
+
   /* ORDENAR NOTAS DE LECTURA  ·  historia #74
 
      EL LÍMITE DE LA HISTORIA ES TAJANTE: «ordena y estructura; no
@@ -316,14 +338,14 @@ const BRIEF_TTL = 60 * 60 * 24 * 183;    // seis meses, como pide la historia
  * libro. Sin esto la caché acertaría solo cuando dos personas
  * escribieran igual, que es casi nunca.
  */
-export function cacheKey(texto) {
+export function cacheKey(texto, prefijo = 'brief') {
   const limpio = String(texto ?? '')
     .toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
     .replace(/ /g, '-');
-  return limpio ? `brief:${limpio.slice(0, 180)}` : null;
+  return limpio ? `${prefijo}:${limpio.slice(0, 180)}` : null;
 }
 
 /** La tasa de acierto, para saber si la caché está sirviendo. */
@@ -856,7 +878,7 @@ async function manejar(request, env) {
        caché no cuesta dinero, pero sí debe respetar el límite diario
        por usuaria — si no, un bucle podría martillear el Worker gratis
        y de paso tumbarlo. */
-    const clave = spec.cacheable ? cacheKey(text) : null;
+    const clave = spec.cacheable ? cacheKey(text, spec.prefijo) : null;
     if (clave && env.AGENTE) {
       const guardado = await env.AGENTE.get(clave);
       if (guardado) {

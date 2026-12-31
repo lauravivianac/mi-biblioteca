@@ -184,6 +184,16 @@ export async function bookBrief(book) {
 }
 
 /**
+ * Las canciones de un libro. Lo que vuelve son nombres SIN COMPROBAR:
+ * quien los enseña los pasa antes por el catálogo (ver src/playlist.js).
+ */
+export async function bookPlaylist(book) {
+  const out = await call('book_playlist', `${book.title} — ${book.author}`);
+  if (!out.canciones?.length) throw new Error('El asistente no conoce este libro.');
+  return out.canciones;
+}
+
+/**
  * Qué leer después · historia #49
  *
  * Se le manda lo LEÍDO con su puntuación y lo pendiente. Lo puntuado
@@ -233,6 +243,10 @@ export const WHAT_WE_SEND = [
   },
   {
     que: '¿Me lo leo?',
+    manda: 'El título y el autor de ese libro. Nada más.',
+  },
+  {
+    que: 'La playlist de un libro',
     manda: 'El título y el autor de ese libro. Nada más.',
   },
   {

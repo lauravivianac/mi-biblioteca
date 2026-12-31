@@ -16,12 +16,17 @@
    ───────────────────────────────────────────────────────────── */
 
 import { PLAYLISTS } from '../src/playlists-datos.js';
-import { buscar, porIds, portada } from './_musica.js';
+import { buscar, porIds, portada, video } from './_musica.js';
 import { pagina, noEsta } from './_pagina.js';
 
 const MES = 60 * 60 * 24 * 30;
 const MAX = 12;
 const corto = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+
+const conVideo = (canciones) => Promise.all(canciones.map(async (c) => {
+  const yt = c.yt || await video(c);
+  return yt ? { ...c, yt } : c;
+}));
 
 /** Comprueba una lista de nombres. `seguro` es si Apple contestó por todas. */
 async function comprobar(nombres) {
@@ -67,7 +72,7 @@ export default async function handler(req, res) {
     const { canciones, seguro } = await comprobar(conocida.canciones);
     if (!canciones.length) return responder(503, noEsta('Apple no contestó. Prueba otra vez en un minuto.'), 0);
     const img = conocida.genero ? null : await portada(conocida.titulo, conocida.autor);
-    return responder(200, pagina({ ...conocida, canciones, img, url: url.pathname }), seguro ? MES : 60);
+    return responder(200, pagina({ ...conocida, canciones: await conVideo(canciones), img, url: url.pathname }), seguro ? MES : 60);
   }
 
   const titulo = corto(p.get('t'), 140);
@@ -78,7 +83,7 @@ export default async function handler(req, res) {
     const autor = corto(p.get('a'), 90);
     const [canciones, img] = await Promise.all([porIds(ids), portada(titulo, autor)]);
     if (!canciones.length) return responder(404, noEsta('Este link no lleva a ninguna playlist.'), 60);
-    return responder(200, pagina({ titulo, autor, canciones, img, url: `${url.pathname}${url.search}` }), MES);
+    return responder(200, pagina({ titulo, autor, canciones: await conVideo(canciones), img, url: `${url.pathname}${url.search}` }), MES);
   } catch {
     return responder(503, noEsta('Apple no contestó. Prueba otra vez en un minuto.'), 0);
   }

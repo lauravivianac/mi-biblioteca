@@ -69,6 +69,23 @@ export async function porIds(ids) {
 }
 
 /**
+ * El video de una canción, para que la lista suene entera en la página.
+ * Solo si el proyecto tiene YOUTUBE_API_KEY (gratis, 100 búsquedas al
+ * día); sin ella no pasa nada: queda el link a cada app.
+ */
+export async function video({ t, a }) {
+  if (!process.env.YOUTUBE_API_KEY) return null;
+  const q = new URLSearchParams({
+    part: 'snippet', type: 'video', videoEmbeddable: 'true', videoCategoryId: '10',
+    maxResults: '1', safeSearch: 'strict', q: `${t} ${a}`, key: process.env.YOUTUBE_API_KEY,
+  });
+  try {
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/search?${q}`, { signal: AbortSignal.timeout(5000) });
+    return (await r.json()).items?.[0]?.id?.videoId || null;
+  } catch { return null; }
+}
+
+/**
  * La portada del libro, para que el link se vea en WhatsApp.
  * Los mismos dos catálogos y el mismo orden que src/covers.js.
  */

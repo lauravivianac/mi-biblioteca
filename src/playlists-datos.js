@@ -20,9 +20,9 @@ export const slugDe = (texto) => String(texto ?? '')
 /* título | autor | de qué va la música | canciones «título ~ artista» */
 const LIBROS = [
   ['París era una Fiesta', 'Ernest Hemingway', 'El París de los años veinte: cabaret, jazz y cafés con lluvia en la ventana.', [
-    "J'ai deux amours ~ Joséphine Baker", "Gymnopédie No. 1 ~ Erik Satie", "Let's Misbehave ~ Irving Aaronson",
-    'Minor Swing ~ Django Reinhardt', 'Parlez-moi d’amour ~ Lucienne Boyer', 'Petite Fleur ~ Sidney Bechet',
-    'April in Paris ~ Ella Fitzgerald', 'La vie en rose ~ Édith Piaf']],
+    "J'ai deux amours ~ Joséphine Baker ~ _h6GWWX6MQQ", 'Gymnopédie No. 1 ~ Erik Satie ~ eMnxjdGTK4w', "Let's Misbehave ~ Irving Aaronson ~ fQY_RIUBeK0",
+    'Minor Swing ~ Django Reinhardt ~ WEZwBhlWacM', 'Parlez-moi d’amour ~ Lucienne Boyer ~ rIAQWr34De0', 'Petite Fleur ~ Sidney Bechet ~ 4Ll32BOsGbw',
+    'April in Paris ~ Ella Fitzgerald ~ 3y6pwIPJMS0', 'La vie en rose ~ Édith Piaf ~ sDS5-gMj8hw']],
   ['El Arte de la Guerra', 'Sun Tzu', 'Tambores, calma y estrategia.', [
     'The Eternal Vow ~ Tan Dun', 'Night Fight ~ Tan Dun', 'Mars, the Bringer of War ~ Holst', 'Battle Without Honor or Humanity ~ Tomoyasu Hotei',
     'Time ~ Hans Zimmer', 'Bamboo ~ Kitaro', 'Eye of the Tiger ~ Survivor']],

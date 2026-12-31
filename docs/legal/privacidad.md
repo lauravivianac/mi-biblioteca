@@ -102,6 +102,7 @@ Lo que se le manda, exactamente:
 | Cuando pides… | Sale de la app… |
 |---|---|
 | «¿Me lo leo?» | el título y el autor de ese libro, y nada más |
+| La playlist de un libro | el título y el autor de ese libro, y nada más |
 | «Qué leer después» | hasta 25 títulos y autores que marcaste como leídos con su puntuación, y hasta 25 pendientes |
 | Identificar una portada | el texto que el móvil lee de la foto, y solo si ningún catálogo reconoció el libro |
 | Ordenar mis notas | las notas que elijas, tal como las escribiste |
@@ -124,6 +125,10 @@ Las peticiones pasan por un servidor propio (Cloudflare Workers) que añade la c
 ### OpenLibrary y Google Books
 
 Cuando buscas un libro o escaneas un código de barras, se consulta **OpenLibrary** y, si no aparece, **Google Books**. Se les manda **el término que buscaste o el código del libro**. No se les manda nada tuyo.
+
+### La música de cada libro
+
+La playlist de un libro se abre en una página con link propio. En ese link van el título del libro, su autor y las canciones, y **nada tuyo**. Para comprobar que una canción existe se le pregunta su nombre al catálogo de **Apple**. Si tocas «Escucharla aquí» se carga el reproductor de **YouTube**, y si tocas una canción se abre la app de música que elijas: a partir de ahí valen las condiciones de cada una.
 
 ### Cloudflare
 

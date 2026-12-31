@@ -119,7 +119,7 @@ grupo('LA LISTA BLANCA');
 
 ok('solo existen los cinco encargos previstos',
   JSON.stringify(Object.keys(INTENTS))
-    === JSON.stringify(['identify_book', 'book_brief', 'order_notes', 'recommend', 'pet_chat']));
+    === JSON.stringify(['identify_book', 'book_brief', 'book_playlist', 'order_notes', 'recommend', 'pet_chat']));
 ok('cada encargo declara su límite de entrada, de salida y su forma',
   Object.values(INTENTS).every((i) => i.maxInput > 0 && i.maxTokens > 0 && typeof i.shape === 'function'));
 ok('la regla temática va en TODOS los encargos',
@@ -220,6 +220,8 @@ ok('el mismo título de otro autor tampoco',
   cacheKey('Aura — Fuentes') !== cacheKey('Aura — Bacigalupi'));
 ok('la clave lleva prefijo, para no chocar con los contadores',
   cacheKey('x y').startsWith('brief:'));
+ok('la playlist y el resumen del mismo libro no se pisan',
+  cacheKey('Aura — Fuentes', INTENTS.book_playlist.prefijo) !== cacheKey('Aura — Fuentes', INTENTS.book_brief.prefijo));
 ok('un texto vacío no da clave', cacheKey('') === null);
 ok('solo puntuación tampoco', cacheKey('—  ·  ') === null);
 ok('un texto larguísimo se corta', cacheKey('a '.repeat(500)).length <= 187);
