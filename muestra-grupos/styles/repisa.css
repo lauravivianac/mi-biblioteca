@@ -1,0 +1,196 @@
+/* ─────────────────────────────────────────────────────────────
+   LA REPISA  ·  la idea de Sofi
+
+   Los muebles, los adornos y las encuadernaciones son ilustraciones
+   (img/repisa/). Cada madera va en tres piezas: cornisa, hueco y zócalo.
+   El hueco se repite una vez por balda, y por eso el mueble puede crecer
+   sin que el dibujo se estire. Solo se descarga la madera elegida.
+   ───────────────────────────────────────────────────────────── */
+
+.rep-madera-clara { --hueco: url("../img/repisa/hueco-clara.webp"); --cornisa: url("../img/repisa/cornisa-clara.webp"); --zocalo: url("../img/repisa/zocalo-clara.webp"); }
+.rep-madera-oscura { --hueco: url("../img/repisa/hueco-oscura.webp"); --cornisa: url("../img/repisa/cornisa-oscura.webp"); --zocalo: url("../img/repisa/zocalo-oscura.webp"); }
+.rep-madera-rosa { --hueco: url("../img/repisa/hueco-rosa.webp"); --cornisa: url("../img/repisa/cornisa-rosa.webp"); --zocalo: url("../img/repisa/zocalo-rosa.webp"); }
+.rep-madera-azul { --hueco: url("../img/repisa/hueco-azul.webp"); --cornisa: url("../img/repisa/cornisa-azul.webp"); --zocalo: url("../img/repisa/zocalo-azul.webp"); }
+.rep-tela-1 { --lomo: url("../img/repisa/lomo-1.webp"); --tapa: url("../img/repisa/tapa-1.webp"); --tinta: #fbe6b8; }
+.rep-tela-2 { --lomo: url("../img/repisa/lomo-2.webp"); --tapa: url("../img/repisa/tapa-2.webp"); --tinta: #fff3d6; }
+.rep-tela-3 { --lomo: url("../img/repisa/lomo-3.webp"); --tapa: url("../img/repisa/tapa-3.webp"); --tinta: #3a2106; }
+.rep-tela-4 { --lomo: url("../img/repisa/lomo-4.webp"); --tapa: url("../img/repisa/tapa-4.webp"); --tinta: #fff2cf; }
+.rep-tela-5 { --lomo: url("../img/repisa/lomo-5.webp"); --tapa: url("../img/repisa/tapa-5.webp"); --tinta: #f6e2ae; }
+.rep-tela-6 { --lomo: url("../img/repisa/lomo-6.webp"); --tapa: url("../img/repisa/tapa-6.webp"); --tinta: #fbe9bd; }
+.rep-tela-7 { --lomo: url("../img/repisa/lomo-7.webp"); --tapa: url("../img/repisa/tapa-7.webp"); --tinta: #f6e2ae; }
+.rep-tela-8 { --lomo: url("../img/repisa/lomo-8.webp"); --tapa: url("../img/repisa/tapa-8.webp"); --tinta: #fde7c0; }
+
+.rep-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.rep-titulo { font-family: var(--font-display); font-size: 21px; font-weight: var(--display-weight); color: var(--text); margin: 0; }
+.rep-modo { width: auto; min-width: 104px; padding: 10px 18px; }
+.rep-acciones { display: flex; gap: 8px; margin: 10px 0; }
+.rep-acciones > * { flex: 1; margin: 0; width: auto; }
+.rep-ayuda { margin: 10px 0; }
+.rep-muestra { display: inline-block; width: 18px; height: 18px; border-radius: 4px; background: var(--hueco) 50% 100% / 420%; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .25); }
+.rep-visible { margin-top: 18px; }
+
+/* ── EL MUEBLE ──
+   Las medidas son las del dibujo, en unidades de repisa: 300 de hueco
+   entre dos montantes. */
+.rep-mueble { --u: 1px; max-width: 520px; margin: 14px auto; border-radius: 8px; box-shadow: 0 14px 34px rgb(0 0 0 / .42); }
+.rep-mueble::before, .rep-mueble::after { content: ''; display: block; background: var(--cornisa) 0 0 / 100% 100%; height: calc(var(--u) * 36.8); }
+.rep-mueble::after { background-image: var(--zocalo); height: calc(var(--u) * 18.2); }
+.rep-dentro { position: relative; width: calc(var(--u) * 300); margin-left: calc(var(--u) * 25.1); }
+.rep-balda { height: calc(var(--u) * 166.5); position: relative; }
+/* Medio píxel de más arriba y abajo: sin él se ve la junta. */
+.rep-balda::before { content: ''; position: absolute; inset: -.5px calc(var(--u) * -23.05) -.5px calc(var(--u) * -22.36); background: var(--hueco) 0 0 / 100% 100%; }
+.rep-capa { position: absolute; inset: 0; }
+
+/* ── LO QUE SE PONE ── */
+.rep-item { position: absolute; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; }
+.rep-item:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.rep-libro {
+  position: absolute; left: 50%; top: 50%; display: block;
+  border-radius: calc(var(--u) * 1.5);
+  box-shadow: 0 0 0 .5px rgb(0 0 0 / .4), calc(var(--u) * 1.5) calc(var(--u) * -.5) calc(var(--u) * 5) rgb(0 0 0 / .38);
+}
+.rep-libro img, .l3-cara img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; pointer-events: none;
+}
+.rep-lomo img { object-fit: fill; }
+/* La luz de las FOTOS: un lomo es redondo, una tapa es plana y tiene
+   bisagra. Las encuadernaciones dibujadas ya traen la suya. */
+.rep-libro:has(img)::after, .l3-cara:has(img)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.rep-lomo::after { background: linear-gradient(90deg, rgb(0 0 0 / .42), rgb(255 255 255 / .2) 24%, transparent 48%, rgb(0 0 0 / .36)); }
+.rep-frente::after { background: linear-gradient(90deg, rgb(0 0 0 / .3), rgb(255 255 255 / .22) 3%, rgb(0 0 0 / .16) 6%, transparent 10%, transparent 82%, rgb(0 0 0 / .14)); }
+.rep-atras::after { background: linear-gradient(270deg, rgb(0 0 0 / .3), rgb(255 255 255 / .22) 3%, rgb(0 0 0 / .16) 6%, transparent 10%, transparent 82%, rgb(0 0 0 / .14)); }
+
+/* Sin foto: la encuadernación dibujada y el título encima. */
+.rep-tela {
+  position: absolute; inset: 0; border-radius: inherit; overflow: hidden; color: var(--tinta);
+  font-family: var(--font-display); font-weight: 600; line-height: 1.08; text-align: center;
+  display: flex; align-items: center; justify-content: center;
+}
+.rep-tela b { font-weight: 600; }
+/* El lomo se corta en nueve: los motivos dorados conservan su forma y lo
+   que se estira es la tela de los lados, así un tomo de 900 páginas y un
+   cuento de 60 salen del mismo dibujo. */
+.rep-tela-lomo {
+  border-image: var(--lomo) 116 13 120 13 fill /
+    calc(var(--u) * 14) max(calc(var(--u) * 1.2), calc(32% - var(--u) * 3.8)) calc(var(--u) * 14.5) / 0 stretch;
+}
+.rep-tela-lomo b {
+  writing-mode: vertical-rl; max-height: calc(100% - var(--u) * 32); max-width: 100%; overflow: hidden;
+}
+.rep-tela-frente, .rep-tela-atras { background: var(--tapa) 0 0 / 100% 100%; }
+.rep-tela-atras { transform: scaleX(-1); }
+.rep-tela-frente {
+  flex-direction: column; gap: calc(var(--u) * 4);
+  padding: calc(var(--u) * 8) calc(var(--u) * 9) calc(var(--u) * 36) calc(var(--u) * 11); font-size: calc(var(--u) * 9);
+}
+.rep-tela-frente b { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.rep-tela-frente em { font-family: var(--font-body); font-style: italic; font-weight: 400; font-size: .68em; }
+
+.rep-postits { position: absolute; top: 12%; right: calc(var(--u) * -3.5); display: flex; flex-direction: column; gap: calc(var(--u) * 3.5); z-index: -1; }
+.rep-atras .rep-postits { right: auto; left: calc(var(--u) * -3.5); }
+.rep-postits i { width: calc(var(--u) * 11); height: calc(var(--u) * 5); border-radius: 1px; box-shadow: 0 0 1px rgb(0 0 0 / .4); }
+
+.adorno { display: block; width: 100%; height: 100%; background: 50% 100% / contain no-repeat; pointer-events: none; position: relative; }
+.rep-adorno .adorno { filter: drop-shadow(1px 1px 2px rgb(0 0 0 / .4)); }
+/* La luz de las velas, sobre la madera de atrás. */
+.rep-luz { position: absolute; left: 53%; width: calc(var(--u) * 96); aspect-ratio: 1; margin: calc(var(--u) * -48); background: radial-gradient(closest-side, rgb(255 210 120 / .62), rgb(255 190 90 / .2) 50%, transparent); pointer-events: none; animation: luz-vela 2.6s ease-in-out infinite; }
+@keyframes luz-vela { 0%, 100% { opacity: 1 } 40% { opacity: .72 } 65% { opacity: .92 } 80% { opacity: .78 } }
+
+/* ── ACOMODANDO ── */
+.acomodando .rep-item { touch-action: none; cursor: grab; transition: left .18s ease-out, top .18s ease-out; }
+.acomodando .rep-item.elegido { z-index: 5; }
+.acomodando .rep-item.elegido::before { content: ''; position: absolute; inset: -3px; border: 2px solid var(--gold); border-radius: 5px; box-shadow: 0 0 0 1px rgb(0 0 0 / .5); }
+.acomodando .rep-item.en-la-mano { z-index: 20; transition: none; cursor: grabbing; filter: drop-shadow(0 10px 10px rgb(0 0 0 / .45)); transform: scale(1.05); }
+.rep-sombra { position: absolute; z-index: 10; border: 2px dashed rgb(255 255 255 / .9); border-radius: 4px; background: rgb(255 255 255 / .22); box-shadow: 0 0 0 1px rgb(0 0 0 / .35); pointer-events: none; }
+
+.rep-barra {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 210;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0));
+  background: var(--sheet-bg); border-top: 1px solid rgb(var(--gold-rgb) / .35); box-shadow: 0 -8px 26px rgb(0 0 0 / .4);
+}
+.rep-barra-nombre { font-family: var(--font-display); font-size: 15px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 9px; }
+.rep-barra .rep-acciones { margin: 9px 0 0; }
+.rep-barra .btn-ghost { padding-inline: 6px; }
+.rep-caras { display: flex; border: 1px solid var(--border-strong); border-radius: var(--ctl-radius); overflow: hidden; }
+.rep-caras button { flex: 1; padding: 11px 4px; background: none; border: 0; border-left: 1px solid var(--border-strong); font: inherit; font-size: 13px; color: var(--text); cursor: pointer; }
+.rep-caras button:first-child { border-left: 0; }
+.rep-caras button.on { background: var(--gold); color: var(--void); }
+
+/* El «+» y los atajos caen justo encima de la última tabla. Y la lámina
+   del tema se aparta: con ella, la lista se desvanece a media pantalla
+   (ver worlds.css), y aquí lo que se desvanecía era el mueble. */
+body:has(#view-repisa.active) :is(.fab, .atajos, .mundo) { display: none; }
+body[class]:has(#view-repisa.active) .scroll-area { padding-bottom: 80px; -webkit-mask-image: none; mask-image: none; }
+.acomodando #view-repisa { padding-bottom: 170px; }
+
+/* ── LAS HOJAS ── */
+.rep-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 2px; background: none; border: 0; border-bottom: 1px solid var(--border); color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.rep-fila strong { display: block; font-weight: 500; font-size: 15px; }
+.rep-fila em { font-size: 12.5px; color: var(--muted); }
+.rep-fila .ico { color: var(--gold); flex: none; }
+#repisa-lista { margin-top: 8px; }
+
+.rep-premios { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rep-premio { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px; background: var(--fog-soft); border: 1px solid var(--border); border-radius: var(--card-radius); color: var(--text); font: inherit; text-align: center; cursor: pointer; }
+.rep-premio.puesto { border-color: var(--gold); }
+.rep-premio.falta { cursor: default; }
+.rep-premio.falta .rep-premio-dibujo { filter: grayscale(1); opacity: .45; }
+.rep-premio-dibujo { display: block; width: 100%; height: 96px; }
+.rep-premio-dibujo .rep-luz { display: none; }
+.rep-premio strong { font-weight: 500; font-size: 14px; }
+.rep-premio em { font-style: normal; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.rep-premio em .ico { display: inline-block; vertical-align: -3px; }
+.rep-premio.puesto em { color: var(--gold); }
+.rep-premio .mini-bar { width: 100%; display: block; }
+.rep-premio .mini-bar-fill { display: block; }
+
+.rep-maderas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rep-madera { padding: 8px 8px 12px; background: none; border: 1px solid var(--border); border-radius: var(--card-radius); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+.rep-madera.on { border: 2px solid var(--gold); padding: 7px 7px 11px; }
+.rep-madera .rep-muestra { display: block; width: 100%; height: auto; aspect-ratio: 1004 / 484; background-size: 100% 100%; border-radius: 6px; margin-bottom: 10px; }
+
+/* ── EL LIBRO EN LA MANO ── */
+.l3-mesa { height: 236px; display: flex; align-items: center; justify-content: center; perspective: 900px; touch-action: pan-y; cursor: grab; }
+.l3 { position: relative; width: var(--w); height: var(--h); transform-style: preserve-3d; transform: rotateX(-7deg) rotateY(var(--giro)); }
+.l3-cara, .l3-hojas { position: absolute; left: 50%; top: 50%; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.l3-frente, .l3-atras, .l3-hojas { width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); }
+.l3-frente { transform: translateZ(calc(var(--g) / 2)); }
+.l3-atras { transform: rotateY(180deg) translateZ(calc(var(--g) / 2)); }
+.l3-hojas { backface-visibility: visible; -webkit-backface-visibility: visible; }
+.l3-lomo, .l3-canto { width: var(--g); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--g) / -2); }
+.l3-lomo { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
+.l3-canto { transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 2px)); background: repeating-linear-gradient(90deg, #efe6d3 0 1px, #cfc3aa 1px 2px); }
+.l3-arriba { width: var(--w); height: var(--g); margin: calc(var(--g) / -2) 0 0 calc(var(--w) / -2); transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 2px)); background: repeating-linear-gradient(0deg, #efe6d3 0 1px, #cfc3aa 1px 2px); }
+.l3 .rep-postits { z-index: auto; right: calc(var(--u) * -9); }
+.rep-libro-titulo { text-align: center; font-family: var(--font-display); font-size: 18px; color: var(--text); margin: 2px 0 14px; }
+.rep-libro-titulo em { display: block; font-family: var(--font-body); font-size: 13px; color: var(--muted); margin-top: 3px; }
+.rep-foto { position: relative; cursor: pointer; text-align: center; }
+.rep-foto input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.btn-magic.full.rep-foto { margin-top: 12px; display: flex; align-items: center; justify-content: center; gap: 9px; }
+
+.rep-postit { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.rep-postit > button:first-child { flex: none; width: 44px; height: 44px; border: 0; border-radius: 3px 3px 12px 3px; box-shadow: 0 2px 5px rgb(0 0 0 / .35); cursor: pointer; }
+.rep-postit .finput { flex: 1; min-width: 0; font-size: 16px; }
+
+/* ── LAS CUATRO ESQUINAS ── */
+.esq-foto { position: relative; max-width: 100%; margin: 12px auto; touch-action: none; }
+.esq-foto canvas { display: block; width: 100%; border-radius: 6px; }
+.esq-foto svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.esq-foto path { fill: rgb(0 0 0 / .55); fill-rule: evenodd; stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.esq-punto { position: absolute; width: 48px; height: 48px; margin: -24px; padding: 0; background: none; border: 0; touch-action: none; cursor: grab; }
+.esq-punto::after { content: ''; position: absolute; inset: 13px; border-radius: 50%; border: 3px solid #fff; background: rgb(255 255 255 / .2); box-shadow: 0 0 0 1.5px rgb(0 0 0 / .7); }
+
+/* ── EN EL PERFIL ── */
+#prof-repisa .rep-item { cursor: default; }
+.rep-guia-titulo { margin-top: 16px; }
+.rep-guia { padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); }
+.rep-guia strong { display: block; font-weight: 500; margin-bottom: 6px; }
+.rep-guia span { display: inline-flex; align-items: center; gap: 6px; margin: 0 14px 4px 0; color: var(--muted); }
+.rep-guia i { width: 18px; height: 12px; border-radius: 2px; box-shadow: 0 0 1px rgb(0 0 0 / .5); }
+
+/* Con la repisa son seis pestañas, y en un teléfono angosto las palabras
+   se tocaban. */
+@media (max-width: 420px) {
+  .nav-bar { padding: 0 3px; }
+  .nav-bar .nav-label { font-size: 8.8px; }
+}

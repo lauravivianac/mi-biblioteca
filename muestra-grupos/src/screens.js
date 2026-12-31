@@ -818,8 +818,9 @@ export function openSettings() {
 function agentNotice() {
   return `
     <p class="confirm-body">
-      Para esto, la app le manda tus datos a <strong>DeepSeek</strong>, un servicio de
-      inteligencia artificial. Es una empresa china y sus servidores están en China.
+      Para esto, la app le manda los datos de esta lista a <strong>Claude</strong>, la
+      inteligencia artificial de Anthropic. Es una empresa de Estados Unidos y guarda
+      los datos allí.
     </p>
     <div class="notice-list">
       ${WHAT_WE_SEND.map((x) => `
@@ -831,7 +832,7 @@ function agentNotice() {
     <p class="confirm-body">
       <strong>Nunca se envían</strong> tus reseñas, tus notas, tu nombre ni tu correo.
       La consulta viaja sin tu identidad: el servidor comprueba que tu sesión es válida,
-      pero no le dice a DeepSeek quién eres.
+      pero no le dice a Claude quién eres.
     </p>
     <p class="confirm-body">
       Las respuestas se guardan en tu biblioteca para no volver a preguntar lo mismo.

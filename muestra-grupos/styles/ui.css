@@ -867,6 +867,19 @@ body:not(.signed-in) .atajos { display: none; }
 .draft-meta { font-size: 11.5px; color: var(--muted); margin-top: 7px; }
 
 
+/* ── LA PLAYLIST DE UN LIBRO ─────────────────────────────────── */
+.pl { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.pl-disco {
+  flex: 0 0 52px; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, var(--void) 0 5%, var(--gold) 6% 30%, var(--void) 32% 36%, transparent 37%),
+    repeating-radial-gradient(circle, var(--dusk) 0 1.5px, var(--void) 1.5px 3px);
+  border: 1px solid var(--border-strong);
+}
+.pl-nota { font-size: 14px; line-height: 1.5; color: var(--text); }
+.pl-pie { margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.pl-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pl-botones .btn-ghost { text-decoration: none; }
+
 /* ── ¿ME LO LEO?  ·  QUÉ LEER DESPUÉS ─────────────────────────
    Lo que dice el agente va enmarcado y con su propia voz, para que
    nunca se confunda con lo que escribiste tú. */
