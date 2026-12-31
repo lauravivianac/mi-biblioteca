@@ -39,6 +39,7 @@ import {
 } from './agent.js';
 import { verifySuggestion } from './booklookup.js';
 import { openShare } from './shareui.js';
+import { enPrimeraPersona } from './cards-core.js';
 import { refreshMyProfile } from './profileui.js';
 import { soporteHref, soporteCorreo } from './commentsui.js';
 import { recommendMine } from './taste.js';
@@ -292,7 +293,7 @@ export async function saveUsername() {
 export function shareAchievement(nombre) {
   const a = achievementStatus().find((x) => x.name === nombre);
   if (!a) return;
-  openShare('logro', { name: a.name, icon: a.icon, hint: a.earned ? '' : a.hint });
+  openShare('logro', { id: a.id, name: a.name, icon: a.icon, hint: enPrimeraPersona(a.hint) });
 }
 
 /* ── ONBOARDING  ·  historia #19 ─────────────────────────────── */

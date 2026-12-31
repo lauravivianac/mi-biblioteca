@@ -12,6 +12,7 @@
    ───────────────────────────────────────────────────────────── */
 
 import { allBooks, statusOf, ratingOf, entry, readingDays } from './store.js';
+import { pageCount } from './seed.js';
 import { yearReview, yearCards, yearsWithBooks } from './year-core.js';
 import { $, esc, closeSheet, openSheet } from './ui.js';
 import { openShare } from './shareui.js';
@@ -62,6 +63,9 @@ export function shareYear() {
     anio: r.anio, leidos: r.leidos, paginas: r.paginas,
     generosDistintos: r.generosDistintos, rachaMasLarga: r.rachaMasLarga,
     enCurso: r.enCurso,
+    /* Los lomos de la pila, del último que terminaste hacia atrás. */
+    libros: [...r.libros].sort((a, b) => b.finishedAt - a.finishedAt)
+      .map((b) => ({ title: b.title, genre: b.genre, paginas: pageCount(b.pages) })),
   });
 }
 
