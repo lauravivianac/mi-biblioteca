@@ -240,6 +240,7 @@ export async function revisarConfirmacion() {
     if (!await yaConfirmo(currentUser())) { toast('Todavía no está confirmado'); return; }
   } catch { toast('No se pudo comprobar. Revisa la conexión.', 'error'); return; }
   closeSheet('grupomas-overlay');
+  closeSheet('settings-overlay');
   toast('Listo, ya está confirmada');
   publicarLoPendiente();
   if ($('view-feed').classList.contains('active')) window.nav('feed', document.querySelector('.nav-item.active'));
