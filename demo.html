@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#12100E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Library">
+<meta name="description" content="Plan lector y tracker de libros">
+<link rel="manifest" href="./manifest.webmanifest">
+
+<title>Demo · Grupos de lectura</title>
+<meta name="robots" content="noindex">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Las del tema con el que se entra. Los demás temas cargan las suyas
+     al aplicarse (src/theme-engine.js), así que aquí solo van estas dos.
+
+     Fraunces con SOFT y WONK: son sus ejes propios, redondean los
+     remates e inclinan la «g». Sin pedirlos es una serif cualquiera.
+     Literata está dibujada para leer en pantalla, que es lo único que
+     se hace en esta app. -->
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,40,1&family=Literata:ital,opsz,wght@0,7..72,300..600;1,7..72,400&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="./styles/tokens.css">
+<link rel="stylesheet" href="./styles/app.css">
+<link rel="stylesheet" href="./styles/worlds.css">
+<link rel="stylesheet" href="./styles/ui.css">
+<link rel="stylesheet" href="./styles/pet.css">
+<link rel="stylesheet" href="./styles/grupos.css">
+
+<script>
+/* Pinta el tema guardado ANTES del primer pintado.
+   Sin esto la app aparece medio segundo con el tema equivocado. */
+(function () {
+  try {
+    var snap = JSON.parse(localStorage.getItem('bib_theme_snap') || 'null');
+    if (!snap) return;
+    var root = document.documentElement;
+    for (var k in snap) if (snap[k]) root.style.setProperty(k, snap[k]);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && snap['--void']) meta.setAttribute('content', snap['--void']);
+    var ls = document.getElementById('loading-screen');
+  } catch (e) {}
+})();
+</script>
+<script type="importmap">{"imports":{"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js":"./demo/app.js","https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js":"./demo/firestore.js","https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js":"./demo/auth.js"}}</script>
+<style>.demo-barra{position:fixed;left:0;right:0;bottom:0;z-index:5000;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#7a1f3d;color:#fff;font:13px system-ui}.demo-barra select{font:16px system-ui;background:#fff;color:#111;border-radius:6px;padding:3px}.demo-barra button{font:13px system-ui;background:none;color:#fff;border:1px solid #fff8;border-radius:6px;padding:5px 9px}.sheet{padding-bottom:80px!important}.fab,.atajos{margin-bottom:46px}</style>
+</head>
+
+<body>
+
+<!-- EL PLIEGO DE ICONOS · ver src/icons.js
+     Cada dibujo se declara una vez y se usa con <use href="#i-…">,
+     desde aquí y desde el HTML que generan los módulos. Va antes que
+     nada porque la barra de navegación se pinta de inmediato. -->
+<svg class="ico-pliego" aria-hidden="true"><defs>
+  <symbol id="i-marcador" viewBox="0 0 24 24"><path d="M7 3.6h10v16.8l-5-4.2-5 4.2z"/><path d="M9.6 8.2h4.8"/></symbol>
+  <symbol id="i-estante" viewBox="0 0 24 24"><path d="M3.2 20.4h17.6"/><path d="M4.8 8.4h2.9v9.4H4.8z"/><path d="M8.9 5.4h3.3v12.4H8.9z"/><path d="M13.4 10h2.3v7.8h-2.3z"/><path d="m17.1 8 2.7.6-2 9.2-2.7-.6z"/></symbol>
+  <symbol id="i-abierto" viewBox="0 0 24 24"><path d="M12 7.4v11.2"/><path d="M12 7.4c-1.5-1.3-3.7-1.9-6.6-1.7v11.2c2.9-.2 5.1.4 6.6 1.7"/><path d="M12 7.4c1.5-1.3 3.7-1.9 6.6-1.7v11.2c-2.9-.2-5.1.4-6.6 1.7"/></symbol>
+  <symbol id="i-fichas" viewBox="0 0 24 24"><path d="M3.6 7.8h11.6v11.6H3.6z"/><path d="M7.4 5.2h11.6v11.6"/><path d="M6.4 11.6h6M6.4 14.6h3.8"/></symbol>
+  <symbol id="i-cruce" viewBox="0 0 24 24"><path d="M3.6 9.2h13.2l-3.2-3.2"/><path d="M20.4 14.8H7.2l3.2 3.2"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="5.9"/><path d="m19.4 19.4-4.2-4.2"/></symbol>
+  <symbol id="i-campana" viewBox="0 0 24 24"><path d="M6.6 16.8V11a5.4 5.4 0 0 1 10.8 0v5.8"/><path d="M4.9 16.8h14.2"/><path d="M10.3 19.6a2 2 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-telas" viewBox="0 0 24 24"><path d="M3.4 9.6h8.8v10.2H3.4z"/><path d="m7.6 6.5 8.5 2.3-2.5 9"/><path d="m12.1 3.8 7.4 4.5-4.4 7.3"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M3.6 6.6h9.4M17.4 6.6h3"/><circle cx="15.2" cy="6.6" r="2.1"/><path d="M3.6 12h2.8M10.4 12h10"/><circle cx="8.4" cy="12" r="2.1"/><path d="M3.6 17.4h9.4M17.4 17.4h3"/><circle cx="15.2" cy="17.4" r="2.1"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5.6v12.8M5.6 12h12.8"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/></symbol>
+  <symbol id="i-camara" viewBox="0 0 24 24"><path d="M3.6 8.6h4l1.4-2.2h6l1.4 2.2h4v10.8H3.6z"/><circle cx="12" cy="13.4" r="3.2"/></symbol>
+  <symbol id="i-pluma" viewBox="0 0 24 24"><path d="M4.4 19.6 8 18.4 19.2 7.2a2 2 0 0 0-2.8-2.8L5.2 15.6z"/><path d="M14.8 6.8 17.2 9.2"/></symbol>
+  <symbol id="i-comillas" viewBox="0 0 24 24"><path d="M10.4 6.2C7.4 7.7 5.8 9.9 5.8 12.7c0 2.4 1.3 3.9 3.2 3.9 1.6 0 2.7-1 2.7-2.5s-1-2.4-2.5-2.4h-.4c.2-1.3 1-2.4 2.5-3.3z"/><path d="M19 6.2c-3 1.5-4.6 3.7-4.6 6.5 0 2.4 1.3 3.9 3.2 3.9 1.6 0 2.7-1 2.7-2.5s-1-2.4-2.5-2.4h-.4c.2-1.3 1-2.4 2.5-3.3z"/></symbol>
+  <symbol id="i-balanza" viewBox="0 0 24 24"><path d="M12 5.2v14M7.8 19.2h8.4"/><path d="M4.2 8.8h15.6"/><path d="M4.2 8.8 2 13.6a2.3 2.3 0 0 0 4.4 0z"/><path d="m19.8 8.8 2.2 4.8a2.3 2.3 0 0 1-4.4 0z"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3.6 4.8 6.4v5.8c0 4.2 3 7.2 7.2 8.2 4.2-1 7.2-4 7.2-8.2V6.4z"/></symbol>
+  <symbol id="i-sitio" viewBox="0 0 24 24"><path d="M12 21c4.2-4.4 6.3-7.7 6.3-10.2A6.3 6.3 0 0 0 5.7 10.8C5.7 13.3 7.8 16.6 12 21z"/><circle cx="12" cy="10.6" r="2.3"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><path d="M4.8 10.4h14.4v9.8H4.8z"/><path d="M8.2 10.4V7.6a3.8 3.8 0 0 1 7.6 0v2.8"/><path d="M12 14v2.6"/></symbol>
+  <symbol id="i-sobre" viewBox="0 0 24 24"><path d="M3.6 6.6h16.8v10.8H3.6z"/><path d="m3.6 7.4 8.4 5.6 8.4-5.6"/></symbol>
+
+  <!-- Dónde tomar café y dónde comprar libros · historia #157.
+       Con el mismo trazo que los demás y no con emojis (☕🏪), por lo
+       que explica src/icons.js: un emoji lo dibuja el teléfono, cada
+       uno el suyo, y cinco de ellos en fila es lo que hace que una app
+       parezca hecha por una máquina. -->
+  <!-- Un MUEBLE de estanterías, no una balda. `i-estante` —tres lomos
+       sobre una tabla— ya es el icono de la pestaña BIBLIOTECA, y
+       usarlo también para el botón de «mis estanterías» decía que los
+       dos llevan al mismo sitio. Dos baldas y un lomo torcido: el
+       mismo oficio, otra cosa. -->
+  <symbol id="i-estanterias" viewBox="0 0 24 24"><path d="M4.2 3.8h15.6v16.4H4.2z"/><path d="M4.2 12h15.6"/><path d="M6.8 6.4h2.1v5.6H6.8z"/><path d="M10.1 6.4h1.8v5.6h-1.8z"/><path d="m13.4 7 2.2.5-1 4.5h-2.2z"/><path d="M6.8 14.4h2.8v5.8H6.8z"/><path d="M10.9 14.4h1.9v5.8h-1.9z"/><path d="M14.1 14.4h2.5v5.8h-2.5z"/></symbol>
+  <symbol id="i-taza" viewBox="0 0 24 24"><path d="M4.6 9.4h11.2v5.4a3.6 3.6 0 0 1-3.6 3.6H8.2a3.6 3.6 0 0 1-3.6-3.6z"/><path d="M15.8 10.8h1.9a2.2 2.2 0 0 1 0 4.4h-1.9"/><path d="M3.4 20.6h14.8"/><path d="M8 6.6c0-1 .9-1.3.9-2.2M11.4 6.6c0-1 .9-1.3.9-2.2"/></symbol>
+  <symbol id="i-tienda" viewBox="0 0 24 24"><path d="M4.8 10.6v9.2h14.4v-9.2"/><path d="M3.2 10.6 5 5.2h14l1.8 5.4a2.6 2.6 0 0 1-4.4 1.4 2.6 2.6 0 0 1-4.4 0 2.6 2.6 0 0 1-4.4 0 2.6 2.6 0 0 1-4.4-1.4z"/><path d="M9.8 19.8v-5.2h4.4v5.2"/></symbol>
+
+  <!-- ── LAS VIÑETAS DE REMATE ────────────────────────────────
+       En un libro impreso cada capítulo termina con un adorno del
+       impresor: una hoja, un rombo, una rama. Aquí cada tema tiene
+       el suyo, y cierra la lista cuando terminas de bajar.
+
+       Están dibujadas con el mismo trazo que los iconos —un solo
+       grosor, sin relleno— porque un adorno de otra mano se nota
+       más que no tener ninguno. -->
+
+  <!-- Ex Libris · el florón del impresor -->
+  <symbol id="a-exlibris" viewBox="0 0 80 44">
+    <path d="M4 22h22M54 22h22"/>
+    <path d="M40 13v20"/>
+    <path d="M40 18c-4-4-9-4-11-1 3 4 8 4 11 1z"/>
+    <path d="M40 18c4-4 9-4 11-1-3 4-8 4-11 1z"/>
+    <path d="M40 26c-3.4-3.4-7.6-3.4-9.6-1 2.4 3.4 6.6 3.4 9.6 1z"/>
+    <path d="M40 26c3.4-3.4 7.6-3.4 9.6-1-2.4 3.4-6.6 3.4-9.6 1z"/>
+    <path d="m40 33 2.2 3.2L40 39.5l-2.2-3.3z"/>
+  </symbol>
+
+  <!-- Grimorio · la estrella fugaz -->
+  <symbol id="a-grimorio" viewBox="0 0 80 44">
+    <path d="M12 34c9-2.5 18-8.5 27-17"/>
+    <path d="M46 9c0 4.4 2.2 6.6 6.6 6.6-4.4 0-6.6 2.2-6.6 6.6 0-4.4-2.2-6.6-6.6-6.6 4.4 0 6.6-2.2 6.6-6.6z"/>
+    <path d="M22 14c0 2 1 3 3 3-2 0-3 1-3 3 0-2-1-3-3-3 2 0 3-1 3-3z"/>
+    <path d="M64 28c0 1.6.8 2.4 2.4 2.4-1.6 0-2.4.8-2.4 2.4 0-1.6-.8-2.4-2.4-2.4 1.6 0 2.4-.8 2.4-2.4z"/>
+  </symbol>
+
+  <!-- Obsidiana · un rombo y nada más -->
+  <symbol id="a-obsidiana" viewBox="0 0 80 44">
+    <path d="M6 22h27M47 22h27"/>
+    <path d="m40 15 5 7-5 7-5-7z"/>
+  </symbol>
+
+  <!-- Pergamino · la hoja de Aldo, el adorno de imprenta más viejo -->
+  <symbol id="a-pergamino" viewBox="0 0 80 44">
+    <path d="M8 30h22M50 30h22"/>
+    <path d="M40 36c-1.5-10 2.5-17 12-20-2 10.5-6 17-12 20z"/>
+    <path d="M40 36c1-6.5-1.2-11.5-6.5-14.5"/>
+    <path d="M40 36v4"/>
+  </symbol>
+
+  <!-- Herbario · una ramita prensada -->
+  <symbol id="a-herbario" viewBox="0 0 80 44">
+    <path d="M8 32h20M52 32h20"/>
+    <path d="M40 40c-.5-11 1.5-19 6-25"/>
+    <path d="M40.2 34c-4-.8-6.6-2.6-7.6-5.4M41 29c-3.8-.8-6.2-2.6-7.2-5.2M42.2 24.2c-3.4-.8-5.6-2.4-6.4-4.8M43.8 19.6c-2.8-.8-4.6-2-5.2-4"/>
+    <path d="M40.2 34c3.8-1.8 5.8-3.8 5.8-6.6M41 29c3.6-1.8 5.4-3.6 5.4-6.2M42.2 24.2c3-1.6 4.6-3.4 4.6-5.6"/>
+  </symbol>
+
+  <!-- Marea · el mar, alejándose -->
+  <symbol id="a-marea" viewBox="0 0 80 44">
+    <path d="M10 18c5.5-5 10.5-5 16 0s10.5 5 16 0 10.5-5 16 0"/>
+    <path d="M14 26c4.8-4.4 9-4.4 13.6 0s8.8 4.4 13.6 0 9-4.4 13.6 0"/>
+    <path d="M22 34c3.8-3.4 7-3.4 10.4 0s6.6 3.4 10.4 0"/>
+  </symbol>
+
+  <!-- Gótico · la vela, que es lo que alumbra el capítulo -->
+  <symbol id="a-gotico" viewBox="0 0 80 44">
+    <path d="M8 36h22M50 36h22"/>
+    <path d="M34 36V22h12v14"/>
+    <path d="M40 22v-3.5"/>
+    <path d="M40 18c2.2-1.8 3.4-3.8 3.4-6 0-2.4-1.6-4.6-3.4-6.4-1.8 1.8-3.4 4-3.4 6.4 0 2.2 1.2 4.2 3.4 6z"/>
+  </symbol>
+
+  <!-- Sakura · la rama en flor -->
+  <symbol id="a-sakura" viewBox="0 0 80 44">
+    <path d="M8 36c11-2 20-7 28-16"/>
+    <path d="M26 27c-2 1.5-4.5 2-7 1.5"/>
+    <g>
+      <circle cx="34" cy="16.8" r="2.5"/><circle cx="37.04" cy="19.01" r="2.5"/>
+      <circle cx="35.88" cy="22.59" r="2.5"/><circle cx="32.12" cy="22.59" r="2.5"/>
+      <circle cx="30.96" cy="19.01" r="2.5"/>
+    </g>
+    <g>
+      <circle cx="47" cy="9.8" r="2.1"/><circle cx="49.55" cy="11.65" r="2.1"/>
+      <circle cx="48.58" cy="14.65" r="2.1"/><circle cx="45.42" cy="14.65" r="2.1"/>
+      <circle cx="44.45" cy="11.65" r="2.1"/>
+    </g>
+    <g>
+      <circle cx="21" cy="25.6" r="1.8"/><circle cx="23.18" cy="27.18" r="1.8"/>
+      <circle cx="22.35" cy="29.75" r="1.8"/><circle cx="19.65" cy="29.75" r="1.8"/>
+      <circle cx="18.82" cy="27.18" r="1.8"/>
+    </g>
+  </symbol>
+
+  <!-- El Principito · la boa que se tragó a un elefante.
+       El primer dibujo del libro; las personas mayores ven un
+       sombrero. La rosa ya está en la escena del fondo, y repetirla
+       aquí sería decir lo mismo dos veces. -->
+  <symbol id="a-principito" viewBox="0 0 80 44">
+    <path d="M13 32c0-2.4 3.4-3.4 6.4-4.8s4.9-4.1 6.9-8C28.7 13.9 33.3 10.5 40 10.5s11.3 3.4 13.7 8.7c2 3.9 3.9 6.4 6.9 7.8s6.4 2.4 6.4 5"/>
+    <path d="M10 32h60"/>
+  </symbol>
+
+  <!-- Máquina · una marca de arrastre de papel -->
+  <symbol id="a-maquina" viewBox="0 0 80 44">
+    <path d="M30 14h-8v16h8M50 14h8v16h-8"/>
+    <path d="M28 22h24" stroke-dasharray="3 3.5"/>
+  </symbol>
+  <!-- MANTA · el fleco. El borde de la manta cae un poco por su peso y
+       los flecos cuelgan de distinta largura, que es lo que separa un
+       fleco de un peine. Es el remate exacto para el final de una
+       lista: el borde de lo que estabas mirando. -->
+  <symbol id="a-manta" viewBox="0 0 80 44">
+    <path d="M14 16q26 7 52 0"/>
+    <path d="M23.4 18.1c-1.2 4 .8 6.6-.6 11"/>
+    <path d="M31.7 19.1c1 2.6-.6 4.4.5 7"/>
+    <path d="M40 19.5c-1 4.6 1 7.6-.5 12.6"/>
+    <path d="M48.3 19.1c1.1 3-.7 5 .6 8"/>
+    <path d="M56.6 18.1c-1 3.6.9 6-.5 9.8"/>
+  </symbol>
+</defs></svg>
+
+<div id="loading-screen">
+  <div class="load-rune"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-abierto"/></svg></div>
+  <div class="load-text">Cargando biblioteca...</div>
+  <div class="load-bar"><div class="load-bar-fill"></div></div>
+</div>
+
+<div class="bg-canvas" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="deco-lines"></div>
+</div>
+<!-- ── LO QUE VIVE EN EL FONDO ──────────────────────────────────
+     Un tema puede traer una escena, no solo colores. Va detrás de
+     todo, baja como un horizonte, y solo aparece la del tema puesto.
+
+     ES UN FONDO DE CSS Y NO UN <img>, y esa es la parte importante:
+     una imagen escondida con `display:none` SE DESCARGA IGUAL, así
+     que las seis escenas —casi medio mega— viajaban enteras en cada
+     apertura para enseñar una. Un `background-image` de una regla que
+     no casa no se pide nunca, así que cada lectora se baja la suya y
+     ninguna más. Esta app no tiene empaquetador: cada kilobyte del
+     repositorio es un kilobyte que alguien descarga.
+
+     Qué escena tiene cada tema está en `styles/worlds.css`. -->
+<div class="mundo" aria-hidden="true"></div>
+
+<!-- Grimorio · la estrella fugaz. Cruza el cielo cada tanto y se va.
+     Si pides menos movimiento, no cruza nunca. -->
+<div class="fugaz" aria-hidden="true"></div>
+
+<div class="texture-layer" aria-hidden="true"></div>
+<div class="vignette-layer" aria-hidden="true"></div>
+
+<!-- ACCESO -->
+<div class="fullscreen" id="auth-screen"></div>
+
+<!-- ONBOARDING -->
+<div class="fullscreen" id="onboard-screen"></div>
+
+<div class="app-wrapper">
+  <header class="app-header">
+    <div class="header-inner">
+      <!-- LA MARCA · un ex libris
+           «Ex libris» es lo que se escribe en la etiqueta que alguien
+           pega dentro de su libro: «de los libros de…». Es exactamente
+           lo que es esta pantalla, y dice más que una estrellita. -->
+      <div class="header-top">
+        <div>
+          <div class="brand-mark">Ex libris</div>
+          <div class="brand-title">Library</div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn" onclick="openPeople()" aria-label="Encontrar quién más lee" title="Encontrar quién más lee">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-lupa"/></svg>
+          </button>
+          <button class="icon-btn" onclick="openNotices()" aria-label="Avisos" title="Avisos">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-campana"/></svg>
+            <span class="notice-dot" id="notice-dot" hidden>0</span>
+          </button>
+          <button class="icon-btn" onclick="openThemeStore()" aria-label="Tienda de temas" title="Tienda de temas">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-telas"/></svg>
+          </button>
+          <button class="icon-btn" onclick="openSettings()" aria-label="Ajustes" title="Ajustes">
+            <svg class="ico" viewBox="0 0 24 24"><use href="#i-ajustes"/></svg>
+          </button>
+        </div>
+      </div>
+      <!-- El recuento va sobre el filete, como el folio de un libro. -->
+      <div class="header-folio">
+        <span class="folio-rule"></span>
+        <span class="folio-num" id="stat-total">0</span> en la estantería
+        <span class="folio-sep">·</span>
+        <span class="folio-num" id="stat-read">0</span> leídos
+      </div>
+    </div>
+    <div id="save-state"></div>
+    <nav class="nav-bar">
+      <div class="nav-item active" onclick="nav('plan',this)" role="button" tabindex="0">
+        <svg class="ico nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-marcador"/></svg>
+        <span class="nav-label">Plan</span>
+      </div>
+      <div class="nav-item" onclick="nav('biblioteca',this)" role="button" tabindex="0">
+        <svg class="ico nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-estante"/></svg>
+        <span class="nav-label">Biblioteca</span>
+      </div>
+      <div class="nav-item" onclick="nav('tracker',this)" role="button" tabindex="0">
+        <svg class="ico nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-abierto"/></svg>
+        <span class="nav-label">Tracker</span>
+      </div>
+      <div class="nav-item" onclick="nav('feed',this)" role="button" tabindex="0">
+        <svg class="ico nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-fichas"/></svg>
+        <span class="nav-label">Amistades</span>
+      </div>
+      <div class="nav-item" onclick="nav('trueque',this)" role="button" tabindex="0">
+        <svg class="ico nav-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cruce"/></svg>
+        <span class="nav-label">Trueque</span>
+      </div>
+    </nav>
+  </header>
+
+  <div class="scroll-area">
+    <!-- PLAN -->
+    <div class="view active" id="view-plan">
+      <div style="height:4px"></div>
+      <div id="pet-slot"></div>
+      <!-- «Que en el inicio me muestre qué estoy leyendo ahora y mi
+           progreso.» Va aquí, entre la mascota y el plan del año, que
+           es el orden de lo que se mira: lo de hoy antes que lo de
+           diciembre. Vacío no ocupa nada. -->
+      <div id="leyendo-slot"></div>
+      <div class="year-row">
+        <div class="year-btn active" onclick="setYear(2026,this)">2026</div>
+        <div class="year-btn" onclick="setYear(2027,this)">2027</div>
+        <div class="year-btn" onclick="setYear(2028,this)">2028</div>
+      </div>
+      <button class="btn-ghost full" onclick="openPlanner()" style="margin-bottom:14px">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-marcador"/></svg> Armar mi plan según mi tiempo
+      </button>
+      <div id="plan-body"></div>
+      <div class="vineta" aria-hidden="true">
+        <svg viewBox="0 0 80 44">
+          <use data-tema="exlibris" href="#a-exlibris"/><use data-tema="grimorio" href="#a-grimorio"/>
+          <use data-tema="obsidiana" href="#a-obsidiana"/><use data-tema="pergamino" href="#a-pergamino"/>
+          <use data-tema="herbario" href="#a-herbario"/><use data-tema="marea" href="#a-marea"/>
+          <use data-tema="gotico" href="#a-gotico"/><use data-tema="sakura" href="#a-sakura"/>
+          <use data-tema="principito" href="#a-principito"/><use data-tema="maquina" href="#a-maquina"/>
+          <use data-tema="manta" href="#a-manta"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- BIBLIOTECA -->
+    <div class="view" id="view-biblioteca">
+      <div class="search-wrap">
+        <span class="search-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lupa"/></svg></span>
+        <input type="text" placeholder="Buscar título o autor..." oninput="searchLib(this.value)" aria-label="Buscar">
+      </div>
+      <div class="filter-scroll" id="genre-chips"></div>
+      <div class="filter-scroll" id="status-chips"></div>
+      <div class="filter-scroll" id="shelf-chips"></div>
+      <div id="lib-agent"></div>
+      <div id="lib-body"></div>
+      <div class="vineta" aria-hidden="true">
+        <svg viewBox="0 0 80 44">
+          <use data-tema="exlibris" href="#a-exlibris"/><use data-tema="grimorio" href="#a-grimorio"/>
+          <use data-tema="obsidiana" href="#a-obsidiana"/><use data-tema="pergamino" href="#a-pergamino"/>
+          <use data-tema="herbario" href="#a-herbario"/><use data-tema="marea" href="#a-marea"/>
+          <use data-tema="gotico" href="#a-gotico"/><use data-tema="sakura" href="#a-sakura"/>
+          <use data-tema="principito" href="#a-principito"/><use data-tema="maquina" href="#a-maquina"/>
+          <use data-tema="manta" href="#a-manta"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- FEED DE AMISTADES -->
+    <div class="view" id="view-feed">
+      <div id="grupos-slot"></div>
+      <p class="planner-lede">Lo que están leyendo las personas que sigues.</p>
+      <div id="feed-body"></div>
+    </div>
+
+    <!-- TRUEQUE · #83 -->
+    <div class="view" id="view-trueque">
+      <div class="search-wrap">
+        <span class="search-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lupa"/></svg></span>
+        <input type="text" id="trueque-buscar" placeholder="Buscar título o autor..."
+               oninput="setFiltroTexto(this.value)" aria-label="Buscar entre los disponibles">
+      </div>
+      <div class="filter-scroll" id="trueque-ambitos"></div>
+      <div class="trueque-atajos">
+        <button class="btn-ghost" onclick="openSwaps()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cruce"/></svg> Solicitudes</button>
+        <button class="btn-ghost" onclick="openChats()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sobre"/></svg> Conversaciones</button>
+        <button class="btn-ghost" onclick="openSeguridad()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-escudo"/></svg> Seguridad</button>
+      </div>
+      <div id="trueque-body"></div>
+    </div>
+
+    <!-- TRACKER -->
+    <div class="view" id="view-tracker">
+      <div class="tracker-orb-card">
+        <svg width="0" height="0" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:var(--gold)"/>
+              <stop offset="100%" style="stop-color:var(--amber)"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="orb-ring-wrap">
+          <svg class="orb-ring" width="110" height="110" viewBox="0 0 110 110">
+            <circle class="orb-ring-bg" cx="55" cy="55" r="46"/>
+            <circle class="orb-ring-fill" id="ring-fill" cx="55" cy="55" r="46"
+              stroke-dasharray="289.0" stroke-dashoffset="289.0"/>
+          </svg>
+          <div class="orb-center">
+            <div class="orb-pct" id="ring-pct">0%</div>
+            <div class="orb-sublabel">avance</div>
+          </div>
+        </div>
+        <div class="tracker-stats">
+          <div class="tstat"><div class="tstat-num" id="t-read">0</div><div class="tstat-label">leídos</div></div>
+          <div class="tstat"><div class="tstat-num" id="t-reading">0</div><div class="tstat-label">leyendo</div></div>
+          <div class="tstat"><div class="tstat-num" id="t-pending">0</div><div class="tstat-label">pendientes</div></div>
+        </div>
+      </div>
+      <div id="streak-slot"></div>
+      <div class="section-heading"><span class="section-heading-text">Registra tu progreso</span></div>
+      <div id="tracker-body"></div>
+      <div class="vineta" aria-hidden="true">
+        <svg viewBox="0 0 80 44">
+          <use data-tema="exlibris" href="#a-exlibris"/><use data-tema="grimorio" href="#a-grimorio"/>
+          <use data-tema="obsidiana" href="#a-obsidiana"/><use data-tema="pergamino" href="#a-pergamino"/>
+          <use data-tema="herbario" href="#a-herbario"/><use data-tema="marea" href="#a-marea"/>
+          <use data-tema="gotico" href="#a-gotico"/><use data-tema="sakura" href="#a-sakura"/>
+          <use data-tema="principito" href="#a-principito"/><use data-tema="maquina" href="#a-maquina"/>
+          <use data-tema="manta" href="#a-manta"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOS ATAJOS DEL MARGEN · historias #57 y #157
+     «Esa funcionalidad está muy oculta. Me gustaría que fuera más
+      intuitiva, como un botón del lado izquierdo en el margen, con una
+      taza de café y una como una tienda.»
+
+     Tres cosas que se usan a menudo y estaban escondidas detrás de
+     pantallas que se abren de vez en cuando: dónde sentarse a leer,
+     dónde comprar el siguiente, y tus estanterías —que vivían al final
+     de Ajustes, entre el agente y la exportación de datos.
+
+     A LA DERECHA Y EN COLUMNA SOBRE EL «+». Primero estuvieron abajo a
+     la izquierda, enfrente de él, y ahí es donde vive el dibujo del
+     fondo —la niña, la lámpara, la pila de libros—, así que dos
+     botones encima se leían como parte de la ilustración. Más pequeños
+     que el «+» porque son lo segundo que se hace en esta app, no lo
+     primero. -->
+<div class="atajos">
+  <button class="atajo-btn" onclick="openEstanterias()" aria-label="Mis estanterías">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-estanterias"/></svg>
+  </button>
+  <button class="atajo-btn" onclick="openDondeTomarCafe()" aria-label="Dónde tomar café y leer">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-taza"/></svg>
+  </button>
+  <button class="atajo-btn" onclick="openDondeComprar()" aria-label="Dónde comprar libros">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tienda"/></svg>
+  </button>
+</div>
+
+<button class="fab" onclick="openAdd()" aria-label="Agregar libro">
+  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mas"/></svg>
+</button>
+
+<!-- AGREGAR LIBRO -->
+<div class="overlay" id="add-overlay" onclick="closeAdd(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeAddSheet()" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Agregar libro</div>
+    <!-- Lo pinta src/addbook.js: el formulario cambia según el camino
+         que se elija (título, cámara o a mano). -->
+    <div id="add-body"></div>
+  </div>
+</div>
+
+<!-- QUÉ LEER DESPUÉS -->
+<div class="overlay" id="recs-overlay" onclick="closeRecs(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('recs-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Qué leer después</div>
+    <div id="recs-body"></div>
+  </div>
+</div>
+
+<!-- AL TERMINAR UN LIBRO -->
+<div class="overlay" id="done-overlay" onclick="closeDone(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('done-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Un libro menos en la pila</div>
+    <div id="done-body"></div>
+  </div>
+</div>
+
+<!-- DÓNDE ESTOY -->
+<div class="overlay" id="place-overlay" onclick="closePlace(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('place-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Dónde estás</div>
+    <div id="place-body"></div>
+  </div>
+</div>
+
+<!-- OFRECER UN LIBRO -->
+<div class="overlay" id="swap-overlay" onclick="closeSwap(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('swap-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Ofrecer para intercambio</div>
+    <div id="swap-body"></div>
+  </div>
+</div>
+
+<!-- MIS PUBLICACIONES -->
+<div class="overlay" id="myswaps-overlay" onclick="closeMySwaps(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('myswaps-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Mis libros ofrecidos</div>
+    <div id="myswaps-body"></div>
+  </div>
+</div>
+
+<!-- COMENTARIOS -->
+<div class="overlay" id="legal-overlay" onclick="closeLegal(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Privacidad y soporte</div>
+    <button class="sheet-close" onclick="closeSheet('legal-overlay')" aria-label="Cerrar">✕</button>
+    <div id="legal-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="posts-overlay" onclick="closePosts(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Lo que escribo</div>
+    <button class="sheet-close" onclick="closeSheet('posts-overlay')" aria-label="Cerrar">✕</button>
+    <div id="posts-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="editor-overlay" onclick="closeEditor(event)">
+  <div class="sheet sheet-alta">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Escribir</div>
+    <button class="sheet-close" onclick="closeEditor()" aria-label="Cerrar">✕</button>
+    <div id="editor-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="citapick-overlay" onclick="closeCitaPick(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Meter una cita</div>
+    <button class="sheet-close" onclick="closeSheet('citapick-overlay')" aria-label="Cerrar">✕</button>
+    <div id="citapick-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="chat-overlay" onclick="closeChat(event)">
+  <div class="sheet sheet-alta">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">El intercambio</div>
+    <button class="sheet-close" onclick="closeChat()" aria-label="Cerrar">✕</button>
+    <div id="chat-body"></div>
+  </div>
+</div>
+
+<!-- HABLAR CON LA MASCOTA · #44 -->
+<div class="overlay" id="petchat-overlay" onclick="closePetChat(event)">
+  <div class="sheet sheet-alta">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Quien lee contigo</div>
+    <button class="sheet-close" onclick="closePetChat()" aria-label="Cerrar">✕</button>
+    <div id="petchat-body"></div>
+  </div>
+</div>
+
+<!-- LO QUE ELLA PREGUNTA · #45 -->
+<div class="overlay" id="petask-overlay" onclick="closePetAsk(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closePetAsk()" aria-label="Cerrar">✕</button>
+    <div id="petask-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="chats-overlay" onclick="closeChats(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Mis conversaciones</div>
+    <button class="sheet-close" onclick="closeSheet('chats-overlay')" aria-label="Cerrar">✕</button>
+    <div id="chats-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="seguridad-overlay" onclick="closeSeguridad(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Quedar con seguridad</div>
+    <button class="sheet-close" onclick="closeSheet('seguridad-overlay')" aria-label="Cerrar">✕</button>
+    <div id="seguridad-body"></div>
+  </div>
+</div>
+
+<!-- DÓNDE QUEDAR · historia #157
+     Cafeterías, librerías y bibliotecas del centro de tu ciudad. Lo
+     pinta src/lugaresui.js; los sitios salen de OpenStreetMap y la
+     búsqueda NUNCA usa la posición de la otra persona (el porqué está
+     en la cabecera de src/lugares-core.js). -->
+<!-- MIS ESTANTERÍAS · historia #57
+     Antes estaban al final de Ajustes. Lo pinta src/shelvesui.js. -->
+<div class="overlay" id="estanterias-overlay" onclick="closeEstanterias(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Mis estanterías</div>
+    <button class="sheet-close" onclick="closeSheet('estanterias-overlay')" aria-label="Cerrar">✕</button>
+    <div id="estanterias-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="avisos-overlay" onclick="closeAvisos(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Avisos</div>
+    <button class="sheet-close" onclick="closeSheet('avisos-overlay')" aria-label="Cerrar">✕</button>
+    <div id="avisos-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="recordatorio-overlay" onclick="closeRecordatorio(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Recordarme leer</div>
+    <button class="sheet-close" onclick="closeSheet('recordatorio-overlay')" aria-label="Cerrar">✕</button>
+    <div id="recordatorio-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="lugares-overlay" onclick="closeLugares(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="lugares-titulo">Dónde quedar</div>
+    <button class="sheet-close" onclick="closeSheet('lugares-overlay')" aria-label="Cerrar">✕</button>
+    <div id="lugares-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="valorar-overlay" onclick="closeValorar(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">¿Cómo fue?</div>
+    <button class="sheet-close" onclick="closeSheet('valorar-overlay')" aria-label="Cerrar">✕</button>
+    <div id="valorar-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="ask-overlay" onclick="closeAsk(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Pedir este libro</div>
+    <button class="sheet-close" onclick="closeSheet('ask-overlay')" aria-label="Cerrar">✕</button>
+    <div id="ask-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="swaps-overlay" onclick="closeSwaps(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Mis intercambios</div>
+    <button class="sheet-close" onclick="closeSheet('swaps-overlay')" aria-label="Cerrar">✕</button>
+    <div id="swaps-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="counter-overlay" onclick="closeCounter(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Contraproponer</div>
+    <button class="sheet-close" onclick="closeSheet('counter-overlay')" aria-label="Cerrar">✕</button>
+    <div id="counter-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="comments-overlay" onclick="closeComments(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('comments-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Comentarios</div>
+    <div id="comments-body"></div>
+  </div>
+</div>
+
+<!-- GRUPOS DE LECTURA · los pinta src/gruposui.js
+     Tres hojas y no una: la lista, un grupo, y lo que se hace con él
+     (crearlo, invitar, el menú de una persona). Van apiladas, así que
+     cerrar una deja donde estabas. -->
+<div class="overlay" id="grupos-overlay" onclick="closeGrupos(event)">
+  <div class="sheet sheet-alta">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeGrupos()" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Grupos de lectura</div>
+    <div id="grupos-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="grupo-overlay" onclick="closeGrupo(event)">
+  <div class="sheet sheet-alta">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeGrupo()" aria-label="Cerrar">✕</button>
+    <div class="sheet-title" id="grupo-titulo">Grupo</div>
+    <div id="grupo-body"></div>
+  </div>
+</div>
+
+<div class="overlay" id="grupomas-overlay" onclick="closeGrupoMas(event)">
+  <div class="sheet sheet-alta">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeGrupoMas()" aria-label="Cerrar">✕</button>
+    <div class="sheet-title" id="grupomas-titulo"></div>
+    <div id="grupomas-body"></div>
+  </div>
+</div>
+
+<!-- REPORTAR -->
+<div class="overlay" id="report-overlay" onclick="closeReport(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('report-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Reportar</div>
+    <div id="report-body"></div>
+  </div>
+</div>
+
+<!-- BLOQUEAR O SILENCIAR -->
+<div class="overlay" id="block-overlay" onclick="closeBlock(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('block-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Bloquear o silenciar</div>
+    <div id="block-body"></div>
+  </div>
+</div>
+
+<!-- LISTA DE BLOQUEADAS -->
+<div class="overlay" id="blocked-overlay" onclick="closeBlocked(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('blocked-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Bloqueadas y silenciadas</div>
+    <div id="blocked-body"></div>
+  </div>
+</div>
+
+<!-- INVITAR: LINK Y QR -->
+<div class="overlay" id="invite-overlay" onclick="closeInvite(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeInvite()" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Invitar</div>
+    <div id="invite-body"></div>
+  </div>
+</div>
+
+<!-- BUSCAR PERSONAS -->
+<div class="overlay" id="people-overlay" onclick="closePeople(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('people-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Encontrar quién más lee</div>
+    <div id="people-body"></div>
+  </div>
+</div>
+
+<!-- SOLICITUDES PARA SEGUIRME -->
+<div class="overlay" id="requests-overlay" onclick="closeRequests(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('requests-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Solicitudes</div>
+    <div id="requests-body"></div>
+  </div>
+</div>
+
+<!-- SEGUIDORAS Y SIGUIENDO -->
+<div class="overlay" id="follows-overlay" onclick="closeFollows(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('follows-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title" id="follows-title">Quién me sigue</div>
+    <div id="follows-body"></div>
+  </div>
+</div>
+
+<!-- AVISOS -->
+<div class="overlay" id="notices-overlay" onclick="closeNotices(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('notices-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Avisos</div>
+    <div id="notices-body"></div>
+  </div>
+</div>
+
+<!-- EL PERFIL PÚBLICO -->
+<div class="overlay" id="profile-overlay" onclick="closeProfile(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('profile-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Perfil</div>
+    <div id="profile-body"></div>
+  </div>
+</div>
+
+<!-- QUÉ SE VE EN MI PERFIL -->
+<div class="overlay" id="profset-overlay" onclick="closeProfileSettings(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('profset-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Tu perfil público</div>
+    <div id="profset-body"></div>
+  </div>
+</div>
+
+<!-- COMPARTIR UNA TARJETA -->
+<div class="overlay" id="share-overlay" onclick="closeShare(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeShare()" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Presumir</div>
+    <div id="share-body"></div>
+  </div>
+</div>
+
+<!-- TU AÑO EN LIBROS -->
+<div class="overlay" id="year-overlay" onclick="closeYear(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('year-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Tu año en libros</div>
+    <div id="year-body"></div>
+  </div>
+</div>
+
+<!-- ¿CUÁL PRIMERO? -->
+<div class="overlay" id="duel-overlay" onclick="closeDuel(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('duel-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">¿Cuál primero?</div>
+    <div id="duel-body"></div>
+  </div>
+</div>
+
+<!-- LLENAR UN HUECO DEL PLAN -->
+<div class="overlay" id="gap-overlay" onclick="closeGap(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('gap-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title" id="gap-title">Llenar el hueco</div>
+    <div id="gap-body"></div>
+  </div>
+</div>
+
+<!-- MIS CITAS -->
+<div class="overlay" id="quotes-overlay" onclick="closeQuotes(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('quotes-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Mis citas</div>
+    <div class="search-wrap" style="margin-bottom:14px">
+      <span class="search-icon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-lupa"/></svg></span>
+      <input type="text" id="quote-search" placeholder="Buscar una frase, un libro, un autor..."
+             oninput="searchMyQuotes(this.value)" aria-label="Buscar entre mis citas">
+    </div>
+    <div id="quotes-body"></div>
+  </div>
+</div>
+
+<!-- CAPTURAR UNA CITA -->
+<div class="overlay" id="qcap-overlay" onclick="closeQuoteCapture(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeQuoteCaptureSheet()" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Nueva cita</div>
+    <div id="qcap-body"></div>
+  </div>
+</div>
+
+<!-- DETALLE -->
+<div class="overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="sheet" id="detail-sheet" style="padding-top:0"></div>
+</div>
+
+<!-- TIENDA DE TEMAS -->
+<div class="overlay" id="store-overlay" onclick="closeStore(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeThemeStore()" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Tienda</div>
+    <div id="store-body"></div>
+  </div>
+</div>
+
+<!-- AJUSTES -->
+<div class="overlay" id="settings-overlay" onclick="closeSettings(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('settings-overlay')" aria-label="Cerrar">✕</button>
+    <div class="sheet-title">Ajustes</div>
+    <div id="settings-body"></div>
+  </div>
+</div>
+
+<!-- ASISTENTE DEL PLAN -->
+<div class="overlay" id="planner-overlay" onclick="closePlanner(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" onclick="closeSheet('planner-overlay')" aria-label="Cerrar">✕</button>
+    <div id="planner-body"></div>
+  </div>
+</div>
+
+<!-- EL CARTEL DE INSTALAR  ·  ver src/instalar-core.js
+     Nace oculto y sin contenido: lo pinta instalar.js cuando toca, y
+     en iOS «cuando toca» depende de si estás en Safari o en el
+     navegador de Instagram, que no es lo mismo. -->
+<div class="instalar-cartel" id="instalar-cartel" role="dialog" aria-live="polite"></div>
+
+<script type="module" src="./src/main.js"></script>
+<script type="module" src="./demo/barra.js"></script>
+</body>
+</html>
