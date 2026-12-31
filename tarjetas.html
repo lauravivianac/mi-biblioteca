@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Muestra · Tarjetas para compartir</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,40,1&family=Literata:ital,opsz,wght@0,7..72,300..600;1,7..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles/tokens.css">
+<style>
+  *{box-sizing:border-box} body{margin:0;background:var(--void);color:var(--text);font:17px/1.5 var(--font-body);padding:28px 18px calc(60px + env(safe-area-inset-bottom))}
+  main{max-width:520px;margin:auto} h1{font:600 30px/1.15 var(--font-display);margin:0 0 8px} h2{font:600 23px/1.2 var(--font-display);margin:44px 0 10px}
+  p{margin:0 0 14px} label{display:block;font-size:15px;margin:12px 0 4px}
+  select,textarea,input{width:100%;font:16px var(--font-body);padding:12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--deep);color:var(--text)}
+  img.t{display:block;width:100%;aspect-ratio:9/16;border-radius:16px;background:var(--deep);box-shadow:0 14px 40px rgb(0 0 0/.4)}
+  button{width:100%;min-height:50px;margin-top:12px;border:0;border-radius:12px;background:var(--gold);color:#1b1410;font:600 17px var(--font-body)}
+  button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+  .antes{display:flex;gap:12px;align-items:flex-start;margin-top:14px;font-size:15px} .antes img{width:104px;border-radius:8px}
+</style></head><body><main>
+<h1>Tarjetas para compartir</h1>
+<p>Una muestra con libros de ejemplo. No entra a tu cuenta ni guarda nada.</p>
+<label for="tema">Míralas con otro tema de la app</label><select id="tema"></select>
+<div id="lista"></div>
+<h2>Prueba con tu frase</h2>
+<label for="f">Frase</label><textarea id="f" rows="4"></textarea>
+<label for="tt">Libro</label><input id="tt"><label for="aa">Autor</label><input id="aa">
+<button id="hacer">Hacer mi tarjeta</button><div id="mia" aria-live="polite"></div>
+</main>
+<script type="module">
+import { drawCard, canvasToBlob } from './src/cardgen.js';
+import { meritoDe, enPrimeraPersona } from './src/cards-core.js';
+import { THEMES } from './src/themes.js';
+import { applyTheme } from './src/theme-engine.js';
+const $ = (i) => document.getElementById(i);
+/* La misma búsqueda de portadas que hace la app (src/covers.js). */
+async function portada(t, a, google) {
+  const gb = async () => { const d = await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(`intitle:${t} inauthor:${a}`)}&maxResults=3`)).json();
+    return d.items?.map((i) => i.volumeInfo?.imageLinks?.thumbnail).find(Boolean)?.replace(/^http:/, 'https:'); };
+  const ol = async () => { const d = await (await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(`${t} ${a}`)}&limit=3&fields=cover_i,title`)).json();
+    const h = d.docs?.find((x) => x.cover_i); return h && `https://covers.openlibrary.org/b/id/${h.cover_i}-M.jpg`; };
+  for (const f of google ? [gb, ol] : [ol, gb]) { const u = await f().catch(() => null); if (u) return u; }
+  return null;
+}
+const pet = (s, e) => `./img/mascota/${e}-${s}.webp`;
+const hoy = Date.now(), DIA = 86400000, yo = 'lectora';
+const PILA = [['Don Quijote de la Mancha','Clásico universal',1072],['Frankenstein','Terror / Misterio',280],['Mujercitas','Juvenil',560],['El conde de Montecristo','Novela histórica',1240],['Alicia en el país de las maravillas','Fantasía',160],['Orgullo y prejuicio','Romance',420],['Drácula','Terror / Misterio',418],['La metamorfosis','Clásico universal',96],['Veinte mil leguas de viaje submarino','Aventura',470]];
+const CARTAS = [
+  { id:'libro', t:'Libro terminado', d:'La pared toma los colores de la portada. El sello sale desde 500 páginas.', tipo:'libro', pet:pet('celebrando','gato'), c:['Orgullo y prejuicio','Jane Austen'],
+    datos:{ title:'Orgullo y prejuicio', author:'Jane Austen', genre:'Romance', rating:5, ...meritoDe({paginas:512,startedAt:hoy-12*DIA,finishedAt:hoy}, Array(23).fill(hoy)) } },
+  { id:'libro2', t:'Libro sin portada', d:'Si no hay portada, la app le hace una tapa de tela con su título.', tipo:'libro', pet:pet('celebrando','buho'),
+    datos:{ title:'El ingenioso hidalgo don Quijote de la Mancha', author:'Miguel de Cervantes', genre:'Clásico universal', rating:4, review:'Me reí mucho más de lo que esperaba.', ...meritoDe({paginas:1072,startedAt:hoy-44*DIA,finishedAt:hoy}, Array(7).fill(hoy)) } },
+  { id:'cita', t:'Frase del libro', d:'Subrayada y con post-its de los colores de la portada, la idea de Sofi.', tipo:'cita', pet:pet('leyendo','gato'), c:['Don Quijote de la Mancha','Miguel de Cervantes', true],
+    datos:{ text:'El que lee mucho y anda mucho, ve mucho y sabe mucho.', bookTitle:'Don Quijote de la Mancha', bookAuthor:'Miguel de Cervantes', page:738, genre:'Clásico universal' } },
+  { id:'anio', t:'Tu año', d:'Una pila con los libros que terminaste.', tipo:'anio', pet:pet('celebrando','gato'),
+    datos:{ anio:new Date().getFullYear(), leidos:23, paginas:7412, generosDistintos:8, rachaMasLarga:31, libros:PILA.map(([title,genre,paginas])=>({title,genre,paginas})) } },
+  { id:'logro', t:'Logro', d:'Cada logro tiene su propio dibujo en la medalla.', tipo:'logro', pet:pet('celebrando','zorro'),
+    datos:{ id:'tomo-500', name:'El ladrillo', icon:'🧱', hint:enPrimeraPersona('Termina un libro de más de 500 páginas') } },
+];
+const blobs = {};
+async function pinta(k, sitio) {
+  const cv = await drawCard(k.tipo, { username: yo, ...k.datos }, { pet: k.pet });
+  const b = await canvasToBlob(cv); blobs[k.id] = b;
+  const img = sitio.querySelector('img.t'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(b);
+}
+async function comparte(id) {
+  const f = new File([blobs[id]], `tarjeta-${id}.png`, { type:'image/png' });
+  if (navigator.canShare?.({ files:[f] })) return navigator.share({ files:[f] }).catch(() => {});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
+}
+const caja = (k) => { const s = document.createElement('section');
+  s.innerHTML = `${k.t ? `<h2>${k.t}</h2><p>${k.d}</p>` : ''}<img class="t" alt="Tarjeta: ${k.t || 'tu frase'}"><button>Compartir o guardar</button>${['libro','cita','anio','logro'].includes(k.id) ? `<div class="antes"><img src="./muestra-antes/${k.id}.webp" alt="La tarjeta de antes" loading="lazy"><span>Así era antes.</span></div>` : ''}`;
+  s.querySelector('button').onclick = () => comparte(k.id); return s; };
+THEMES.forEach((t) => $('tema').add(new Option(t.name, t.id)));
+applyTheme('exlibris', { persistLocal: false });
+const sitios = CARTAS.map((k) => { const s = caja(k); $('lista').append(s); return s; });
+const todas = async () => { for (const [i, k] of CARTAS.entries()) await pinta(k, sitios[i]); };
+await todas(); window.__listas = 1;
+await Promise.all(CARTAS.filter((k) => k.c).map(async (k) => { k.datos.cover = await portada(...k.c); }));
+await todas(); window.__listas = 2; window.__datos = CARTAS;
+$('tema').onchange = async () => { applyTheme($('tema').value, { persistLocal: false }); await document.fonts.ready; await todas(); };
+$('hacer').onclick = async () => { const text = $('f').value.trim(); if (!text) { $('mia').textContent = 'Escribe primero la frase.'; return; }
+  const k = { id:'mia', tipo:'cita', pet:pet('leyendo','gato'), datos:{ text, bookTitle:$('tt').value.trim(), bookAuthor:$('aa').value.trim() } };
+  if (k.datos.bookTitle) k.datos.cover = await portada(k.datos.bookTitle, k.datos.bookAuthor);
+  const s = caja(k); $('mia').replaceChildren(s); await pinta(k, s); s.scrollIntoView({ behavior:'smooth' }); };
+</script></body></html>
