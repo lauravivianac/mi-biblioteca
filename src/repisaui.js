@@ -13,7 +13,7 @@ import { ico } from './icons.js';
 import { allBooks, findBook, statusOf, coverOf, entry, uid, soyPrivada } from './store.js';
 import { refreshAchievements } from './achievements.js';
 import {
-  SE_PUEDE_MOSTRAR, MADERAS, CARAS, ANCHO, ALTO, PASO, MAX_POSTITS, adornoDe, adornoDeLogro, medidasLibro,
+  MADERAS, CARAS, ANCHO, ALTO, PASO, MAX_POSTITS, adornoDe, adornoDeLogro, medidasLibro,
   girar, inclinar, encuadernacion, paletaDe, proponerPostits, caraDe, leerMueble,
 } from './repisa-core.js';
 import {
@@ -84,7 +84,6 @@ function pintar() {
         <button class="btn-ghost" onclick="quitarBalda()">Quitar la de abajo</button>
       </div>` : ''}
 
-    ${SE_PUEDE_MOSTRAR ? `
     <div class="set-card rep-visible">
       <div class="set-row" onclick="alternarRepisaVisible()" role="button" tabindex="0">
         <div>
@@ -95,7 +94,7 @@ function pintar() {
         </div>
         <span class="prof-flag ${seVe() ? 'on' : ''}">${seVe() ? 'Encendido' : 'Apagado'}</span>
       </div>
-    </div>` : '<p class="planner-hint rep-ayuda">Tu repisa solo la ves tú.</p>'}`;
+    </div>`;
 
   medir(caja);
   pintarBarra();
