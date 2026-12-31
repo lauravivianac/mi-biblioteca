@@ -44,7 +44,7 @@
 .sep-puesto .sep-img { width: 62px; flex: none; box-shadow: 0 6px 16px rgb(0 0 0 / .45); }
 .sep-nombre { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 16px; }
 .sep-tematica { font-size: 12px; color: var(--muted); margin: 2px 0 12px; }
-.sep-puesto .link-btn { margin-left: 12px; }
+.sep-puesto .link-btn { display: inline-block; width: auto; margin: 0 0 0 8px; }
 
 /* Asoma por detrás de la tapa: va antes en el marcado y la portada lo
    tapa, así que solo se ve lo que sobresale. */
@@ -65,9 +65,11 @@
 
 /* ── La hoja, a escala ── */
 .sep-papeles { display: flex; gap: 8px; margin-bottom: 14px; }
+.sep-papeles .chip { font-family: var(--font-body); font-size: 14px; padding-block: 10px; }
+.sep-nota { margin: 0 0 14px; }
 .sep-hoja {
   display: grid; grid-template-columns: repeat(4, 1fr); align-content: start;
-  gap: 1.9%; padding: 3.6% 4% 0;
+  gap: 1.9%; padding-top: 3.7%; box-sizing: border-box;
   width: min(74%, 300px); margin: 0 auto 18px;
   background: #FFFFFF; border-radius: 2px;
   box-shadow: 0 8px 24px rgb(0 0 0 / .45);
