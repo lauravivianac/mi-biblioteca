@@ -35,7 +35,8 @@
 .rep-dentro { position: relative; --u: 1px; }
 .rep-balda { height: calc(var(--u) * 161); position: relative;
   background: var(--veta), linear-gradient(180deg, rgb(0 0 0 / .5), rgb(0 0 0 / .1) 24%, transparent 60%),
-    linear-gradient(90deg, rgb(0 0 0 / .3), transparent 7%, transparent 93%, rgb(0 0 0 / .3)), var(--mad-fondo); }
+    linear-gradient(90deg, rgb(0 0 0 / .3), transparent 7%, transparent 93%, rgb(0 0 0 / .3)), var(--mad-fondo);
+  background-size: 420px 158px, auto, auto, auto; }
 /* La tabla: el canto donde le da la luz y la sombra que echa abajo. */
 .rep-balda::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 11);
@@ -122,8 +123,11 @@
 .rep-caras button:first-child { border-left: 0; }
 .rep-caras button.on { background: var(--gold); color: var(--void); }
 
-/* El «+» y los atajos caen justo encima de la última tabla. */
-body:has(#view-repisa.active) .fab, body:has(#view-repisa.active) .atajos { display: none; }
+/* El «+» y los atajos caen justo encima de la última tabla. Y la lámina
+   del tema se aparta: con ella, la lista se desvanece a media pantalla
+   (ver worlds.css), y aquí lo que se desvanecía era el mueble. */
+body:has(#view-repisa.active) :is(.fab, .atajos, .mundo) { display: none; }
+body[class]:has(#view-repisa.active) .scroll-area { padding-bottom: 80px; -webkit-mask-image: none; mask-image: none; }
 .acomodando #view-repisa { padding-bottom: 170px; }
 
 /* ── LAS HOJAS ── */
@@ -190,3 +194,10 @@ body:has(#view-repisa.active) .fab, body:has(#view-repisa.active) .atajos { disp
 .rep-guia strong { display: block; font-weight: 500; margin-bottom: 6px; }
 .rep-guia span { display: inline-flex; align-items: center; gap: 6px; margin: 0 14px 4px 0; color: var(--muted); }
 .rep-guia i { width: 18px; height: 12px; border-radius: 2px; box-shadow: 0 0 1px rgb(0 0 0 / .5); }
+
+/* Con la repisa son seis pestañas, y en un teléfono angosto las palabras
+   se tocaban. */
+@media (max-width: 420px) {
+  .nav-bar { padding: 0 3px; }
+  .nav-bar .nav-label { font-size: 8.8px; }
+}
