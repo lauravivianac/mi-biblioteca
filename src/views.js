@@ -27,6 +27,7 @@ import { lectorasDe } from './social.js';
 import { alsoRead, porQueTexto, encabezado } from './alsoread-core.js';
 import { ico } from './icons.js';
 import { lomoHtml } from './lomo.js';
+import { separadorAsoma, separadorAlLado, renderSeparador } from './separadoresui.js';
 
 const STATUS_LABEL = {
   read: 'Leído', reading: 'Leyendo', pending: 'Pendiente',
@@ -155,6 +156,7 @@ function renderLeyendoAhora() {
               <span class="progress-pct">${pct}%</span>
             </div>
           </div>
+          ${separadorAlLado(l.id)}
         </div>`;
   }).join('')}
     </div>`;
@@ -308,6 +310,7 @@ export function renderLib() {
          de tus propios libros, sin red y sin gastar nada. */
       `<button class="btn-ghost full" onclick="openRecs()">${ico('marcador')} Qué leer después</button>`,
       `<button class="btn-ghost full" onclick="openDuel()">${ico('balanza')} ¿Cuál primero?</button>`,
+      `<button class="btn-ghost full" onclick="openSeparadores()">${ico('separador')} Separadores</button>`,
       /* Y salir de casa, que también es parte de leer: dónde ir a leer
          un rato y dónde comprar el siguiente. */
       '<button class="btn-ghost full" onclick="openDondeLeer()">☕ Dónde leer y comprar libros</button>',
@@ -533,7 +536,7 @@ export async function openDetail(id) {
          que había en ella. Ahora está de pie, entero, y a su lado los
          datos; como la portadilla de un libro de verdad. -->
     <div class="detail-portadilla">
-      <div class="detail-libro">${coverMarkup(book)}</div>
+      <div class="detail-pie">${separadorAsoma(id)}<div class="detail-libro">${coverMarkup(book)}</div></div>
       <div class="detail-ficha">
         <div class="detail-title">${esc(book.title)}</div>
         <div class="detail-author">${esc(book.author)}</div>
@@ -564,6 +567,8 @@ export async function openDetail(id) {
       ${book.year && book.month ? `<button class="btn-ghost full" style="margin-top:10px" onclick="togglePin('${id}')">
         ${ico('marcador')} ${pinned ? 'Fijado a ' + pinned + ' · toca para soltar' : 'Fijar a ' + book.month + ' para que el plan no lo mueva'}
       </button>` : ''}
+
+      ${renderSeparador(id)}
 
       <div class="section-heading"><span class="section-heading-text">Estanterías</span></div>
       <div class="shelf-picker">
