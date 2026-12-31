@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Muestra</title>
+<style>body{margin:0;background:#555;display:flex;gap:10px;padding:6px}iframe{border:0;border-radius:18px;width:390px;height:810px;flex:none;background:#000}</style>
+<script>
+/* Cada ?v= es un teléfono: /movil?v=libro=cien%26pct=5&v=... */
+for (const v of new URLSearchParams(location.search).getAll('v')) { const f=document.createElement('iframe'); f.src='/?'+v; document.body.append(f); }
+</script>
