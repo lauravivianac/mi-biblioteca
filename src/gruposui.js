@@ -193,7 +193,7 @@ function bloqueCuidado() {
         ? `${esc(nombreDe(cuidado.adulto))} da los permisos de esta cuenta: los grupos abiertos y el asistente.`
         : 'Esta cuenta necesita una persona adulta que dé permiso para los grupos abiertos y el asistente.'}</p>
       ${cuidado.adulto ? '' : '<button class="btn-ghost full" onclick="openElegirAdulto()">Elegir a la persona adulta</button>'}`
-    : `
+    : cuidadas.length ? '' : `
       <button class="btn-ghost full" onclick="openElegirAdulto()">Esta cuenta es de alguien menor de edad</button>`}
     ${cuidadas.map((c) => `
       <div class="pers-row gru-quieta">
@@ -737,9 +737,9 @@ export function openElegirAdulto() {
   candidata = null;
   abrirMas('Quién da el permiso', `
     <p class="planner-hint">
-      Esa persona da permiso, grupo por grupo, para entrar a los abiertos, y enciende el asistente si quiere.
+      Una persona adulta da permiso, grupo por grupo, para entrar a los abiertos, y enciende el asistente si quiere.
       Solo ella podrá quitar esto después.
-      ${datos.cuidado ? '' : 'Al marcar la cuenta se cierra el trueque y se retiran los libros ofrecidos. No se borra nada.'}
+      ${datos.cuidado ? '' : 'Al marcar la cuenta se cierra el trueque, se retiran los libros ofrecidos y se apaga el asistente. No se borra nada.'}
     </p>
     <div class="uname-field">
       <span class="uname-at">@</span>
@@ -799,9 +799,10 @@ export async function cambiarAsistente(menor) {
     const si = await confirmAction({
       title: '¿Encender el asistente?',
       body: `Es Claude, una inteligencia artificial de Anthropic, en Estados Unidos. No es una persona y puede equivocarse.
+        No recibe el nombre ni el correo de la cuenta, y puedes apagarlo cuando quieras.<br><br>
+        Esto es lo que recibe, con las palabras que lee la cuenta que cuidas:
         <div class="notice-list">${WHAT_WE_SEND.map((x) => `
-          <div class="notice-row"><div class="notice-what">${esc(x.que)}</div><div class="notice-sends">${esc(x.manda)}</div></div>`).join('')}</div>
-        Su nombre y su correo no se envían. Puedes apagarlo cuando quieras.`,
+          <div class="notice-row"><div class="notice-what">${esc(x.que)}</div><div class="notice-sends">${esc(x.manda)}</div></div>`).join('')}</div>`,
       confirmLabel: 'Encenderlo',
     });
     if (!si) return;
@@ -826,7 +827,7 @@ export function openCuenta(menor) {
       <span class="set-chev">›</span>
     </div>
     <div class="set-row" onclick="soltarCuenta('${esc(menor)}',false)">
-      <div><div class="set-row-title">No soy su persona adulta</div><div class="set-row-sub">Tendrá que elegir a otra. Mientras tanto no entra a grupos abiertos.</div></div>
+      <div><div class="set-row-title">No soy su persona adulta</div><div class="set-row-sub">Tendrá que elegir a otra. Mientras tanto no entra a grupos abiertos y el asistente se apaga.</div></div>
       <span class="set-chev">›</span>
     </div>`);
 }
