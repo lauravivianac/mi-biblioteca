@@ -50,7 +50,7 @@ igual('tres se repiten en orden', repartir(['a', 'b', 'c']), [['a', 'b', 'c', 'a
 igual('nueve son dos hojas', repartir([...'abcdefghi']).map((h) => h.length), [8, 8]);
 
 grupo('EL PDF');
-const foto = { jpg: Uint8Array.from([0xFF, 0xD8, 0xFF, 0xD9]), ancho: 552, alto: 1512 };
+const foto = { jpg: Uint8Array.from([0xFF, 0xD8, 0xFF, 0xD9]), ancho: 560, alto: 1641 };
 const ids = deTematica('mar');
 const pdf = hacerPdf(ids, 'carta', Object.fromEntries(ids.map((i) => [i, foto])));
 const txt = Buffer.from(pdf).toString('latin1');
@@ -58,7 +58,7 @@ ok('empieza y termina como un PDF', txt.startsWith('%PDF-1.4') && txt.trimEnd().
 ok('la página mide Carta: 612 × 792 puntos', txt.includes('/MediaBox [0 0 612 792]'));
 ok('y pide que no la encojan', txt.includes('/PrintScaling /None'));
 const [, w, h] = /q ([\d.]+) 0 0 ([\d.]+) /.exec(txt);
-ok('cada separador mide 46 × 126 mm', Math.abs(w / 72 * 25.4 - ANCHO_MM) < .01 && Math.abs(h / 72 * 25.4 - ALTO_MM) < .01);
+ok('cada separador mide 43 × 126 mm', Math.abs(w / 72 * 25.4 - ANCHO_MM) < .01 && Math.abs(h / 72 * 25.4 - ALTO_MM) < .01);
 igual('ocho láminas puestas', txt.match(/ Do Q/g).length, 8);
 const inicio = Number(/startxref\n(\d+)/.exec(txt)[1]);
 const filas = [...txt.slice(inicio).matchAll(/^(\d{10}) 00000 n $/gm)].map((m) => Number(m[1]));

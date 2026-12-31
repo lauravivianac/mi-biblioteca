@@ -477,3 +477,24 @@ difumina el borde de arriba sirve igual para cualquier lámina.
 
 **Si alguna sale regular, dilo y se repite solo esa.** Diez ilustraciones de las
 que ocho son buenas y dos flojas se notan más que si no hubiera ninguna.
+
+---
+
+## Los separadores · `img/separadores/`
+
+Encargados a ChatGPT el 31 de diciembre de 2026, en una sola conversación y de a
+dos por imagen (1024 × 1536, separados por una línea blanca). Se recortan a
+560 × 1641, que a 43 × 126 mm son unos 330 puntos por pulgada: aguantan papel.
+
+El estilo que se repite en cada encargo:
+
+```
+Ilustración de libro álbum en acuarela con línea de tinta suave, pintada a
+mano, grano de papel visible, colores cálidos y ricos, luz de vela, mucho
+detalle, composición pensada para un formato muy vertical. Sin texto, sin
+letras, sin números, sin firma. Diseños y personajes originales, que no se
+parezcan a ninguna película, serie, libro ni marca.
+```
+
+Los nombres y el orden de cada temática están en `src/separadores-core.js`. En
+`mini/` va la misma lámina pequeña, que es la que se ve en las listas.

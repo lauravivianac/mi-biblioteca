@@ -27,7 +27,7 @@ let pdf = null;                 // la hoja ya hecha, lista para compartir
 const separadorDe = (bookId) => findSeparador(entry(bookId).separador);
 
 const mini = (id, cls = '') =>
-  `<img class="sep-img ${cls}" src="${imagenDe(id, { mini: true })}" alt="" loading="lazy" width="168" height="460">`;
+  `<img class="sep-img ${cls}" src="${imagenDe(id, { mini: true })}" alt="" loading="lazy" width="172" height="504">`;
 
 /* ── DENTRO DE OTRAS PANTALLAS ───────────────────────────────── */
 
@@ -111,7 +111,7 @@ export function verSeparador(id) {
   const libros = [...allBooks().filter((b) => statusOf(b.id) === 'reading'),
     ...allBooks().filter((b) => statusOf(b.id) === 'pending')].slice(0, 12);
   pinta(s.name, `
-    <img class="sep-grande" src="${imagenDe(id)}" alt="${esc(s.name)}" width="552" height="1512">
+    <img class="sep-grande" src="${imagenDe(id)}" alt="${esc(s.name)}" width="560" height="1641">
     <button class="btn-ghost full" onclick="imprimirSeparador('${id}')">Imprimirlo</button>
     ${libros.length ? `
       <div class="section-heading"><span class="section-heading-text">Ponérselo a un libro</span></div>
@@ -152,7 +152,7 @@ function pintarHoja({ arriba = true } = {}) {
   const hoja = $('separadores-body').closest('.sheet');
   const antes = hoja.scrollTop;
   pinta('Para imprimir', `
-    <p class="planner-hint">Caben ${POR_HOJA} por hoja, de 4,6 × 12,6 cm. Si eliges menos, se repiten hasta llenarla.</p>
+    <p class="planner-hint">Caben ${POR_HOJA} por hoja, de 4,3 × 12,6 cm. Si eliges menos, se repiten hasta llenarla.</p>
     <div class="sep-papeles">
       ${Object.entries(PAPELES).map(([id, p]) => `
         <button class="chip ${papel === id ? 'active' : ''}" onclick="papelSeparadores('${id}')">${p.name}</button>`).join('')}

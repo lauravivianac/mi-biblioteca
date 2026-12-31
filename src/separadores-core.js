@@ -2,7 +2,8 @@
    LOS SEPARADORES · la colección y la hoja de imprimir
 
    Seis temáticas de cuatro separadores. Los dibujos son originales, no
-   de ninguna película ni de ningún libro: la app es de cualquiera que
+   de ninguna película ni de ningún libro (el encargo está en
+   docs/ilustraciones.md): la app es de cualquiera que
    entre y estos además salen en papel.
 
    Aquí no hay pantalla ni Firebase: solo qué separadores hay, cómo se
@@ -37,10 +38,10 @@ export const imagenDe = (id, { mini = false } = {}) =>
   `./img/separadores/${mini ? 'mini/' : ''}${id}.webp`;
 
 /* ── LA HOJA, EN MILÍMETROS ──────────────────────────────────
-   46 × 126 no es un número redondo por casualidad: es lo más grande que
-   cabe OCHO veces tanto en Carta como en A4 dejando el margen que
-   cualquier impresora de casa necesita. */
-export const ANCHO_MM = 46;
+   43 × 126 no es un número redondo por casualidad: es la proporción de
+   las láminas, y así caben OCHO tanto en Carta como en A4 dejando el
+   margen que cualquier impresora de casa necesita. */
+export const ANCHO_MM = 43;
 export const ALTO_MM = 126;
 const HUECO = 4;
 const ARRIBA = 8;
@@ -81,7 +82,7 @@ export function repartir(ids) {
 const MM = 72 / 25.4;                       // un PDF mide en puntos
 const n = (v) => (Math.round(v * 1000) / 1000).toString();
 
-const PIE = 'Imprime al 100 % (tamaño real). Esta raya mide 5 cm. Recorta por la línea y perfora el círculo.';
+const PIE = 'Imprime al 100 % (tamaño real). Esta raya mide 5 cm. Recorta por la línea.';
 
 /** Latin-1, que es como lee el texto la letra que todo PDF trae puesta. */
 const bytes = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0) & 255);
