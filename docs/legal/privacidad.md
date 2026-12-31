@@ -51,6 +51,7 @@ Cuando publicas algo, se hace una **copia** en un sitio distinto, con lo justo p
 | Actividad de lectura | qué empezaste o terminaste | quien te sigue |
 | Una entrada de blog | según elijas: solo tú, quien te sigue, o cualquiera | según elijas |
 | Un libro para intercambio | el libro, su estado, tu ciudad y tu @usuario | quien tenga la app |
+| Un grupo de lectura abierto | su nombre, la descripción, el libro y quiénes están | quien tenga la app |
 
 Cada una de estas cosas se puede **desactivar en cualquier momento**, y al desactivarla la copia **se borra**.
 
@@ -80,6 +81,12 @@ Si usas el intercambio, además se guarda:
 - Los **mensajes del chat** de cada intercambio. Solo los ven las dos personas implicadas, y **no se pueden editar ni borrar** — para que una conversación siga sirviendo si hay que reportar algo.
 - Las **valoraciones** que dejas después de un intercambio. Estas **sí son públicas**: la reputación solo sirve si se puede ver antes de quedar con alguien.
 - La **foto del ejemplar**, si subes una.
+
+### Los grupos de lectura
+
+En un grupo se guarda por dónde vas en ese libro y lo que escribes. **Solo lo ve quien está dentro.** De un grupo con invitación, desde fuera no se ve nada; de uno abierto, se ve su nombre, el libro y quiénes están, pero no la conversación. No hay mensajes entre dos personas: lo que se escribe lo lee todo el grupo.
+
+Si dices que una cuenta es de alguien menor de edad, se guarda **qué persona adulta da el permiso** para entrar a los grupos abiertos, y qué permisos pidió. No se guarda ninguna edad. Solo lo ven esas dos cuentas.
 
 ### Moderación
 

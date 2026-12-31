@@ -25,7 +25,7 @@
   display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; margin-bottom: 10px;
   border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--accent-wash);
 }
-.gru-aviso-txt { flex: 1 0 100%; font-size: 13px; line-height: 1.5; color: var(--text); }
+.gru-aviso-txt { flex: 1 0 60%; font-size: 13px; line-height: 1.5; color: var(--text); }
 
 .gru-crear { margin: 14px 0 24px; }
 .gru-antes { margin-top: 12px; }
@@ -38,12 +38,19 @@
 #gru-abiertos { margin-top: 12px; }
 
 .gru-tipo {
-  display: flex; gap: 11px; align-items: flex-start; cursor: pointer;
+  display: flex; gap: 11px; align-items: center; cursor: pointer;
   padding: 12px; margin-top: 8px;
   border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--fog-soft);
 }
 .gru-tipo:has(input:checked) { border-color: var(--gold); background: var(--accent-wash); }
-.gru-tipo input { margin-top: 3px; accent-color: var(--gold); }
+.gru-tipo input { accent-color: var(--gold); }
 .gru-tipo b { display: block; font-size: 14px; font-weight: 500; color: var(--text); }
 .gru-tipo small { display: block; font-size: 12px; line-height: 1.5; color: var(--muted); margin-top: 2px; }
 .gru-no { opacity: .55; cursor: default; }
+
+.gru-mesa { display: block; width: min(210px, 56%); margin: 4px auto 14px; }
+.gru-sello { width: 58px; height: 58px; object-fit: contain; flex-shrink: 0; }
+
+.gru-puerta { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.gru-puerta .prof-sec-title { margin-bottom: 8px; }
+.gru-puerta .planner-hint { margin-bottom: 0; }
