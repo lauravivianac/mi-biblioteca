@@ -26,7 +26,7 @@ export const deleteUser = async (u) => { if (!cuentas.has(u.email)) throw mal('a
 export const onAuthStateChanged = (_, f) => { oyente = f; const c = cuentas.get(localStorage.getItem('p-yo')); if (c) { auth.currentUser = usuario(c); } setTimeout(() => f(auth.currentUser)); };
 export const sendPasswordResetEmail = async () => {}; export const signInWithPopup = async () => { const e = `google${cuentas.size}@ejemplo.test`; const c = { uid: `u${cuentas.size}google`, email: e, name: 'Google', verificado: true, creada: Date.UTC(2027, 0, 5) }; cuentas.set(e, c); return entra(c); }; export const signInWithRedirect = async () => {};
 export const getRedirectResult = async () => null; export const linkWithCredential = 0; export const EmailAuthProvider = 0;
-export class GoogleAuthProvider {} export class OAuthProvider {}
+export class GoogleAuthProvider { setCustomParameters() {} } export class OAuthProvider {}
 
 const b = document.createElement('div'); b.id = 'p-barra';
 b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#7a1f3d;color:#fff;font:12px system-ui;padding:4px 8px;display:flex;gap:8px;flex-wrap:wrap'; document.body.append(b);
