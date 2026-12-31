@@ -29,11 +29,14 @@ globalThis.fetch = catalogos([
   { trackName: 'París era una fiesta', artistName: 'Otra Persona', artworkUrl100: 'https://a/no/100x100bb.jpg' },
   { trackName: 'París era una fiesta', artistName: 'Ernest Hemingway', artworkUrl100: 'https://a/si/100x100bb.jpg' }]);
 
+const { existsSync } = await import('node:fs');
 const paris = await pedir('/api/playlist?libro=paris-era-una-fiesta');
 ok('la página de un libro abre', paris.estado === 200 && paris.cuerpo.includes('París era una Fiesta'));
 ok('con su portada, también para WhatsApp', paris.cuerpo.includes('og:image" content="https://a/si/600x900bb.jpg"'));
 ok('con las tres apps en cada canción', (paris.cuerpo.match(/data-spotify=/g) || []).length === 8
   && paris.cuerpo.includes('data-apple="https://music.apple.com/song/422627218"') && paris.cuerpo.includes('data-youtube="https://music.youtube.com/search?q='));
+ok('los dibujos de los botones existen', (paris.cuerpo.match(/\/img\/playlist\/[\w-]+\.webp/g) || []).length === 7
+  && paris.cuerpo.match(/\/img\/playlist\/[\w-]+\.webp/g).every((f) => existsSync(new URL(`..${f}`, import.meta.url))));
 ok('la de un género dice para qué es', (await pedir('/api/playlist?libro=leer-romance')).cuerpo.includes('Música para leer Romance'));
 for (const malo of ['', 'no-existe', '__proto__', 'constructor']) ok(`«${malo}» no es una playlist`, (await pedir(`/api/playlist?libro=${malo}`)).estado === 404);
 globalThis.fetch = catalogos([]);
