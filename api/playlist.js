@@ -18,29 +18,33 @@ import { pagina, noEsta } from './_pagina.js';
 
 /** La portada. Primero Apple Books de España, que trae la edición en
     español, y si no la tiene, OpenLibrary. Google Books, que la app usa de
-    segundo, sin clave ya no contesta. */
+    segundo, sin clave ya no contesta. `firme` dice si vale la pena guardarla:
+    si Apple falló, la del otro catálogo es solo mientras tanto. */
 async function portada({ titulo, autor }) {
-  const pedir = async (url) => (await fetch(url, { signal: AbortSignal.timeout(4000) })).json();
+  const pedir = async (url) => (await fetch(url, { signal: AbortSignal.timeout(3000) })).json();
   const q = encodeURIComponent(`${titulo} ${autor}`);
   const suyo = slugDe(autor).split('-').filter((p) => p.length > 2);
-  try {
+  let firme = true;
+  for (let intento = 0; intento < 2; intento += 1) try {
     const d = await pedir(`https://itunes.apple.com/search?term=${q}&country=es&media=ebook&limit=5`);
     const hay = d.results?.find((x) => slugDe(x.trackName).startsWith(slugDe(titulo)) && suyo.some((p) => slugDe(x.artistName).split('-').includes(p)));
-    if (hay) return hay.artworkUrl100.replace('100x100bb', '600x900bb');
-  } catch { /* se prueba el otro */ }
+    if (hay) return { img: hay.artworkUrl100.replace('100x100bb', '600x900bb'), firme: true };
+    firme = true;
+    break;
+  } catch { firme = false; }
   try {
     const d = await pedir(`https://openlibrary.org/search.json?q=${q}&limit=3&fields=cover_i,title`);
     const hay = d.docs?.find((x) => x.cover_i);
-    return hay ? `https://covers.openlibrary.org/b/id/${hay.cover_i}-L.jpg` : null;
-  } catch { return null; }
+    return { img: hay ? `https://covers.openlibrary.org/b/id/${hay.cover_i}-L.jpg` : null, firme: firme && !!hay };
+  } catch { return { img: null, firme: false }; }
 }
 
 export default async function handler(req, res) {
   const slug = new URL(req.url, 'https://libros.lauracaceres.com').searchParams.get('libro');
   const lista = Object.hasOwn(PLAYLISTS, slug) ? PLAYLISTS[slug] : null;
-  const img = lista && !lista.genero ? await portada(lista) : null;
-  /* Diez minutos sin portada, por si el catálogo no contestó; si salió, un mes. */
-  const dura = img || lista?.genero ? 60 * 60 * 24 * 30 : 600;
+  const { img, firme } = lista && !lista.genero ? await portada(lista) : { img: null, firme: true };
+  /* Un mes, o diez minutos si algún catálogo no contestó. */
+  const dura = firme ? 60 * 60 * 24 * 30 : 600;
 
   res.statusCode = lista ? 200 : 404;
   res.setHeader('content-type', 'text/html; charset=utf-8');
