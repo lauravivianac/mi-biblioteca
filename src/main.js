@@ -35,6 +35,7 @@ import * as chatui from './chatui.js';
 import * as lugaresui from './lugaresui.js';
 import * as shelvesui from './shelvesui.js';
 import * as habitoui from './habitoui.js';
+import * as separadoresui from './separadoresui.js';
 import * as avisosui from './avisosui.js';
 import * as postsui from './postsui.js';
 import { loadMyBlocks } from './moderation.js';
@@ -90,6 +91,7 @@ Object.assign(window, {
   ...addbook, ...quotesui, ...finished, ...gapsui, ...duel, ...yearui, ...shareui,
   ...profileui, ...socialui, ...inviteui, ...feedui, ...commentsui, ...swapui,
   ...exploreui, ...chatui, ...postsui, ...lugaresui, ...shelvesui, ...habitoui, ...avisosui,
+  ...separadoresui,
   ...petchat, ...petask,
   ...instalar,
   ...personajesui,

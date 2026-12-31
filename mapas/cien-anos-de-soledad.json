@@ -86,6 +86,7 @@
   {"a": "ababilonia", "tipo": "amor", "b": "amarantaursula", "desde": 98},
   {"a": "ababilonia", "tipo": "progenitor", "b": "ultimo", "desde": 98},
   {"a": "amarantaursula", "tipo": "progenitor", "b": "ultimo", "desde": 98},
+  {"a": "aurelianojose", "tipo": "medio", "b": "diecisiete", "desde": 40},
   {"a": "amaranta", "tipo": "cuida", "b": "aurelianojose", "desde": 30},
   {"a": "crespi", "tipo": "quiere", "b": "amaranta", "desde": 30}
  ]
