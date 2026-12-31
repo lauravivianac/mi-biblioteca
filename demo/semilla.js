@@ -3,7 +3,7 @@ import { PERSONAS } from './personas.js';
 const H = 3600e3;
 export async function sembrar(docs) {
   const ya = Date.now();
-  const cover = (n) => new URL(`./demo/portada-${n}.svg`, location.href).href;
+  const cover = (n) => new URL(`./portada-${n}.svg`, import.meta.url).href;
   const L = {
     faro: { title: 'El faro de papel', author: 'Inés Mora', genre: 'Aventura', pages: 240, cover: cover('faro') },
     gato: { title: 'La gata que coleccionaba lunes', author: 'Tomás Arrieta', genre: 'Humor', pages: 180, cover: cover('gato') },
