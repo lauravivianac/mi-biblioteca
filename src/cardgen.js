@@ -123,10 +123,10 @@ const arte = (nombre) => cargarImagen(`./img/tarjeta/${nombre}.webp`);
    `/portada-google` de vercel.json— ya no son de otro. */
 const porCasa = (url) =>
   url.replace(/^https?:\/\/books\.google\.[a-z.]+\/books\//, '/portada-google/')
-    .replace('&edge=curl', '');
+    .replace(/^\/portada-google.*/, (u) => `${u.replace('&edge=curl', '')}&fife=w600`);
 
 /* Y llegan en miniatura, que es lo que pide una lista. Aquí el libro
-   ocupa media pantalla: a OpenLibrary se le pide la grande. */
+   ocupa media pantalla: a las dos se les pide la grande. */
 const enGrande = (url) =>
   url.replace(/(covers\.openlibrary\.org\/.+)-[SM]\.jpg/, '$1-L.jpg');
 
@@ -222,10 +222,14 @@ function repisa(ctx, img, p) {
     `rgba(255, 190, 90, ${p.claro ? 0.22 : 0.34})`, 'rgba(255, 190, 90, 0)');
 }
 
+/* Los títulos van con el grosor que les da el tema, como en la app. */
+const pesoDe = (fuente) =>
+  (fuente === token('--font-display', '') ? `${token('--display-weight', '400')} ` : '');
+
 /** Un texto centrado que encoge hasta caber. Devuelve dónde acaba. */
 function texto(ctx, t, {
   y, fuente, color, desde, hasta, maxLineas = 1, ancho = CAJA, x = CENTRO,
-  alinear = 'center', interlinea = 1.16, estilo = '',
+  alinear = 'center', interlinea = 1.16, estilo = pesoDe(fuente),
 }) {
   const medir = (s, size) => { ctx.font = `${estilo}${size}px ${fuente}`; return ctx.measureText(s).width; };
   const f = fitText(t, { maxAncho: ancho, maxLineas, desde, hasta, paso: 2, medir });
@@ -660,7 +664,8 @@ export async function drawCard(tipo, datos = {}, { pet = null } = {}) {
 
   /* Un canvas no espera a las letras: si la fuente del tema no ha
      bajado, mide y pinta con otra. */
-  const letras = [`40px ${token('--font-display', 'serif')}`, `40px ${token('--font-body', 'serif')}`,
+  const titulos = token('--font-display', 'serif');
+  const letras = [`${pesoDe(titulos)}40px ${titulos}`, `40px ${token('--font-body', 'serif')}`,
     `40px ${LETRA_LIBRO}`, `italic 40px ${LETRA_LIBRO}`, "600 40px 'Fraunces'"];
   const [portada, dibujo] = await Promise.all([
     cargarPortada(c.portada), cargarImagen(pet),
