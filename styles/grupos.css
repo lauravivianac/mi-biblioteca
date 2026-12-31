@@ -27,7 +27,7 @@
 }
 .gru-aviso-txt { flex: 1 0 60%; font-size: 13px; line-height: 1.5; color: var(--text); }
 
-.gru-crear { margin: 14px 0 24px; }
+.btn-magic.full.gru-crear { margin: 14px 0 24px; }
 .gru-antes { margin-top: 12px; }
 .gru-charla { margin-top: 24px; }
 .gru-quieta { cursor: default; }
