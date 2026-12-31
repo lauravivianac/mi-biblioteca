@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>videos</title><pre id=o>…</pre><div id=c style="display:flex;flex-wrap:wrap"></div>
+<script>
+const ids=`gRfrUdsL4Pk 9TAlFQdPPuw _h6GWWX6MQQ XN67OMR43_o eMnxjdGTK4w eV6RB-EWVlI 2WfaotSK3mI K2cwWm5T1_s fQY_RIUBeK0 pViEA-a4I2k nVzUyUASZpI NKiLTlZfRzU WEZwBhlWacM h0wU0ykCp70 dtL3AkmdlLQ HJ5kW-tZtvw rIAQWr34De0 GZhmTfnth10 kV1tySUKxEI QbJP2rZvxVA 4Ll32BOsGbw REYLNs0rh-g uFKfV0UUo-A CDIOVj6ymho 3y6pwIPJMS0 fCsNg6XB3dg jzmKZQg8AQw aYCHLL7eNFY sDS5-gMj8hw rzeLynj1GYM IcFo-fjQnDA hOc4ThXE5Ag`.split(' ');
+const r={};const pinta=()=>o.textContent=ids.map(i=>i+' '+(r[i]||'...')).join('\n');
+window.onYouTubeIframeAPIReady=()=>ids.forEach((id,n)=>setTimeout(()=>{const d=document.createElement('div');c.append(d);
+new YT.Player(d,{host:'https://www.youtube-nocookie.com',width:200,height:113,videoId:id,playerVars:{autoplay:1,mute:1,playsinline:1},events:{onReady:e=>{e.target.mute();e.target.playVideo()},onError:e=>{r[id]='ERROR '+e.data;pinta()},onStateChange:e=>{if(e.data==1||e.data==3){r[id]=r[id]||'suena · '+(e.target.getVideoData().author||'')+' · '+(e.target.getVideoData().title||'');pinta();if(e.data==1)setTimeout(()=>e.target.pauseVideo(),500)}}}})},n*250));pinta();
+</script><script src="https://www.youtube.com/iframe_api"></script>
