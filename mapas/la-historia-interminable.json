@@ -1,0 +1,49 @@
+{
+ "id": "la-historia-interminable",
+ "titulo": "La historia interminable",
+ "autor": "Michael Ende",
+ "fuentes": [
+  {"nombre": "Wikipedia: personajes de The Neverending Story", "url": "https://en.wikipedia.org/wiki/List_of_The_Neverending_Story_characters"}
+ ],
+ "grupos": ["El mundo de Bastián", "Fantasia", "Amigos de aventura", "Los que estorban"],
+ "gente": [
+  {"id": "padre", "nombre": "El papá de Bastián", "g": "m", "grupo": 0, "fila": 0, "desde": 0, "quien": "Un hombre triste y encerrado en sí mismo desde que murió su esposa."},
+  {"id": "koreander", "nombre": "Karl Konrad Koreander", "g": "m", "grupo": 0, "fila": 0, "desde": 0, "quien": "El librero gruñón. De su tienda sale el libro.", "edad": "v"},
+  {"id": "emperatriz", "nombre": "La Emperatriz Infantil", "g": "f", "grupo": 1, "fila": 0, "desde": 7, "quien": "El corazón de Fantasia. Está enferma y nadie sabe curarla.", "edad": "n"},
+  {"id": "cairon", "nombre": "Cairón", "g": "m", "grupo": 1, "fila": 0, "desde": 10, "quien": "El centauro médico que sale a buscar al héroe.", "edad": "v", "ser": "centauro"},
+  {"id": "bastian", "nombre": "Bastián Baltasar Bux", "g": "m", "grupo": 0, "fila": 1, "desde": 0, "quien": "El protagonista. Un niño solitario que ama los libros.", "prota": true, "edad": "n"},
+  {"id": "atreyu", "nombre": "Atreyu", "g": "m", "grupo": 2, "fila": 1, "desde": 10, "quien": "Un cazador de la tribu de los pieles verdes, de la edad de Bastián. Recibe la gran misión.", "prota": true, "edad": "n"},
+  {"id": "artax", "nombre": "Ártax", "g": "m", "grupo": 2, "fila": 1, "desde": 10, "quien": "El caballo de Atreyu.", "ser": "caballo"},
+  {"id": "fujur", "nombre": "Fújur", "g": "m", "grupo": 2, "fila": 1, "desde": 20, "quien": "El dragón de la suerte. Siempre confía en que todo saldrá bien.", "ser": "dragon"},
+  {"id": "morla", "nombre": "La Vetusta Morla", "g": "f", "grupo": 1, "fila": 2, "desde": 14, "quien": "Una tortuga gigantesca y viejísima a la que ya todo le da igual.", "ser": "tortuga"},
+  {"id": "ygramul", "nombre": "Ygrámul", "g": "f", "grupo": 3, "fila": 2, "desde": 17, "quien": "Un ser hecho de miles de insectos.", "ser": "criatura"},
+  {"id": "enguivuck", "nombre": "Énguivuck y Urgl", "g": "x", "grupo": 1, "fila": 2, "desde": 22, "quien": "Una pareja de gnomos: él estudia el oráculo, ella cura con hierbas.", "ser": "gnomo"},
+  {"id": "uyulala", "nombre": "Uyulala", "g": "f", "grupo": 1, "fila": 2, "desde": 30, "quien": "La voz del Oráculo del Sur.", "ser": "fantasma"},
+  {"id": "gmork", "nombre": "Gmork", "g": "m", "grupo": 3, "fila": 2, "desde": 36, "quien": "Un hombre lobo que sigue el rastro de Atreyu.", "ser": "lobo"},
+  {"id": "viejo", "nombre": "El Viejo de la Montaña Errante", "g": "m", "grupo": 1, "fila": 3, "desde": 46, "quien": "Escribe todo lo que pasa en Fantasia.", "edad": "v"},
+  {"id": "graograman", "nombre": "Graógraman", "g": "m", "grupo": 2, "fila": 3, "desde": 58, "quien": "El león del Desierto de Colores.", "ser": "leon"},
+  {"id": "hynreck", "nombre": "El héroe Hynreck", "g": "m", "grupo": 2, "fila": 3, "desde": 65, "quien": "Un caballero que quiere impresionar a la princesa Oglamar.", "edad": "j"},
+  {"id": "xayide", "nombre": "Xayide", "g": "f", "grupo": 3, "fila": 3, "desde": 78, "quien": "Una maga muy hábil para mandar sobre los demás."},
+  {"id": "aiuola", "nombre": "Doña Aiuola", "g": "f", "grupo": 2, "fila": 3, "desde": 94, "quien": "Vive en la Casa del Cambio y cuida a quien llega."},
+  {"id": "yor", "nombre": "Yor", "g": "m", "grupo": 2, "fila": 3, "desde": 96, "quien": "Un minero que saca imágenes de sueños olvidados.", "edad": "v"}
+ ],
+ "lazos": [
+  {"a": "padre", "tipo": "progenitor", "b": "bastian", "desde": 0},
+  {"a": "koreander", "tipo": {"a": "el dueño del libro", "b": "quien se llevó su libro", "clase": "otro"}, "b": "bastian", "desde": 0},
+  {"a": "emperatriz", "tipo": {"a": "le confía la misión", "b": "su enviado", "clase": "amistad"}, "b": "atreyu", "desde": 10},
+  {"a": "emperatriz", "tipo": {"a": "su soberana", "b": "su mensajero", "clase": "otro"}, "b": "cairon", "desde": 10},
+  {"a": "artax", "tipo": {"a": "su caballo y amigo", "b": "su dueño y amigo", "clase": "amistad"}, "b": "atreyu", "desde": 10},
+  {"a": "fujur", "tipo": "amigo", "b": "atreyu", "desde": 20},
+  {"a": "ygramul", "tipo": "rival", "b": "fujur", "desde": 20},
+  {"a": "gmork", "tipo": "rival", "b": "atreyu", "desde": 36},
+  {"a": "bastian", "tipo": {"a": "le dio un nombre nuevo", "b": "a quien le dio un nombre nuevo", "clase": "amistad"}, "b": "emperatriz", "desde": 50},
+  {"a": "graograman", "tipo": "amigo", "b": "bastian", "desde": 58},
+  {"a": "atreyu", "tipo": "amigo", "b": "bastian", "desde": 66},
+  {"a": "fujur", "tipo": "amigo", "b": "bastian", "desde": 66},
+  {"a": "hynreck", "tipo": {"a": "su rival en el torneo", "b": "lo venció en el torneo", "clase": "rival"}, "b": "bastian", "desde": 66},
+  {"a": "xayide", "tipo": {"a": "lo manipula", "b": "a quien manipula", "clase": "rival"}, "b": "bastian", "desde": 82},
+  {"a": "aiuola", "tipo": "cuida", "b": "bastian", "desde": 94},
+  {"a": "yor", "tipo": "maestro", "b": "bastian", "desde": 96},
+  {"a": "cairon", "tipo": {"a": "le lleva la misión", "b": "el héroe que encontró", "clase": "amistad"}, "b": "atreyu", "desde": 10}
+ ]
+}

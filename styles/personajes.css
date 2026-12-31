@@ -1,0 +1,118 @@
+/* ─────────────────────────────────────────────────────────────
+   QUIÉN ES QUIÉN · el árbol de personajes
+
+   Los retratos son láminas pintadas (docs/ilustraciones.md); las ramas,
+   los nombres y todo lo que se lee lo pone esta hoja con los colores
+   del tema. Cada clase de lazo se distingue por el color Y por el trazo,
+   para quien no distingue los colores.
+   ───────────────────────────────────────────────────────────── */
+
+/* ── POR DÓNDE VAS ───────────────────────────────────────────── */
+.arbol-lede { font-size: 15px; line-height: 1.45; margin: 0 0 10px; color: var(--text); }
+.arbol-donde { margin-bottom: 14px; }
+.arbol-pagina { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.arbol-pagina .finput { width: 84px; text-align: center; margin: 0; }
+.arbol-candado {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 10px 0 0; font-size: 13.5px; color: var(--muted);
+}
+
+/* ── EL DIBUJO ───────────────────────────────────────────────── */
+.arbol-marco {
+  position: relative;
+  border: var(--hairline);
+  border-radius: var(--radius);
+  background: rgb(var(--void-rgb) / .35) url('../img/arbol/raiz.webp') center bottom / min(300px, 80%) no-repeat;
+  overflow: hidden;
+}
+.arbol-corre { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.arbol { position: relative; margin: 0 auto; }
+.arbol-ramas { position: absolute; inset: 0; }
+
+.rama { fill: none; stroke-width: 2.5; stroke-linecap: round; opacity: .55; transition: opacity .2s; }
+.rama-familia { stroke: var(--amber); }
+.rama-amor { stroke: var(--gold); }
+.rama-amistad { stroke: var(--success); stroke-dasharray: 1 6; }
+.rama-rival { stroke: var(--danger); stroke-dasharray: 8 5; }
+.rama-otro { stroke: var(--lilac); stroke-dasharray: 1 6; }
+.rama-suave { opacity: .16; }
+.rama-viva { opacity: 1; stroke-width: 3.5; }
+
+.arbol-quien {
+  position: absolute;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  cursor: pointer; transition: opacity .2s;
+}
+.arbol-lejos { opacity: .5; }
+
+.arbol-cara {
+  flex: none; width: 60px; height: 60px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / .4));
+}
+.arbol-cara img { width: 100%; height: 100%; display: block; }
+.arbol-cara-mini { width: 46px; height: 46px; }
+.arbol-prota { position: relative; }
+.arbol-prota::after {
+  content: ''; position: absolute; inset: -14px;
+  background: url('../img/arbol/corona.webp') center / contain no-repeat;
+}
+.arbol-yo .arbol-cara { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.arbol-nombre {
+  margin-top: 5px; padding: 0 3px; border-radius: 4px;
+  font-size: 12.5px; line-height: 1.15; font-weight: 500; text-align: center;
+  background: rgb(var(--deep-rgb) / .8);
+  overflow-wrap: anywhere;
+}
+.arbol-lazo {
+  margin-top: 3px; font-size: 11.5px; line-height: 1.2; text-align: center; color: var(--muted);
+}
+.arbol-lazo[data-clase]:not([data-clase='']) {
+  padding: 1px 7px; border-radius: var(--pill-radius);
+  background: var(--deep); color: var(--text); border: 1px solid var(--marca, var(--border));
+}
+[data-clase='familia'] { --marca: var(--amber); }
+[data-clase='amor'] { --marca: var(--gold); }
+[data-clase='amistad'] { --marca: var(--success); }
+[data-clase='rival'] { --marca: var(--danger); }
+[data-clase='otro'] { --marca: var(--lilac); }
+
+/* ── LA FICHA DE QUIEN TOCASTE ───────────────────────────────── */
+.arbol-ficha {
+  margin-top: 12px; padding: 14px 16px;
+  background: var(--card-bg); border: var(--card-border); border-radius: var(--radius);
+}
+.arbol-ficha:empty { display: none; }
+.arbol-ficha-nombre { font-family: var(--font-display); font-size: 18px; line-height: 1.25; }
+.arbol-sello {
+  font-family: var(--font-body); font-size: 11.5px; color: var(--gold);
+  border: 1px solid currentColor; border-radius: var(--pill-radius); padding: 1px 8px; vertical-align: middle;
+}
+.arbol-ficha-quien { font-size: 15px; line-height: 1.45; margin: 6px 0 0; }
+.arbol-suyos { list-style: none; margin: 10px 0 0; padding: 0; font-size: 14px; line-height: 1.5; }
+.arbol-suyos li { display: flex; align-items: baseline; gap: 8px; padding: 2px 0; }
+.arbol-punto { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--marca, var(--border)); }
+.arbol-ficha-pie { display: flex; gap: 8px; margin-top: 12px; }
+
+/* ── LA LISTA ────────────────────────────────────────────────── */
+.arbol-fila {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px;
+  padding: 7px 0; border: 0; border-bottom: var(--hairline);
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.arbol-fila-nombre { display: block; font-size: 15px; font-weight: 500; }
+.arbol-fila-quien { display: block; font-size: 13.5px; line-height: 1.35; color: var(--muted); }
+
+/* ── CUANDO NO HAY ÁRBOL, O SE ESTÁ ARMANDO ──────────────────── */
+.arbol-vacio { text-align: center; padding: 8px 0; }
+.arbol-vacio img { width: 220px; height: auto; margin: 0 auto 10px; display: block; }
+.arbol-pensando {
+  width: 220px; height: 200px; margin: 0 auto 10px;
+  background: url('../img/arbol/raiz.webp') center / contain no-repeat;
+  animation: arbol-crece 2.4s ease-in-out infinite alternate;
+}
+@keyframes arbol-crece { from { opacity: .45; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .arbol-pensando { animation: none; } }

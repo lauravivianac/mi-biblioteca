@@ -1,0 +1,41 @@
+{
+ "id": "sueno-de-una-noche-de-verano",
+ "titulo": "Sueño de una noche de verano",
+ "autor": "William Shakespeare",
+ "fuentes": [
+  {"nombre": "Royal Shakespeare Company: relaciones", "url": "https://www.rsc.org.uk/shakespeare-learning-zone/a-midsummer-nights-dream/character/relationships"},
+  {"nombre": "Royal Shakespeare Company, escena por escena", "url": "https://www.rsc.org.uk/shakespeare-learning-zone/a-midsummer-nights-dream/story/scene-by-scene"}
+ ],
+ "grupos": ["La corte de Atenas", "Los cuatro enamorados", "Las hadas", "Los artesanos"],
+ "gente": [
+  {"id": "teseo", "nombre": "Teseo", "g": "m", "grupo": 0, "fila": 0, "desde": 0, "quien": "El duque de Atenas. Prepara su boda."},
+  {"id": "hipolita", "nombre": "Hipólita", "g": "f", "grupo": 0, "fila": 0, "desde": 0, "quien": "Reina de las amazonas. Se va a casar con Teseo."},
+  {"id": "egeo", "nombre": "Egeo", "g": "m", "grupo": 0, "fila": 0, "desde": 0, "quien": "El papá de Hermia. Quiere escogerle el esposo.", "edad": "v"},
+  {"id": "lisandro", "nombre": "Lisandro", "g": "m", "grupo": 1, "fila": 1, "desde": 0, "quien": "Joven ateniense enamorado de Hermia.", "edad": "j"},
+  {"id": "hermia", "nombre": "Hermia", "g": "f", "grupo": 1, "fila": 1, "desde": 0, "quien": "Ama a Lisandro y se niega a casarse con otro.", "prota": true, "edad": "j"},
+  {"id": "demetrio", "nombre": "Demetrio", "g": "m", "grupo": 1, "fila": 1, "desde": 0, "quien": "El joven que Egeo prefiere para su hija.", "edad": "j"},
+  {"id": "helena", "nombre": "Helena", "g": "f", "grupo": 1, "fila": 1, "desde": 0, "quien": "La amiga de Hermia. Está enamorada de Demetrio, que antes la quería a ella.", "edad": "j"},
+  {"id": "oberon", "nombre": "Oberón", "g": "m", "grupo": 2, "fila": 2, "desde": 22, "quien": "El rey de las hadas. Está peleado con Titania."},
+  {"id": "titania", "nombre": "Titania", "g": "f", "grupo": 2, "fila": 2, "desde": 22, "quien": "La reina de las hadas.", "ser": "hada"},
+  {"id": "puck", "nombre": "Puck", "g": "m", "grupo": 2, "fila": 2, "desde": 22, "quien": "Duende travieso al servicio de Oberón.", "ser": "gnomo"},
+  {"id": "bottom", "nombre": "Bottom, el tejedor", "g": "m", "grupo": 3, "fila": 3, "desde": 16, "quien": "Artesano que quiere hacer todos los papeles de la obra. Según la traducción se llama Lanzadera o Fondón."},
+  {"id": "quince", "nombre": "Peter Quince, el carpintero", "g": "m", "grupo": 3, "fila": 3, "desde": 16, "quien": "Dirige la obra de teatro que los artesanos preparan para la boda. Otras traducciones lo llaman Cartabón o Membrillo."}
+ ],
+ "lazos": [
+  {"a": "teseo", "tipo": "prometidos", "b": "hipolita", "desde": 0},
+  {"a": "teseo", "tipo": "pareja", "b": "hipolita", "desde": 85},
+  {"a": "egeo", "tipo": "progenitor", "b": "hermia", "desde": 0},
+  {"a": "egeo", "tipo": {"a": "lo prefiere como yerno", "b": "quien lo prefiere como yerno", "clase": "otro"}, "b": "demetrio", "desde": 0},
+  {"a": "lisandro", "tipo": "amor", "b": "hermia", "desde": 0},
+  {"a": "lisandro", "tipo": "pareja", "b": "hermia", "desde": 85},
+  {"a": "demetrio", "tipo": "quiere", "b": "hermia", "desde": 0, "hasta": 60},
+  {"a": "helena", "tipo": "quiere", "b": "demetrio", "desde": 0},
+  {"a": "demetrio", "tipo": "pareja", "b": "helena", "desde": 85},
+  {"a": "hermia", "tipo": "amigo", "b": "helena", "desde": 0},
+  {"a": "oberon", "tipo": "pareja", "b": "titania", "desde": 22},
+  {"a": "oberon", "tipo": "jefe", "b": "puck", "desde": 22},
+  {"a": "quince", "tipo": {"a": "lo dirige en la obra", "b": "actúa en su obra", "clase": "amistad"}, "b": "bottom", "desde": 16},
+  {"a": "lisandro", "tipo": {"a": "hechizado, cree quererla", "b": "cree quererla por un hechizo", "clase": "amor"}, "b": "helena", "desde": 42, "hasta": 70},
+  {"a": "titania", "tipo": {"a": "hechizada, cree quererlo", "b": "cree quererlo por un hechizo", "clase": "amor"}, "b": "bottom", "desde": 50, "hasta": 75}
+ ]
+}

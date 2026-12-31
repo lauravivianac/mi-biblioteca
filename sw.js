@@ -32,6 +32,7 @@ const SHELL = [
   './src/shelvesui.js',
   './src/habito-core.js', './src/habitoui.js',
   './src/push-core.js', './src/avisosui.js',
+  './styles/personajes.css', './src/personajes-core.js', './src/personajesui.js',
 ];
 
 self.addEventListener('install', (e) => {

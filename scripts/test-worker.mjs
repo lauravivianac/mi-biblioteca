@@ -117,9 +117,9 @@ igual('recomendar: una sugerencia que no es objeto no revienta',
 
 grupo('LA LISTA BLANCA');
 
-ok('solo existen los cinco encargos previstos',
+ok('solo existen los seis encargos previstos',
   JSON.stringify(Object.keys(INTENTS))
-    === JSON.stringify(['identify_book', 'book_brief', 'order_notes', 'recommend', 'pet_chat']));
+    === JSON.stringify(['identify_book', 'book_brief', 'family_tree', 'order_notes', 'recommend', 'pet_chat']));
 ok('cada encargo declara su límite de entrada, de salida y su forma',
   Object.values(INTENTS).every((i) => i.maxInput > 0 && i.maxTokens > 0 && typeof i.shape === 'function'));
 ok('la regla temática va en TODOS los encargos',

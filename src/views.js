@@ -17,6 +17,7 @@ import { renderPet, petLibrosEnCurso } from './pet.js';
 import { agentOffered, bookBrief, isDenied } from './agent.js';
 import { allShelves, shelvesOfBook, shelfCounts, toggleBookShelf } from './shelves.js';
 import { renderQuotes } from './quotesui.js';
+import { botonMapa } from './personajesui.js';
 import { quoteCount } from './quotes.js';
 import { celebrateFinished } from './finished.js';
 import { visibilityLabel } from './reviews-core.js';
@@ -564,6 +565,8 @@ export async function openDetail(id) {
       ${book.year && book.month ? `<button class="btn-ghost full" style="margin-top:10px" onclick="togglePin('${id}')">
         ${ico('marcador')} ${pinned ? 'Fijado a ' + pinned + ' · toca para soltar' : 'Fijar a ' + book.month + ' para que el plan no lo mueva'}
       </button>` : ''}
+
+      ${botonMapa(id)}
 
       <div class="section-heading"><span class="section-heading-text">Estanterías</span></div>
       <div class="shelf-picker">

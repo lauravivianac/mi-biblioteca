@@ -16,6 +16,7 @@ import * as views from './views.js';
 import * as screens from './screens.js';
 import * as addbook from './addbook.js';
 import * as quotesui from './quotesui.js';
+import * as personajesui from './personajesui.js';
 import * as finished from './finished.js';
 import * as gapsui from './gapsui.js';
 import * as duel from './duel.js';
@@ -91,6 +92,7 @@ Object.assign(window, {
   ...exploreui, ...chatui, ...postsui, ...lugaresui, ...shelvesui, ...habitoui, ...avisosui,
   ...petchat, ...petask,
   ...instalar,
+  ...personajesui,
   closeStore: (e) => backdropClose(e, 'store-overlay'),
   closeRecs: (e) => backdropClose(e, 'recs-overlay'),
   closeSettings: (e) => backdropClose(e, 'settings-overlay'),
