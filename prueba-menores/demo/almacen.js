@@ -139,3 +139,4 @@ export function writeBatch(db) {
     commit: () => db.lote(ops),
   };
 }
+export const getDocsFromServer = getDocs;
