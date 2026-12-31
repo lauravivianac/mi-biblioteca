@@ -116,12 +116,12 @@ export function renderAuth() {
         <div class="auth-adulta">
           <p>Esta parte la llena la mamá, el papá o la persona adulta responsable.</p>
           <p>
-            Te va a llegar un correo para confirmar la cuenta. Al confirmarlo la autorizas a guardar sus
-            lecturas y a usar lo que se comparte: tener un perfil, seguir, comentar, publicar y leer en grupo.
+            Te va a llegar un correo para confirmar la cuenta. Al confirmarlo autorizas que se guarden sus
+            lecturas y que use lo que se comparte: tener un perfil, seguir, comentar, publicar y leer en grupo.
             Hasta entonces solo funciona su biblioteca.
           </p>
           <p>
-            El trueque queda cerrado. El asistente, que es una inteligencia artificial, lo enciendes tú.
+            El trueque queda cerrado. El asistente, que es una inteligencia artificial, solo lo enciendes tú, desde tu propia cuenta.
             Lee la <a href="/legal/privacidad" target="_blank" rel="noopener">política de privacidad</a> antes de seguir.
           </p>
         </div>` : ''}
@@ -131,7 +131,7 @@ export function renderAuth() {
         <div class="fg"><label class="flabel" for="au-email">${paraMenor ? 'Correo de la persona adulta' : 'Correo'}</label>
           <input class="finput" id="au-email" type="email" autocomplete="email" required placeholder="tu@correo.com"></div>
         <div class="fg"><label class="flabel" for="au-pass">Contraseña</label>
-          <input class="finput" id="au-pass" type="password" required minlength="6"
+          <input class="finput" id="au-pass" type="password"
             autocomplete="${isSignup ? 'new-password' : 'current-password'}" placeholder="Al menos 6 caracteres"></div>
         <div class="auth-error" id="auth-error" role="alert"></div>
         <button class="btn-magic full" type="submit" id="auth-submit">
@@ -168,7 +168,7 @@ export function setParaQuien(cual) { paraQuien = cual; renderAuth(); }
 const preguntaParaQuien = (accion) => `
   <div class="auth-quien">
     <p class="auth-quien-titulo">¿Para quién es la cuenta?</p>
-    <button class="btn-magic full" onclick="${accion}('adulta')">Para mí, y tengo 18 años o más</button>
+    <button class="btn-ghost full" onclick="${accion}('adulta')">Para mí, y tengo 18 años o más</button>
     <button class="btn-ghost full" onclick="${accion}('menor')">Para alguien menor de 18</button>
   </div>`;
 
