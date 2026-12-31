@@ -39,7 +39,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, getDoc, setDoc, deleteDoc, updateDoc, collection, getDocs,
-  query, where, limit, addDoc, arrayUnion, arrayRemove,
+  query, where, limit, addDoc, arrayUnion, arrayRemove, collectionGroup,
 } from 'firebase/firestore';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -691,6 +691,133 @@ async function no(nombre, fn) {
 
   await ok('aviso · de invitación a un grupo', () =>
     setDoc(doc(a, 'notifs', CRIS, 'items', `grupo_${ANA}`), { tipo: 'grupo', from: ANA, at: 1, leido: false }));
+}
+
+/* ═══ LAS CUENTAS DE ALGUIEN MENOR Y BORRAR LA CUENTA ══════════
+   Nadie de aquí existe: NINA se creó con el correo de su adulta sin
+   confirmar, VIEJA es una cuenta de antes con el correo sin confirmar,
+   y LEO es una de antes que se marcó como de menor. */
+{
+  const [NINA, VIEJA, LEO, MAMA, OTRA] = ['nina', 'vieja', 'leo', 'mama', 'otra'];
+  const sin = { email_verified: false };
+  const n = ctx(NINA, sin).firestore();
+  const n2 = ctx(NINA).firestore();            // después de confirmar
+  const v = ctx(VIEJA, sin).firestore();
+  const l = ctx(LEO).firestore();
+  const m = ctx(MAMA).firestore();
+  const o = ctx(OTRA).firestore();
+  const libro = { title: 'Momo' };
+  await seed(async (d) => {
+    await setDoc(doc(d, 'profiles', OTRA), { uid: OTRA });
+    await setDoc(doc(d, 'grupos', 'g'), { nombre: 'Uno', descripcion: '', abierto: true, duena: OTRA, miembros: [OTRA], fuera: [], libro, meta: null, at: 1 });
+    await setDoc(doc(d, 'swaps', 's-otra'), { uid: OTRA, city: 'bogota', activa: true });
+    await setDoc(doc(d, 'swaps', 's-leo'), { uid: LEO, city: 'bogota', activa: true });
+    await setDoc(doc(d, 'swapRequests', `${OTRA}_s-leo`), { de: OTRA, para: LEO, swapId: 's-leo', estado: 'pendiente', mensaje: '', ofrezco: [] });
+    await setDoc(doc(d, 'swapRequests', 'vieja-leo'), { de: OTRA, para: LEO, swapId: 'x', estado: 'aceptada' });
+    await setDoc(doc(d, 'chats', 'chat-leo'), { partes: [LEO, OTRA], solicitudId: 'vieja-leo', completado: true });
+    await setDoc(doc(d, 'chats', 'chat'), { partes: [OTRA, VIEJA], solicitudId: 'z', completado: true });
+    await setDoc(doc(d, 'chats', 'chat', 'mensajes', 'm1'), { de: OTRA, texto: 'hola', at: 1 });
+    await setDoc(doc(d, 'chats', 'chat', 'mensajes', 'm2'), { de: VIEJA, texto: 'hola', at: 2 });
+    await setDoc(doc(d, 'swapRatings', `chat_${OTRA}`), { de: OTRA, sobre: VIEJA, trato: 1 });
+    await setDoc(doc(d, 'comments', 'algo', 'items', 'c1'), { uid: VIEJA, target: 'algo', texto: 'hola' });
+    await setDoc(doc(d, 'comments', 'algo', 'items', 'c2'), { uid: OTRA, target: 'algo', texto: 'hola' });
+  });
+
+  /* Marcarla al crearla */
+  const alta = { menor: NINA, adulto: '', at: 1, via: 'registro' };
+  await no('menor · no se inventa otra marca', () => setDoc(doc(n, 'cuidados', NINA), { ...alta, via: 'libre' }));
+  await no('menor · ni nace con el asistente encendido', () => setDoc(doc(n, 'cuidados', NINA), { ...alta, agente: true }));
+  await ok('menor · se marca al crearla', () => setDoc(doc(n, 'cuidados', NINA), alta));
+  await no('menor · y no se quita la marca', () => updateDoc(doc(n, 'cuidados', NINA), { via: '' }));
+  await no('menor · ni borrándola', () => deleteDoc(doc(n, 'cuidados', NINA)));
+
+  /* Sin confirmar, solo su biblioteca */
+  const publico = {
+    'su perfil': (d, u) => setDoc(doc(d, 'profiles', u), { uid: u }),
+    'la parte de seguidoras': (d, u) => setDoc(doc(d, 'profiles', u, 'full', 'data'), { a: 1 }),
+    'su repisa': (d, u) => setDoc(doc(d, 'profiles', u, 'repisa', 'mueble'), { a: 1 }),
+    'una reseña': (d, u) => setDoc(doc(d, 'reviews', u, 'entries', 'b1'), { uid: u, review: 'x' }),
+    'su @usuario': (d, u) => setDoc(doc(d, 'usernames', `${u}.lee`), { uid: u, at: 1 }),
+    'una entrada': (d, u) => setDoc(doc(d, 'posts', `p-${u}`), { uid: u, visibilidad: 'publica', titulo: 'x', cuerpo: 'x' }),
+    'la actividad': (d, u) => setDoc(doc(d, 'activity', `${u}_empezo_b1`), { uid: u, tipo: 'empezo', at: 1 }),
+    'seguir a alguien': (d, u) => setDoc(doc(d, 'follows', `${u}_${OTRA}`), { follower: u, following: OTRA, at: 1 }),
+    'pedir seguir': (d, u) => setDoc(doc(d, 'followRequests', `${OTRA}_${u}`), { de: u, a: OTRA, at: 1 }),
+    'un aviso': (d, u) => setDoc(doc(d, 'notifs', OTRA, 'items', `follow_${u}`), { from: u, at: 1, leido: false }),
+    'un comentario': (d, u) => setDoc(doc(d, 'comments', 't', 'items', `c-${u}`), { uid: u, target: 't', targetOwner: OTRA, texto: 'hola' }),
+    'una reacción': (d, u) => setDoc(doc(d, 'reactions', `t-${u}`), { de: { [u]: '❤️' } }),
+    'crear un grupo': (d, u) => setDoc(doc(d, 'grupos', `g-${u}`), { nombre: 'Uno', descripcion: '', abierto: false, duena: u, miembros: [u], fuera: [], libro, meta: null, at: 1 }),
+  };
+  await ok('sin confirmar · su biblioteca funciona', () => setDoc(doc(n, 'users', NINA, 'books', 'b1'), { status: 'read' }));
+  await ok('sin confirmar · sus ajustes', () => setDoc(doc(n, 'users', NINA), { settings: {} }));
+  for (const [que, hace] of Object.entries(publico)) {
+    await no(`sin confirmar · ${que}`, () => hace(n, NINA));
+    await ok(`cuenta de antes sin confirmar · sigue pudiendo: ${que}`, () => hace(v, VIEJA));
+  }
+  await ok('sin confirmar · puede reportar', () => addDoc(collection(n, 'reports'), { de: NINA, estado: 'pendiente' }));
+  for (const [que, hace] of Object.entries(publico)) await ok(`confirmada · ${que}`, () => hace(n2, NINA));
+
+  /* La persona adulta y el asistente */
+  await ok('menor · nombra a su adulta', () => updateDoc(doc(n2, 'cuidados', NINA), { adulto: MAMA }));
+  await no('asistente · no lo enciende ella', () => updateDoc(doc(n2, 'cuidados', NINA), { agente: true }));
+  await no('asistente · ni una desconocida', () => updateDoc(doc(o, 'cuidados', NINA), { agente: true }));
+  await ok('asistente · lo enciende su adulta', () => updateDoc(doc(m, 'cuidados', NINA), { agente: true }));
+  await no('asistente · no se queda encendido si su adulta se va', () => updateDoc(doc(m, 'cuidados', NINA), { adulto: '' }));
+  await no('asistente · ni se la pasa a otra', () => updateDoc(doc(m, 'cuidados', NINA), { adulto: OTRA }));
+  await ok('asistente · se va y lo apaga', () => updateDoc(doc(m, 'cuidados', NINA), { adulto: '', agente: false }));
+  await ok('una de antes · se marca como hasta ahora', () => setDoc(doc(l, 'cuidados', LEO), { menor: LEO, adulto: MAMA, at: 1 }));
+  await no('la adulta no puede ser menor', () => updateDoc(doc(n2, 'cuidados', NINA), { adulto: LEO }));
+  const lSin = ctx(LEO, sin).firestore();
+  for (const [que, hace] of Object.entries(publico)) {
+    if (que === 'crear un grupo' || que === 'su @usuario') continue;
+    await ok(`una de antes ya marcada, sin confirmar · sigue pudiendo: ${que}`, () => hace(lSin, LEO));
+  }
+
+  /* El trueque */
+  const pide = (de, para, id) => ({ de, para, swapId: id, estado: 'pendiente', mensaje: '', ofrezco: [] });
+  const ofrece = (u) => ({ uid: u, city: 'bogota', activa: true, geohash: null });
+  await no('trueque · una menor no ofrece', () => setDoc(doc(l, 'swaps', 'nuevo'), ofrece(LEO)));
+  await ok('trueque · una adulta sí', () => setDoc(doc(o, 'swaps', 'nuevo'), ofrece(OTRA)));
+  await no('trueque · una menor no pide', () => setDoc(doc(l, 'swapRequests', `${LEO}_s-otra`), pide(LEO, OTRA, 's-otra')));
+  await no('trueque · ni le piden', () => setDoc(doc(m, 'swapRequests', `${MAMA}_s-leo`), pide(MAMA, LEO, 's-leo')));
+  await ok('trueque · entre adultas sí', () => setDoc(doc(m, 'swapRequests', `${MAMA}_s-otra`), pide(MAMA, OTRA, 's-otra')));
+  await ok('trueque · y se acepta', () => updateDoc(doc(o, 'swapRequests', `${MAMA}_s-otra`), { estado: 'aceptada' }));
+  await ok('trueque · y se abre el chat', () => setDoc(doc(o, 'chats', `${MAMA}_s-otra`), { partes: [MAMA, OTRA], solicitudId: `${MAMA}_s-otra`, completado: false }));
+  await ok('trueque · y se escribe', () => setDoc(doc(m, 'chats', `${MAMA}_s-otra`, 'mensajes', 'x'), { de: MAMA, texto: 'hola', at: 1 }));
+  await no('trueque · una menor no acepta', () => updateDoc(doc(l, 'swapRequests', `${OTRA}_s-leo`), { estado: 'aceptada' }));
+  await ok('trueque · pero sí rechaza', () => updateDoc(doc(l, 'swapRequests', `${OTRA}_s-leo`), { estado: 'rechazada' }));
+  await no('trueque · no se abre un chat con una menor', () => setDoc(doc(o, 'chats', 'vieja-leo'), { partes: [LEO, OTRA], solicitudId: 'vieja-leo' }));
+  await no('trueque · en uno de antes, la menor ya no escribe', () => setDoc(doc(l, 'chats', 'chat-leo', 'mensajes', 'x'), { de: LEO, texto: 'hola', at: 1 }));
+  await no('trueque · ni le escriben', () => setDoc(doc(o, 'chats', 'chat-leo', 'mensajes', 'y'), { de: OTRA, texto: 'hola', at: 1 }));
+  await no('trueque · una menor no valora', () => setDoc(doc(l, 'swapRatings', `chat-leo_${LEO}`), { de: LEO, sobre: OTRA, chatIdent: 'chat-leo', puntualidad: 5, estado: 5, trato: 5, comentario: '' }));
+  await ok('trueque · lo ofrecido se retira', () => updateDoc(doc(l, 'swaps', 's-leo'), { activa: false }));
+  await no('trueque · y no se vuelve a ofrecer', () => updateDoc(doc(l, 'swaps', 's-leo'), { activa: true }));
+
+  /* Borrar la cuenta */
+  const mios = (d, u) => getDocs(query(collectionGroup(d, 'items'), where('uid', '==', u)));
+  const avisos = (d, u) => getDocs(query(collectionGroup(d, 'items'), where('from', '==', u)));
+  await ok('buscar · mis comentarios', () => mios(v, VIEJA));
+  await no('buscar · los de otra no', () => mios(o, VIEJA));
+  await no('buscar · todos no', () => getDocs(collectionGroup(o, 'items')));
+  await no('buscar · los avisos que dejé, tampoco', () => avisos(v, VIEJA));
+  await no('borrar · un mensaje suelto no se borra', () => deleteDoc(doc(v, 'chats', 'chat', 'mensajes', 'm2')));
+  await no('borrar · ni una valoración que no gusta', () => deleteDoc(doc(v, 'swapRatings', `chat_${OTRA}`)));
+  await no('baja · nadie da de baja a otra', () => setDoc(doc(o, 'bajas', VIEJA), { at: 1 }));
+  await no('baja · solo guarda la fecha', () => setDoc(doc(v, 'bajas', VIEJA), { at: 1, porque: 'x' }));
+  await ok('baja · la suya', () => setDoc(doc(v, 'bajas', VIEJA), { at: 1 }));
+  await no('baja · no tiene vuelta atrás', () => deleteDoc(doc(v, 'bajas', VIEJA)));
+  await no('baja · y ya no escribe en el chat', () => setDoc(doc(v, 'chats', 'chat', 'mensajes', 'z'), { de: VIEJA, texto: 'hola', at: 3 }));
+  await ok('baja · busca los avisos que dejó', () => avisos(v, VIEJA));
+  await no('baja · no borra el comentario de otra', () => deleteDoc(doc(v, 'comments', 'algo', 'items', 'c2')));
+  await no('baja · ni toca un chat ajeno', () => deleteDoc(doc(v, 'chats', 'chat-leo')));
+  for (const c of ['m1', 'm2']) await ok(`baja · borra la conversación (${c})`, () => deleteDoc(doc(v, 'chats', 'chat', 'mensajes', c)));
+  await ok('baja · y el chat', () => deleteDoc(doc(v, 'chats', 'chat')));
+  await ok('baja · y la valoración', () => deleteDoc(doc(v, 'swapRatings', `chat_${OTRA}`)));
+  await ok('baja · y su comentario', () => deleteDoc(doc(v, 'comments', 'algo', 'items', 'c1')));
+  await no('baja · la marca de otra cuenta no', () => deleteDoc(doc(v, 'cuidados', LEO)));
+  await ok('baja · una menor también puede irse', () => setDoc(doc(l, 'bajas', LEO), { at: 1 }));
+  await ok('baja · y se lleva su marca', () => deleteDoc(doc(l, 'cuidados', LEO)));
+  await no('baja · que no sirve para saltarse el trueque', () => setDoc(doc(l, 'swaps', 'truco'), ofrece(LEO)));
+  await no('baja · ni para entrar a un grupo abierto', () => updateDoc(doc(l, 'grupos', 'g'), { miembros: arrayUnion(LEO) }));
 }
 
 /* ═══ LO QUE NO TIENE REGLA, SIGUE CERRADO ════════════════════

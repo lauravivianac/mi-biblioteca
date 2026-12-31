@@ -31,6 +31,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 import { db } from './firebase.js';
 import { uid as myUid, myUsername, displayName } from './store.js';
+import { esperaAdulto, ESPERA } from './cuenta.js';
 import {
   followId, canFollow, followDoc, followNotice, byNewest,
   requestId, requestDoc,
@@ -80,6 +81,7 @@ export async function isFollowedBy(otherUid) {
 export async function follow(otherUid) {
   const me = myUid();
   if (!canFollow(me, otherUid)) return { ok: false, error: 'No puedes seguirte a ti misma.' };
+  if (esperaAdulto()) return { ok: false, error: ESPERA };
   const flecha = followDoc({ follower: me, following: otherUid });
   const aviso = followNotice({
     from: me, to: otherUid,
@@ -186,6 +188,7 @@ export async function haySolicitud(otherUid) {
 export async function pedirSeguir(otherUid) {
   const me = myUid();
   if (!canFollow(me, otherUid)) return { ok: false };
+  if (esperaAdulto()) return { ok: false, error: ESPERA };
   const d = requestDoc({ de: me, a: otherUid, name: displayName(), username: myUsername() || '' });
   try {
     await setDoc(requestRef(otherUid, me), d);

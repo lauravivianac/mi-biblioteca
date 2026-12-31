@@ -18,7 +18,7 @@ import { MAX } from './comments-core.js';
 import { misBloqueos } from './moderation.js';
 import { followersOf, profilesOf, searchPeople } from './social.js';
 import {
-  uid as myUid, allBooks, statusOf, coverOf, progressPct, pagesRead, findBook,
+  uid as myUid, allBooks, statusOf, coverOf, progressPct, pagesRead, findBook, publicarLoPendiente,
 } from './store.js';
 import { pageCount } from './seed.js';
 import { setPage } from './views.js';
@@ -26,6 +26,10 @@ import { inicial } from './profile-core.js';
 import { cuandoTexto } from './feed-core.js';
 import { $, esc, toast, openSheet, closeSheet, confirmAction } from './ui.js';
 import { ico } from './icons.js';
+import { currentUser, mandarConfirmacion } from './auth.js';
+import { ponerCuenta, esperaAdulto, yaConfirmo } from './cuenta.js';
+import { misPublicaciones, retirar } from './swap.js';
+import { WHAT_WE_SEND } from './agent.js';
 
 let datos = null;       // lo de la lista: mis grupos, abiertos, invitaciones, permisos…
 let abierto = null;     // el grupo en pantalla, con lo de dentro si soy parte
@@ -70,6 +74,9 @@ async function cargar() {
   datos = {
     abiertos: datos?.abiertos || null, mios, invitaciones, permisosPedidos, cuidadas, cuidado, permisos, meBloquearon, perfiles,
   };
+  /* Por si la persona adulta cambió algo con esta app ya abierta. Un
+     `null` puede ser que no hubo red, así que eso no cambia nada. */
+  if (cuidado) ponerCuenta(myUid(), cuidado, !!currentUser()?.emailVerified);
 }
 
 const nombreDe = (u) => {
@@ -155,7 +162,7 @@ export async function openGrupos() {
 }
 
 function pintarLista() {
-  const { mios, cuidado, cuidadas } = datos;
+  const { mios } = datos;
   $('grupos-body').innerHTML = `
     ${dibujo('mesa', 'gru-mesa')}
     ${pendientes()}
@@ -173,25 +180,81 @@ function pintarLista() {
            oninput="filtrarGrupos(this.value)" aria-label="Buscar grupos abiertos">
     <div id="gru-abiertos"></div>
 
-    <div class="gru-cuidado">
-      ${cuidado ? `
-        <p class="set-fineprint">${cuidado.adulto
-          ? `Para entrar a un grupo abierto, esta cuenta pide permiso a ${esc(nombreDe(cuidado.adulto))}.`
-          : 'Esta cuenta necesita una persona adulta que dé permiso para los grupos abiertos.'}</p>
-        ${cuidado.adulto ? '' : '<button class="btn-ghost full" onclick="openElegirAdulto()">Elegir a la persona adulta</button>'}`
-      : `
-        <button class="btn-ghost full" onclick="openElegirAdulto()">Esta cuenta es de alguien menor de edad</button>`}
-      ${cuidadas.map((c) => `
-        <div class="pers-row gru-quieta">
-          <div class="pers-avatar">${esc(inicial(nombreDe(c.menor)))}</div>
-          <div class="pers-txt">
-            <div class="pers-name">${esc(nombreDe(c.menor))}</div>
-            <div class="pers-handle">Te pide permiso para los grupos abiertos</div>
-          </div>
-          <button class="btn-mini" onclick="openCuenta('${esc(c.menor)}')">Cambiar</button>
-        </div>`).join('')}
-    </div>`;
+    <div class="gru-cuidado">${bloqueCuidado()}</div>`;
   pintarAbiertos();
+}
+
+/** Quién cuida esta cuenta y a quién cuida ella. Sale aquí y en Ajustes. */
+function bloqueCuidado() {
+  const { cuidado, cuidadas } = datos;
+  return `
+    ${cuidado ? `
+      <p class="set-fineprint">${cuidado.adulto
+        ? `${esc(nombreDe(cuidado.adulto))} da los permisos de esta cuenta: los grupos abiertos y el asistente.`
+        : 'Esta cuenta necesita una persona adulta que dé permiso para los grupos abiertos y el asistente.'}</p>
+      ${cuidado.adulto ? '' : '<button class="btn-ghost full" onclick="openElegirAdulto()">Elegir a la persona adulta</button>'}`
+    : cuidadas.length ? '' : `
+      <button class="btn-ghost full" onclick="openElegirAdulto()">Esta cuenta es de alguien menor de edad</button>`}
+    ${cuidadas.map((c) => `
+      <div class="pers-row gru-quieta">
+        <div class="pers-avatar">${esc(inicial(nombreDe(c.menor)))}</div>
+        <div class="pers-txt">
+          <div class="pers-name">${esc(nombreDe(c.menor))}</div>
+          <div class="pers-handle">Tú das sus permisos · asistente ${c.agente ? 'encendido' : 'apagado'}</div>
+        </div>
+        <button class="btn-mini" onclick="openCuenta('${esc(c.menor)}')">Cambiar</button>
+      </div>`).join('')}`;
+}
+
+/* ── MIENTRAS LA PERSONA ADULTA NO CONFIRMA ──────────────────── */
+
+const espera = () => `
+  <div class="gru-espera">
+    <h4 class="prof-sec-title">Falta que tu persona adulta confirme</h4>
+    <p class="planner-hint">
+      Mandamos un correo a <b>${esc(currentUser()?.email || '')}</b>. Al abrir el enlace te autoriza a tener
+      perfil, seguir a otras personas, comentar, publicar y leer en grupo. Tu biblioteca ya funciona completa.
+    </p>
+    <button class="btn-magic full" onclick="revisarConfirmacion()">Ya lo confirmó</button>
+    <button class="btn-ghost full" onclick="repetirConfirmacion()">Mandar el correo otra vez</button>
+    <p class="set-fineprint">Si no llega, miren en el correo no deseado. Si el correo está mal escrito, borra la cuenta en Ajustes y créala de nuevo.</p>
+  </div>`;
+
+/** En «Amistades», en lugar de los grupos y lo que leen otras personas. */
+export function pintarEspera() {
+  $('grupos-slot').innerHTML = espera();
+  $('feed-body').innerHTML = '';
+}
+
+export async function repetirConfirmacion() {
+  try {
+    await mandarConfirmacion();
+    toast('Correo enviado');
+  } catch (e) {
+    toast(e?.code === 'auth/too-many-requests' ? 'Ya se mandó hace poco. Espera un momento.' : 'No se pudo mandar. Inténtalo otra vez.', 'error');
+  }
+}
+
+export async function revisarConfirmacion() {
+  try {
+    if (!await yaConfirmo(currentUser())) { toast('Todavía no está confirmado'); return; }
+  } catch { toast('No se pudo comprobar. Revisa la conexión.', 'error'); return; }
+  closeSheet('grupomas-overlay');
+  closeSheet('settings-overlay');
+  toast('Listo, ya está confirmada');
+  publicarLoPendiente();
+  if ($('view-feed').classList.contains('active')) window.nav('feed', document.querySelector('.nav-item.active'));
+}
+
+/** Desde Ajustes. */
+export async function openMenores() {
+  abrirMas('Cuentas de menores de edad', '<p class="planner-hint">Cargando…</p>');
+  await cargar();
+  $('grupomas-body').innerHTML = esperaAdulto() ? espera() + bloqueCuidado() : `
+    <p class="planner-hint">
+      En la cuenta de alguien menor, una persona adulta decide los grupos abiertos y el asistente. El trueque queda cerrado.
+    </p>
+    ${bloqueCuidado()}`;
 }
 
 function pintarAbiertos() {
@@ -674,8 +737,9 @@ export function openElegirAdulto() {
   candidata = null;
   abrirMas('Quién da el permiso', `
     <p class="planner-hint">
-      Para entrar a un grupo abierto, esta cuenta le pedirá permiso a una persona adulta, grupo por grupo.
+      Una persona adulta da permiso, grupo por grupo, para entrar a los abiertos, y enciende el asistente si quiere.
       Solo ella podrá quitar esto después.
+      ${datos.cuidado ? '' : 'Al marcar la cuenta se cierra el trueque, se retiran los libros ofrecidos y se apaga el asistente. No se borra nada.'}
     </p>
     <div class="uname-field">
       <span class="uname-at">@</span>
@@ -700,10 +764,13 @@ export async function buscarAdulto() {
 }
 
 export async function guardarAdulto() {
+  /* Los ofrecidos se retiran, que no es borrarlos. Antes de marcar la
+     cuenta y no después, para no dejar a medias lo que se prometió. */
+  if (!datos.cuidado) await Promise.all((await misPublicaciones()).filter((p) => p.activa).map((p) => retirar(p.id)));
   const r = await g.ponerAdulto(candidata.uid, !!datos.cuidado);
   if (!r.ok) { toast(r.error, 'error'); return; }
   closeSheet('grupomas-overlay');
-  toast('Listo. Los grupos abiertos piden permiso.');
+  toast('Listo. Ahora esa persona da los permisos.');
   const aLaVista = $('grupo-overlay').classList.contains('open') && abierto?.grupo.id;
   await refrescar(aLaVista || null);
 }
@@ -724,15 +791,43 @@ export async function responderPermiso(id, si) {
   await refrescar();
 }
 
+const conAsistente = (menor) => datos.cuidadas.find((c) => c.menor === menor)?.agente === true;
+
+export async function cambiarAsistente(menor) {
+  const encender = !conAsistente(menor);
+  if (encender) {
+    const si = await confirmAction({
+      title: '¿Encender el asistente?',
+      body: `Es Claude, una inteligencia artificial de Anthropic, en Estados Unidos. No es una persona y puede equivocarse.
+        No recibe el nombre ni el correo de la cuenta, y puedes apagarlo cuando quieras.<br><br>
+        Esto es lo que recibe, con las palabras que lee la cuenta que cuidas:
+        <div class="notice-list">${WHAT_WE_SEND.map((x) => `
+          <div class="notice-row"><div class="notice-what">${esc(x.que)}</div><div class="notice-sends">${esc(x.manda)}</div></div>`).join('')}</div>`,
+      confirmLabel: 'Encenderlo',
+    });
+    if (!si) return;
+  }
+  const r = await g.ponerAsistente(menor, encender);
+  if (!r.ok) { toast(r.error, 'error'); return; }
+  toast(encender ? 'Encendido. Lo verá al volver a abrir la app.' : 'Apagado. Se aplica al volver a abrir la app.');
+  await refrescar();
+  openCuenta(menor);
+}
+
 export function openCuenta(menor) {
   abrirMas(nombreDe(menor), `
     <p class="planner-hint">Cuando quiera entrar a un grupo abierto, te llega aquí para que decidas.</p>
+    <div class="set-row" onclick="cambiarAsistente('${esc(menor)}')">
+      <div><div class="set-row-title">Asistente de inteligencia artificial</div>
+        <div class="set-row-sub">${conAsistente(menor) ? 'Encendido. Toca para apagarlo.' : 'Apagado. Toca para ver qué recibe y encenderlo.'}</div></div>
+      <span class="prof-flag ${conAsistente(menor) ? 'on' : ''}">${conAsistente(menor) ? 'Encendido' : 'Apagado'}</span>
+    </div>
     <div class="set-row" onclick="soltarCuenta('${esc(menor)}',true)">
-      <div><div class="set-row-title">Ya puede decidir sin mi permiso</div><div class="set-row-sub">Entrará a los grupos abiertos como cualquiera.</div></div>
+      <div><div class="set-row-title">Ya puede decidir sin mi permiso</div><div class="set-row-sub">Podrá entrar a los grupos abiertos, usar el trueque y encender el asistente.</div></div>
       <span class="set-chev">›</span>
     </div>
     <div class="set-row" onclick="soltarCuenta('${esc(menor)}',false)">
-      <div><div class="set-row-title">No soy su persona adulta</div><div class="set-row-sub">Tendrá que elegir a otra. Mientras tanto no entra a grupos abiertos.</div></div>
+      <div><div class="set-row-title">No soy su persona adulta</div><div class="set-row-sub">Tendrá que elegir a otra. Mientras tanto no entra a grupos abiertos y el asistente se apaga.</div></div>
       <span class="set-chev">›</span>
     </div>`);
 }
@@ -740,7 +835,7 @@ export function openCuenta(menor) {
 export async function soltarCuenta(menor, libre) {
   if (libre) {
     const si = await confirmAction({
-      title: '¿Quitar el permiso?', body: 'Podrá entrar a cualquier grupo abierto sin preguntarte.', confirmLabel: 'Quitarlo', danger: true,
+      title: '¿Quitar el permiso?', body: 'Podrá entrar a cualquier grupo abierto, usar el trueque y encender el asistente sin preguntarte.', confirmLabel: 'Quitarlo', danger: true,
     });
     if (!si) return;
   }

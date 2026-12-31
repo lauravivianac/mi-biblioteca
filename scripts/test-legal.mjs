@@ -59,6 +59,9 @@ ok('y explica el recorte de la ubicación a ~1 km',
 ok('la privacidad enumera los cuatro terceros',
   ['Firebase', 'Anthropic', 'OpenLibrary', 'Google Books']
     .every((t) => (md.privacidad || '').includes(t)));
+ok('es para todas las edades, con autorización de su persona adulta',
+  [md.privacidad, md.terminos].every((t) => /todas las edades/i.test(t || '')
+    && /menos de 18 años/i.test(t || '') && !/menores de 13/i.test(t || '')));
 ok('y dice que se puede borrar la cuenta desde la app',
   /borrar la cuenta/i.test(md.privacidad || ''));
 

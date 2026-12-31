@@ -15,6 +15,8 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
 import { auth } from './firebase.js';
 import { deleteAllUserData, flush } from './store.js';
+import { borrarRastro } from './borrar.js';
+import { olvidarCuenta } from './cuenta.js';
 
 /** Mensajes en español claro: qué pasó y cómo arreglarlo. */
 const MESSAGES = {
@@ -55,6 +57,9 @@ export async function registerWithEmail(email, password, displayName) {
   sendEmailVerification(cred.user).catch(() => {});
   return cred.user;
 }
+
+/** Volver a mandar el correo que confirma la cuenta. */
+export const mandarConfirmacion = () => sendEmailVerification(auth.currentUser);
 
 export async function signInWithEmail(email, password) {
   const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
@@ -147,22 +152,42 @@ export async function logOut() {
  *
  * Primero los datos, después la cuenta: si se borra la cuenta primero,
  * las reglas de Firestore ya no dejarían tocar los datos y quedarían huérfanos.
+ *
+ * Firebase solo deja borrar una cuenta que acaba de entrar. Se mira
+ * ANTES de tocar nada: enterarse al final dejaba la cuenta vacía y viva.
  */
+const RECIENTE = 4 * 60000;
+
 export async function deleteAccount() {
   const user = auth.currentUser;
   if (!user) throw new Error('No hay sesión activa.');
-  await deleteAllUserData();
+  const { authTime } = await user.getIdTokenResult();
+  if (Date.now() - Date.parse(authTime) > RECIENTE) {
+    throw new Error(
+      'Por seguridad, cierra sesión, vuelve a entrar y bórrala enseguida. '
+      + 'Todavía no se ha borrado nada.',
+    );
+  }
+  await flush();
+  try {
+    await borrarRastro();
+    await deleteAllUserData();
+  } catch (e) {
+    console.warn('El borrado se quedó a medias:', e);
+    throw new Error('No se pudo borrar todo. Tu cuenta sigue ahí: revisa la conexión y vuelve a intentarlo.');
+  }
   try {
     await deleteUser(user);
   } catch (e) {
     if (e.code === 'auth/requires-recent-login') {
       throw new Error(
-        'Por seguridad, vuelve a iniciar sesión y repite el borrado. ' +
-        'Tus datos ya se eliminaron.'
+        'Tus datos ya se eliminaron. Para quitar también la cuenta, ' +
+        'cierra sesión, vuelve a entrar y repite el borrado.'
       );
     }
     throw e;
   }
+  olvidarCuenta(user.uid);
 }
 
 export { EmailAuthProvider, linkWithCredential };

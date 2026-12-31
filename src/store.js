@@ -27,6 +27,7 @@ import { publicProfileDoc, seccionVisible, followersOnlyDoc, esPrivada } from '.
 import { activityDoc, activityId } from './feed-core.js';
 import { placeDoc } from './place-core.js';
 import { DEFAULT_THEME } from './themes.js';
+import { esperaAdulto, ESPERA } from './cuenta.js';
 
 const state = {
   uid: null,
@@ -262,6 +263,7 @@ export async function claimUsername(handle) {
 
   const puede = canChangeUsername(settings());
   if (!puede.ok) return { ok: false, error: puede.error };
+  if (esperaAdulto()) return { ok: false, error: ESPERA };
 
   try {
     const batch = writeBatch(db);
@@ -461,7 +463,7 @@ export async function flush() {
  * publica; se reintenta con el próximo cambio y al cerrar la pestaña.
  */
 async function flushPublicReviews(ids) {
-  if (!ids.length || !state.uid) return;
+  if (!ids.length || !state.uid || esperaAdulto()) return;
   try {
     const batch = writeBatch(db);
     for (const id of ids) {
@@ -549,7 +551,7 @@ export function recordAchievement(nombre) {
 async function flushActivity() {
   const cola = state.activityQueue;
   state.activityQueue = [];
-  if (!cola.length || !state.uid) return;
+  if (!cola.length || !state.uid || esperaAdulto()) return;
 
   /* Apagado el interruptor, no se escribe NADA. No es que se oculte
      luego: es que no llega a existir. */
@@ -599,7 +601,7 @@ async function borrarActividadDe(bookId) {
 }
 
 async function flushProfile() {
-  if (!state.uid) return;
+  if (!state.uid || esperaAdulto()) return;
   try {
     const datos = datosDelPerfil();
     const copia = publicProfileDoc(datos);
@@ -629,6 +631,13 @@ async function flushProfile() {
 export async function publishProfile() {
   state.profileDirty = false;
   await flushProfile();
+}
+
+/** La persona adulta ya confirmó: sale lo que se marcó como público mientras tanto. */
+export function publicarLoPendiente() {
+  for (const [id, e] of Object.entries(state.entries)) if (isPublicReview(e)) state.reviewDirty.add(id);
+  state.profileDirty = true;
+  return flush();
 }
 
 /** Quitar el perfil público del todo. */
@@ -895,8 +904,9 @@ export async function deleteAllUserData() {
      cuenta y dejar tus reseñas publicadas con tu nombre sería el peor
      fallo posible de esta historia. */
   const nada = () => ({ forEach: () => {} });
-  const [booksSnap, publicSnap, fotosSnap, repisaSnap] = await Promise.all([
+  const [booksSnap, postsSnap, publicSnap, fotosSnap, repisaSnap] = await Promise.all([
     getDocs(collection(db, 'users', state.uid, 'books')),
+    getDocs(collection(db, 'users', state.uid, 'posts')),
     getDocs(collection(db, 'reviews', state.uid, 'entries')).catch(nada),
     /* Las fotos de los libros y la repisa publicada (src/repisa.js). */
     getDocs(collection(db, 'users', state.uid, 'fotos')).catch(nada),
@@ -909,6 +919,7 @@ export async function deleteAllUserData() {
     if (++n === 400) { chunks.push(batch.commit()); batch = writeBatch(db); n = 0; }
   };
   booksSnap.forEach(borrar);
+  postsSnap.forEach(borrar);
   publicSnap.forEach(borrar);
   fotosSnap.forEach(borrar);
   repisaSnap.forEach(borrar);

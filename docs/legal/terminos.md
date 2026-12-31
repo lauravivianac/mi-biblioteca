@@ -14,6 +14,7 @@ Es un proyecto personal, no una empresa. Se ofrece de forma gratuita.
 ## 2. Tu cuenta
 
 - Hace falta una cuenta para usarla. Puedes crearla con correo y contraseña, con Google o con Apple.
+- **Es para todas las edades.** Si tienes menos de 18 años, tu mamá, tu papá o la persona adulta responsable de ti tiene que autorizarte y aceptar estos términos contigo. La cuenta se crea con su correo.
 - **Una persona, una cuenta.** No se pueden crear cuentas para hacerse pasar por otra persona ni para saltarse un bloqueo.
 - La seguridad de tu contraseña es cosa tuya. Si crees que alguien ha entrado en tu cuenta, cámbiala y escríbenos.
 - Para usar el intercambio hace falta **verificar el correo**, tener la cuenta creada desde hace al menos tres días y unos pocos libros registrados. Es poco a propósito, y solo sirve para filtrar cuentas desechables.
@@ -26,8 +27,8 @@ Al crear la cuenta aceptas las [normas de uso](./eula.md), que son la parte que 
 
 - **No hay pagos dentro de la app, y no debe haberlos fuera.** Es trueque.
 - Los acuerdos son **entre las dos personas**. Nosotros ponemos el sitio donde encontrarse y las herramientas para protegerte; no somos parte del trato, no verificamos los libros y no mediamos en las disputas.
-- **Quedar es responsabilidad de cada quien.** Lee las recomendaciones de seguridad: sitio público, de día, avisa a alguien, no des tu dirección.
-- Las valoraciones que dejas son públicas y **no se pueden editar ni borrar** después. Por eso pesan: piénsalas.
+- **Quedar es responsabilidad de cada quien.** Lee las recomendaciones de seguridad: sitio público, de día, avisa a alguien, no des tu dirección. **El intercambio es solo entre personas adultas**: está cerrado en las cuentas de menores.
+- Las valoraciones que dejas son públicas y **no se pueden editar ni borrar** después, salvo si borras la cuenta entera. Por eso pesan: piénsalas.
 
 ## 5. El asistente de inteligencia artificial
 

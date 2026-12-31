@@ -66,6 +66,63 @@ service cloud.firestore {
       return resource == null;
     }
 
+    /* ── LAS CUENTAS DE ALGUIEN MENOR ─────────────────────────
+       Una cuenta es de alguien menor si existe `cuidados/{uid}` (ver
+       más abajo). Las que se marcan AL CREARSE llevan además
+       `via: 'registro'`: se crearon con el correo de su persona adulta,
+       y mientras ese correo no se confirme solo funciona users/{uid},
+       que es la biblioteca. Nada suyo llega a donde lo lea otra gente.
+
+       Las cuentas de antes no llevan esa marca y esto NO las toca,
+       tengan el correo confirmado o no.
+
+       Se mira primero el token, que no cuesta una lectura. */
+    function esMenor(userId) {
+      return exists(/databases/$(database)/documents/cuidados/$(userId));
+    }
+    function esperaAdulto() {
+      return request.auth.token.get('email_verified', false) != true
+        && esMenor(request.auth.uid)
+        && get(/databases/$(database)/documents/cuidados/$(request.auth.uid)).data.get('via', '') == 'registro';
+    }
+    function puedeCompartir() {
+      return request.auth != null && !esperaAdulto() && !seVa(request.auth.uid);
+    }
+
+    /* ── CUANDO ALGUIEN BORRA SU CUENTA ───────────────────────
+       Los mensajes de un trueque y las valoraciones no se pueden borrar
+       por separado: son lo que queda si hay que reportar a alguien.
+       Borrar la cuenta entera sí se los lleva, y para eso primero se
+       deja aquí la señal. No tiene vuelta atrás y quien la deja ya no
+       puede compartir nada más: si no, serviría para borrar una
+       conversación incómoda, o la marca de cuenta menor, y seguir como
+       si nada.
+
+       Solo guarda la fecha. */
+    match /bajas/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+                            && request.resource.data.keys().hasOnly(['at'])
+                            && request.resource.data.at is int;
+      allow delete: if false;
+    }
+    function seVa(userId) {
+      return exists(/databases/$(database)/documents/bajas/$(userId));
+    }
+
+    /* Para borrar lo mío hay que poder encontrarlo, y los comentarios
+       están repartidos por debajo de cada publicación. Cada quien puede
+       buscar LO QUE ESCRIBIÓ, y nada más. Los avisos que dejé en casa
+       ajena solo se dejan buscar al borrar la cuenta. */
+    match /{ruta=**}/items/{itemId} {
+      allow list: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow list: if request.auth != null && resource.data.from == request.auth.uid
+                  && seVa(request.auth.uid);
+    }
+    match /{ruta=**}/mensajes/{mensajeId} {
+      allow list: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
     // Cada quien manda sobre lo suyo, y solo sobre lo suyo.
     match /users/{userId} {
       allow read, write: if isOwner(userId);
@@ -100,7 +157,8 @@ service cloud.firestore {
 
       match /entries/{bookId} {
         allow read: if request.auth != null;
-        allow write: if isOwner(userId);
+        allow create, update: if isOwner(userId) && puedeCompartir();
+        allow delete: if isOwner(userId);
       }
     }
 
@@ -174,7 +232,8 @@ service cloud.firestore {
       allow read: if true;
       allow delete: if isOwner(userId);
       allow create, update: if isOwner(userId)
-                            && request.resource.data.uid == userId;
+                            && request.resource.data.uid == userId
+                            && puedeCompartir();
 
       /* ── CUENTA PRIVADA  ·  historia #52 ────────────────────
          Con la cuenta privada, quien no te sigue ve solo tu tarjeta
@@ -189,7 +248,8 @@ service cloud.firestore {
         allow read: if isOwner(userId)
                     || (request.auth != null
                         && exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + userId)));
-        allow write: if isOwner(userId);
+        allow create, update: if isOwner(userId) && puedeCompartir();
+        allow delete: if isOwner(userId);
       }
 
       /* ── LA REPISA PUBLICADA ────────────────────────────────
@@ -205,7 +265,8 @@ service cloud.firestore {
                     || !esPrivada(userId)
                     || (request.auth != null
                         && exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + userId)));
-        allow write: if isOwner(userId);
+        allow create, update: if isOwner(userId) && puedeCompartir();
+        allow delete: if isOwner(userId);
       }
     }
 
@@ -228,7 +289,8 @@ service cloud.firestore {
       allow create: if request.auth != null
                     && request.resource.data.de == request.auth.uid
                     && reqId == request.resource.data.a + '_' + request.auth.uid
-                    && request.resource.data.a != request.auth.uid;
+                    && request.resource.data.a != request.auth.uid
+                    && puedeCompartir();
       allow update: if false;
     }
 
@@ -242,7 +304,8 @@ service cloud.firestore {
 
       allow create: if request.auth != null
                     && request.resource.data.uid == request.auth.uid
-                    && nombreDeUsuarioValido(username);
+                    && nombreDeUsuarioValido(username)
+                    && puedeCompartir();
 
       // Soltarlo es solo cosa de su dueña — al cambiarlo o al borrar la cuenta
       allow delete: if request.auth != null
@@ -285,7 +348,8 @@ service cloud.firestore {
                       ||
                       (request.resource.data.following == request.auth.uid
                        && exists(/databases/$(database)/documents/followRequests/$(request.auth.uid + '_' + request.resource.data.follower)))
-                    );
+                    )
+                    && puedeCompartir();
 
       /* Quien sigue puede dejar de seguir, y quien es seguida puede
          QUITARSE UNA SEGUIDORA sin bloquearla — lo pide la #52, y es
@@ -343,7 +407,8 @@ service cloud.firestore {
                         || noticeId == 'swapres_' + request.auth.uid
                         || noticeId == 'grupo_' + request.auth.uid
                         || noticeId == 'permiso_' + request.auth.uid)
-                    && userId != request.auth.uid;
+                    && userId != request.auth.uid
+                    && puedeCompartir();
 
       /* La dueña, para marcarlo leído; y quien lo dejó, para
          refrescarlo. Lo segundo hace falta porque el identificador es
@@ -399,7 +464,8 @@ service cloud.firestore {
       allow create, update: if request.auth != null
                             && request.resource.data.uid == request.auth.uid
                             && activityId.size() > request.auth.uid.size()
-                            && activityId[0:request.auth.uid.size()] == request.auth.uid;
+                            && activityId[0:request.auth.uid.size()] == request.auth.uid
+                            && puedeCompartir();
 
       allow delete: if request.auth != null
                     && (noHayNada() || resource.data.uid == request.auth.uid);
@@ -465,7 +531,8 @@ service cloud.firestore {
                     && request.resource.data.texto is string
                     && request.resource.data.texto.size() > 0
                     && request.resource.data.texto.size() <= 500
-                    && !meBloqueo(request.resource.data.targetOwner);
+                    && !meBloqueo(request.resource.data.targetOwner)
+                    && puedeCompartir();
 
       allow delete: if request.auth != null
                     && (resource.data.uid == request.auth.uid
@@ -480,10 +547,17 @@ service cloud.firestore {
        Sin eso, cualquiera podría borrar las reacciones de los demás. */
     match /reactions/{target} {
       allow read: if true;
-      allow write: if request.auth != null
+      allow create, update: if request.auth != null
                    && request.resource.data.de.diff(
                         resource == null ? {} : resource.data.de
-                      ).affectedKeys().hasOnly([request.auth.uid]);
+                      ).affectedKeys().hasOnly([request.auth.uid])
+                   && (puedeCompartir() || !(request.auth.uid in request.resource.data.de));
+      /* Las de una publicación MÍA —su identificador empieza por mi
+         uid, ver `activity`— se van con ella al borrar la cuenta. */
+      allow delete: if request.auth != null
+                    && target.size() > request.auth.uid.size()
+                    && target[0:request.auth.uid.size()] == request.auth.uid
+                    && seVa(request.auth.uid);
     }
 
     /* ── REPORTES  ·  historia #51 ────────────────────────────
@@ -522,10 +596,17 @@ service cloud.firestore {
        podría saltarse solo. Los días de cuenta y los libros
        registrados se comprueban en la app — son un filtro contra
        cuentas desechables, no una barrera de seguridad. */
+    /* EL TRUEQUE ES ENTRE PERSONAS ADULTAS. Termina en dos desconocidas
+       viéndose en persona, así que la cuenta de alguien menor no ofrece,
+       no pide, no acepta y no escribe en el chat; tampoco le pueden
+       pedir ni escribir a ella. Lo que ya tuviera de antes no se borra:
+       puede retirarlo, rechazarlo o cancelarlo. */
     match /swaps/{swapId} {
       allow read: if request.auth != null;
 
       allow create: if request.auth != null
+                    && !esMenor(request.auth.uid)
+                    && puedeCompartir()
                     && request.auth.token.email_verified == true
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.city is string
@@ -545,7 +626,9 @@ service cloud.firestore {
                     && request.resource.data.uid == resource.data.uid
                     && !('lat' in request.resource.data)
                     && !('lon' in request.resource.data)
-                    && !('precio' in request.resource.data);
+                    && !('precio' in request.resource.data)
+                    && (request.resource.data.get('activa', false) == false
+                        || (!esMenor(request.auth.uid) && puedeCompartir()));
 
       allow delete: if request.auth != null
                     && (noHayNada() || resource.data.uid == request.auth.uid);
@@ -591,7 +674,10 @@ service cloud.firestore {
                     && request.resource.data.estado == 'pendiente'
                     && request.resource.data.mensaje.size() <= 300
                     && request.resource.data.ofrezco.size() <= 3
-                    && sinDinero(request.resource.data);
+                    && sinDinero(request.resource.data)
+                    && !esMenor(request.auth.uid)
+                    && !esMenor(request.resource.data.para)
+                    && !seVa(request.auth.uid);
 
       /* Ni el `de`, ni el `para`, ni de qué libro se habla cambian
          nunca: una solicitud es entre esas dos personas y sobre ese
@@ -612,7 +698,10 @@ service cloud.firestore {
                             && request.resource.data.estado in ['aceptada', 'rechazada'])
                            || (resource.data.estado in ['pendiente', 'contrapropuesta']
                                && request.resource.data.estado == 'cancelada')))
-                    );
+                    )
+                    && (request.resource.data.estado in ['rechazada', 'cancelada']
+                        || (!esMenor(resource.data.de) && !esMenor(resource.data.para)
+                            && puedeCompartir()));
 
       allow delete: if request.auth != null
                     && (noHayNada()
@@ -664,7 +753,9 @@ service cloud.firestore {
       allow create: if request.auth != null
                     && request.auth.uid in request.resource.data.partes
                     && request.resource.data.partes.size() == 2
-                    && solicitudAceptada();
+                    && solicitudAceptada()
+                    && !esMenor(request.resource.data.partes[0])
+                    && !esMenor(request.resource.data.partes[1]);
 
       /* Se actualiza para confirmar, para cerrar y para marcar que ya
          se leyeron los avisos. Lo que NUNCA cambia es quiénes son las
@@ -678,14 +769,17 @@ service cloud.firestore {
                     && request.resource.data.partes == resource.data.partes
                     && request.resource.data.solicitudId == resource.data.solicitudId;
 
-      allow delete: if false;
+      // Solo al borrar la cuenta de una de las dos (ver `bajas`)
+      allow delete: if request.auth != null
+                    && (noHayNada()
+                        || (request.auth.uid in resource.data.partes && seVa(request.auth.uid)));
 
       /* ── LOS MENSAJES ───────────────────────────────────────
          Escribe solo quien es parte, firmando con su propio uid, y
          solo si la otra no le ha bloqueado. Un mensaje no se edita ni
          se borra: una conversación que se puede reescribir después no
          sirve para reportar a nadie, y reportar es la salida cuando
-         algo va mal. */
+         algo va mal. La única excepción es borrar la cuenta entera. */
       match /mensajes/{mensajeId} {
         function partesDelChat() {
           return get(/databases/$(database)/documents/chats/$(chatId)).data.partes;
@@ -704,9 +798,15 @@ service cloud.firestore {
                       && request.resource.data.texto.size() > 0
                       && request.resource.data.texto.size() <= 1000
                       && !meBloqueo(otraParte())
-                      && get(/databases/$(database)/documents/chats/$(chatId)).data.get('cerrado', false) == false;
+                      && get(/databases/$(database)/documents/chats/$(chatId)).data.get('cerrado', false) == false
+                      && !esMenor(request.auth.uid)
+                      && !esMenor(otraParte())
+                      && !seVa(request.auth.uid);
 
-        allow update, delete: if false;
+        allow update: if false;
+        allow delete: if request.auth != null
+                      && request.auth.uid in partesDelChat()
+                      && seVa(request.auth.uid);
       }
     }
 
@@ -721,7 +821,7 @@ service cloud.firestore {
        identificador es `{chat}_{quienValora}`, así que cada persona
        deja como mucho UNA valoración por intercambio.
 
-       Y no se editan ni se borran: una valoración que quien la recibe
+       Y no se editan ni se borran, salvo al borrar la cuenta: una valoración que quien la recibe
        puede hacer desaparecer no vale nada, y una que quien la
        escribió puede cambiar después convierte esto en una moneda de
        cambio. */
@@ -743,9 +843,15 @@ service cloud.firestore {
                     && exists(/databases/$(database)/documents/chats/$(request.resource.data.chatIdent))
                     && get(/databases/$(database)/documents/chats/$(request.resource.data.chatIdent)).data.completado == true
                     && request.auth.uid in get(/databases/$(database)/documents/chats/$(request.resource.data.chatIdent)).data.partes
-                    && request.resource.data.sobre in get(/databases/$(database)/documents/chats/$(request.resource.data.chatIdent)).data.partes;
+                    && request.resource.data.sobre in get(/databases/$(database)/documents/chats/$(request.resource.data.chatIdent)).data.partes
+                    && !esMenor(request.auth.uid);
 
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if request.auth != null
+                    && (noHayNada()
+                        || ((resource.data.de == request.auth.uid
+                             || resource.data.sobre == request.auth.uid)
+                            && seVa(request.auth.uid)));
     }
 
     /* ── LAS ENTRADAS DEL BLOG  ·  historias #72 y #73 ────────
@@ -789,7 +895,8 @@ service cloud.firestore {
                             && request.resource.data.uid == request.auth.uid
                             && request.resource.data.visibilidad in ['seguidoras', 'publica']
                             && request.resource.data.titulo.size() <= 140
-                            && request.resource.data.cuerpo.size() <= 20000;
+                            && request.resource.data.cuerpo.size() <= 20000
+                            && puedeCompartir();
 
       // Al volverla privada, o al borrarla, la copia se va.
       allow delete: if request.auth != null
@@ -817,36 +924,48 @@ service cloud.firestore {
        niña por aquí. */
 
     /* QUÉ CUENTAS SON DE ALGUIEN MENOR, Y QUIÉN LAS CUIDA. El documento
-       solo guarda los dos uid: ni nombre, ni edad.
+       guarda los dos uid, ni nombre ni edad; si se marcó al crear la
+       cuenta (`via`), y si la persona adulta encendió el asistente
+       (`agente`).
 
        Es una puerta de un solo sentido a propósito: la abre la propia
        cuenta, y solo la persona adulta la quita. Si no, el permiso se
-       saltaría borrando el documento. */
+       saltaría borrando el documento. La excepción es borrar la cuenta
+       entera, que se lo lleva todo. */
     match /cuidados/{menorId} {
       allow read: if request.auth != null
                   && (request.auth.uid == menorId || resource.data.adulto == request.auth.uid);
       allow create: if isOwner(menorId)
-                    && request.resource.data.keys().hasOnly(['menor', 'adulto', 'at'])
+                    && request.resource.data.keys().hasOnly(['menor', 'adulto', 'at', 'via'])
                     && request.resource.data.menor == menorId
                     && request.resource.data.adulto is string
-                    && request.resource.data.adulto != menorId;
+                    && request.resource.data.adulto != menorId
+                    && request.resource.data.get('via', 'registro') == 'registro'
+                    && (request.resource.data.adulto == '' || !esMenor(request.resource.data.adulto));
 
-      /* La adulta dice «no soy yo» y el hueco queda libre; solo
-         entonces la cuenta puede nombrar a otra. */
+      /* La adulta enciende o apaga el asistente, o dice «no soy yo» y
+         el hueco queda libre, con el asistente apagado; solo entonces
+         la cuenta puede nombrar a otra, que no puede ser menor. */
       allow update: if request.auth != null
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adulto'])
                     && ((resource.data.adulto == request.auth.uid
-                         && request.resource.data.adulto == '')
+                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adulto', 'agente'])
+                         && (request.resource.data.adulto == ''
+                             ? request.resource.data.get('agente', false) == false
+                             : (request.resource.data.adulto == request.auth.uid
+                                && request.resource.data.agente is bool)))
                         || (request.auth.uid == menorId
+                            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adulto'])
                             && resource.data.adulto == ''
                             && request.resource.data.adulto is string
-                            && request.resource.data.adulto != menorId));
-      allow delete: if request.auth != null && resource.data.adulto == request.auth.uid;
+                            && request.resource.data.adulto != ''
+                            && request.resource.data.adulto != menorId
+                            && !esMenor(request.resource.data.adulto)));
+      allow delete: if request.auth != null
+                    && (noHayNada()
+                        || resource.data.adulto == request.auth.uid
+                        || (request.auth.uid == menorId && seVa(menorId)));
     }
 
-    function esMenor(userId) {
-      return exists(/databases/$(database)/documents/cuidados/$(userId));
-    }
     function quienCuidaA(userId) {
       return get(/databases/$(database)/documents/cuidados/$(userId)).data.adulto;
     }
@@ -864,7 +983,8 @@ service cloud.firestore {
                     && request.resource.data.estado == 'pedido'
                     && request.resource.data.grupo.size() <= 60
                     && request.resource.data.adulto != ''
-                    && request.resource.data.adulto == quienCuidaA(request.auth.uid);
+                    && request.resource.data.adulto == quienCuidaA(request.auth.uid)
+                    && puedeCompartir();
       allow update: if request.auth != null
                     && request.auth.uid == quienCuidaA(resource.data.menor)
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
@@ -890,7 +1010,8 @@ service cloud.firestore {
                     && get(/databases/$(database)/documents/grupos/$(request.resource.data.grupoId)).data.duena == request.auth.uid
                     && !(request.resource.data.para in get(/databases/$(database)/documents/grupos/$(request.resource.data.grupoId)).data.miembros)
                     && exists(/databases/$(database)/documents/follows/$(request.resource.data.para + '_' + request.auth.uid))
-                    && !meBloqueo(request.resource.data.para);
+                    && !meBloqueo(request.resource.data.para)
+                    && puedeCompartir();
       allow update: if false;
       allow delete: if request.auth != null
                     && (noHayNada()
@@ -962,8 +1083,10 @@ service cloud.firestore {
                     && request.resource.data.miembros == [yo()]
                     && request.resource.data.fuera == []
                     && request.resource.data.abierto is bool
-                    && (request.resource.data.abierto == false || !esMenor(yo()));
-      allow update: if request.auth != null && (entro() || salgo() || loLlevo());
+                    && (request.resource.data.abierto == false || !esMenor(yo()))
+                    && puedeCompartir();
+      allow update: if request.auth != null
+                    && (salgo() || (puedeCompartir() && (entro() || loLlevo())));
       // Se borra al irse la última persona, no antes: es de todas.
       allow delete: if request.auth != null
                     && resource.data.duena == yo()

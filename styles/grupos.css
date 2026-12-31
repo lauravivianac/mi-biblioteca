@@ -34,6 +34,7 @@
 .gru-linea { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .gru-lleva { display: flex; gap: 8px; margin-bottom: 18px; }
 .gru-lleva > button { flex: 1; }
+.gru-espera { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
 .gru-cuidado { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--border-soft); }
 #gru-abiertos { margin-top: 12px; }
 
