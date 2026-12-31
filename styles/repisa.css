@@ -90,7 +90,7 @@
 .rep-atras .rep-postits { right: auto; left: calc(var(--u) * -3.5); }
 .rep-postits i { width: calc(var(--u) * 11); height: calc(var(--u) * 5); border-radius: 1px; box-shadow: 0 0 1px rgb(0 0 0 / .4); }
 
-.adorno { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; position: relative; }
+.adorno { display: block; width: 100%; height: 100%; background: 50% 100% / contain no-repeat; pointer-events: none; position: relative; }
 .rep-adorno .adorno { filter: drop-shadow(1px 1px 2px rgb(0 0 0 / .4)); }
 /* La luz de las velas, sobre la madera de atrás. */
 .rep-luz { position: absolute; left: 53%; width: calc(var(--u) * 96); aspect-ratio: 1; margin: calc(var(--u) * -48); background: radial-gradient(closest-side, rgb(255 210 120 / .62), rgb(255 190 90 / .2) 50%, transparent); pointer-events: none; animation: luz-vela 2.6s ease-in-out infinite; }
@@ -135,8 +135,7 @@ body[class]:has(#view-repisa.active) .scroll-area { padding-bottom: 80px; -webki
 .rep-premio.puesto { border-color: var(--gold); }
 .rep-premio.falta { cursor: default; }
 .rep-premio.falta .rep-premio-dibujo { filter: grayscale(1); opacity: .45; }
-.rep-premio-dibujo { height: 96px; display: flex; align-items: flex-end; }
-.rep-premio-dibujo .adorno { width: auto; max-width: 104px; }
+.rep-premio-dibujo { display: block; width: 100%; height: 96px; }
 .rep-premio-dibujo .rep-luz { display: none; }
 .rep-premio strong { font-weight: 500; font-size: 14px; }
 .rep-premio em { font-style: normal; font-size: 12px; line-height: 1.4; color: var(--muted); }
