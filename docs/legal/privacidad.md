@@ -104,6 +104,7 @@ Lo que se le manda, exactamente:
 | Cuando pides… | Sale de la app… |
 |---|---|
 | «¿Me lo leo?» | el título y el autor de ese libro, y nada más |
+| Árbol de personajes | título y autor de ese libro; el servidor busca con ellos el libro en Wikipedia |
 | «Qué leer después» | hasta 25 títulos y autores que marcaste como leídos con su puntuación, y hasta 25 pendientes |
 | Identificar una portada | el texto que el móvil lee de la foto, y solo si ningún catálogo reconoció el libro |
 | Ordenar mis notas | las notas que elijas, tal como las escribiste |
@@ -129,7 +130,7 @@ Cuando buscas un libro o escaneas un código de barras, se consulta **OpenLibrar
 
 ### La música de cada libro
 
-La playlist de un libro se abre en una página con link propio, que solo dice de qué libro es: **no lleva nada tuyo**. Si tocas «Escucharla aquí» se carga el reproductor de **YouTube**, y si tocas una canción se abre la app de música que elijas: a partir de ahí valen las condiciones de cada una.
+La playlist de un libro se abre en una página con link propio, que solo dice de qué libro es: **no lleva nada tuyo**. Si tocas una canción se abre la app de música que elijas: a partir de ahí valen las condiciones de cada una.
 
 ### Cloudflare
 

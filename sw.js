@@ -2,7 +2,7 @@
    es una de las cosas buenas que ya tenía y que el refactor no
    puede perder (criterio de la historia #12). */
 
-const CACHE = 'bib-v52';
+const CACHE = 'bib-v53';
 const SHELL = [
   './', './index.html',
   './styles/tokens.css', './styles/app.css', './styles/worlds.css', './styles/ui.css', './styles/pet.css', './styles/repisa.css', './styles/separadores.css',
@@ -33,6 +33,7 @@ const SHELL = [
   './src/shelvesui.js',
   './src/habito-core.js', './src/habitoui.js',
   './src/push-core.js', './src/avisosui.js',
+  './styles/personajes.css', './src/personajes-core.js', './src/personajesui.js',
   './src/repisa-core.js', './src/repisa.js', './src/repisaui.js', './src/repisa-dibujo.js',
   './src/enderezar.js',
   './src/separadores-core.js', './src/separadoresui.js',

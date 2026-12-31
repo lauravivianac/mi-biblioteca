@@ -4,13 +4,9 @@
    Una lista por libro y, para los que no tienen la suya, una por
    género. Así ningún libro se queda sin playlist.
 
-   Cada canción es «título ~ artista ~ número ~ video»:
-
-     · el NÚMERO es el suyo en el catálogo de Apple, y es la prueba de
-       que existe. Se buscaron todas el 31-dic-2026; una canción nueva
-       sin su número no se añade.
-     · el VIDEO de YouTube es opcional. Con él la lista suena entera en
-       su página, sin cuenta en ningún sitio.
+   Cada canción es «título ~ artista ~ número». El NÚMERO es el suyo en
+   el catálogo de Apple, y es la prueba de que existe: se buscaron todas
+   el 31-dic-2026. Una canción nueva sin su número no se añade.
    ───────────────────────────────────────────────────────────── */
 
 /** «París era una Fiesta» → «paris-era-una-fiesta» */
@@ -21,9 +17,9 @@ export const slugDe = (texto) => String(texto ?? '')
 /* título | autor | de qué va la música | canciones */
 const LIBROS = [
   ['París era una Fiesta', 'Ernest Hemingway', 'El París de los años veinte: cabaret, jazz y cafés con lluvia en la ventana.', [
-    "J'ai deux amours ~ Joséphine Baker ~ 422627218 ~ _h6GWWX6MQQ", 'Gymnopédie No. 1 ~ Erik Satie ~ 847718927 ~ eMnxjdGTK4w', "Let's Misbehave ~ Irving Aaronson ~ 322999764 ~ fQY_RIUBeK0",
-    'Minor Swing ~ Django Reinhardt ~ 425025651 ~ WEZwBhlWacM', 'Parlez-moi d’amour ~ Lucienne Boyer ~ 1326232593 ~ rIAQWr34De0', 'Petite Fleur ~ Sidney Bechet ~ 494444176 ~ 4Ll32BOsGbw',
-    'April in Paris ~ Ella Fitzgerald ~ 1759464979 ~ 3y6pwIPJMS0', 'La vie en rose ~ Édith Piaf ~ 726378511 ~ sDS5-gMj8hw']],
+    "J'ai deux amours ~ Joséphine Baker ~ 422627218", 'Gymnopédie No. 1 ~ Erik Satie ~ 847718927', "Let's Misbehave ~ Irving Aaronson ~ 322999764",
+    'Minor Swing ~ Django Reinhardt ~ 425025651', 'Parlez-moi d’amour ~ Lucienne Boyer ~ 1326232593', 'Petite Fleur ~ Sidney Bechet ~ 494444176',
+    'April in Paris ~ Ella Fitzgerald ~ 1759464979', 'La vie en rose ~ Édith Piaf ~ 726378511']],
   ['El Arte de la Guerra', 'Sun Tzu', 'Tambores, calma y estrategia.', [
     'The Eternal Vow ~ Tan Dun ~ 445343887', 'Night Fight ~ Tan Dun ~ 1035012030', 'Mars, the Bringer of War ~ Holst ~ 283371994', 'Battle Without Honor or Humanity ~ Tomoyasu Hotei ~ 1443754981',
     'Time ~ Hans Zimmer ~ 380350246', 'Matsuri ~ Kitaro ~ 341229357', 'Eye of the Tiger ~ Survivor ~ 254685026']],
@@ -259,8 +255,8 @@ const GENEROS = [
 ];
 
 const canciones = (lista) => lista.map((c) => {
-  const [t, a, id, yt] = c.split(' ~ ');
-  return { t, a, id: Number(id), ...(yt ? { yt } : {}) };
+  const [t, a, id] = c.split(' ~ ');
+  return { t, a, id: Number(id) };
 });
 
 /** slug → { slug, titulo, autor, nota, canciones }. Libros y géneros juntos. */

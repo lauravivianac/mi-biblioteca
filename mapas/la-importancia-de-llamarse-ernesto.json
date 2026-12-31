@@ -1,0 +1,35 @@
+{
+ "id": "la-importancia-de-llamarse-ernesto",
+ "titulo": "La importancia de llamarse Ernesto",
+ "autor": "Oscar Wilde",
+ "fuentes": [
+  {"nombre": "Wikipedia: The Importance of Being Earnest", "url": "https://en.wikipedia.org/wiki/The_Importance_of_Being_Earnest"}
+ ],
+ "grupos": ["En Londres", "En la casa de campo"],
+ "gente": [
+  {"id": "ladybracknell", "nombre": "Lady Bracknell", "g": "f", "grupo": 0, "fila": 0, "desde": 0, "quien": "La mamá de Gwendolen. Decide quién es digno de su hija.", "edad": "v"},
+  {"id": "lane", "nombre": "Lane", "g": "m", "grupo": 0, "fila": 0, "desde": 0, "quien": "El mayordomo de Algernon."},
+  {"id": "algernon", "nombre": "Algernon Moncrieff", "g": "m", "grupo": 0, "fila": 1, "desde": 0, "quien": [[0, "Joven elegante y ocioso de Londres."], [11, "Joven elegante que se inventó un amigo enfermo, Bunbury, para escaparse de los compromisos."]], "prota": true, "edad": "j"},
+  {"id": "gwendolen", "nombre": "Gwendolen Fairfax", "g": "f", "grupo": 0, "fila": 1, "desde": 0, "quien": [[0, "Hija de Lady Bracknell y prima de Algernon."], [20, "Hija de Lady Bracknell. Está convencida de que solo puede amar a un hombre que se llame Ernesto."]], "edad": "j"},
+  {"id": "jack", "nombre": "Jack Worthing", "g": "m", "grupo": 1, "fila": 1, "desde": 2, "quien": [[2, "Amigo de Algernon. Vive entre la ciudad y el campo."], [9, "En el campo se llama Jack y en la ciudad dice llamarse Ernesto."]], "prota": true, "edad": "j"},
+  {"id": "cecily", "nombre": "Cecily Cardew", "g": "f", "grupo": 1, "fila": 1, "desde": 10, "quien": "Joven de 18 años que vive en la casa de campo de Jack.", "edad": "j"},
+  {"id": "prism", "nombre": "Miss Prism", "g": "f", "grupo": 1, "fila": 2, "desde": 40, "quien": "La institutriz de Cecily. Muy correcta, y en su juventud escribió una novela."},
+  {"id": "chasuble", "nombre": "Doctor Chasuble", "g": "m", "grupo": 1, "fila": 2, "desde": 40, "quien": "El párroco del pueblo.", "edad": "v"}
+ ],
+ "lazos": [
+  {"a": "ladybracknell", "tipo": "progenitor", "b": "gwendolen", "desde": 0},
+  {"a": "ladybracknell", "tipo": "tio", "b": "algernon", "desde": 0},
+  {"a": "algernon", "tipo": "primo", "b": "gwendolen", "desde": 0},
+  {"a": "algernon", "tipo": "jefe", "b": "lane", "desde": 0},
+  {"a": "algernon", "tipo": "amigo", "b": "jack", "desde": 2},
+  {"a": "jack", "tipo": "quiere", "b": "gwendolen", "desde": 2},
+  {"a": "jack", "tipo": "prometidos", "b": "gwendolen", "desde": 22},
+  {"a": "jack", "tipo": {"a": "su tutor", "b": "su pupila", "clase": "familia"}, "b": "cecily", "desde": 10},
+  {"a": "prism", "tipo": "maestro", "b": "cecily", "desde": 40},
+  {"a": "chasuble", "tipo": {"a": "le tiene cariño", "b": "le tiene cariño", "clase": "amor"}, "b": "prism", "desde": 42},
+  {"a": "algernon", "tipo": "prometidos", "b": "cecily", "desde": 62},
+  {"a": "prism", "tipo": {"a": "su niñera cuando era bebé", "b": "el bebé que cuidaba", "clase": "amistad"}, "b": "jack", "desde": 95},
+  {"a": "jack", "tipo": "hermano", "b": "algernon", "desde": 97},
+  {"a": "ladybracknell", "tipo": "tio", "b": "jack", "desde": 97}
+ ]
+}

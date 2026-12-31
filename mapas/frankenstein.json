@@ -1,0 +1,53 @@
+{
+ "id": "frankenstein",
+ "titulo": "Frankenstein",
+ "autor": "Mary Shelley",
+ "fuentes": [
+  {"nombre": "Wikipedia: Frankenstein", "url": "https://en.wikipedia.org/wiki/Frankenstein"}
+ ],
+ "grupos": ["La expedición", "Los Frankenstein", "Amigos y maestros de Víctor", "La familia De Lacey", "La criatura"],
+ "gente": [
+  {"id": "margaret", "nombre": "Margaret Saville", "g": "f", "grupo": 0, "fila": 0, "desde": 0, "quien": "La hermana de Walton. A ella le escribe las cartas."},
+  {"id": "walton", "nombre": "Robert Walton", "g": "m", "grupo": 0, "fila": 0, "desde": 0, "quien": "Capitán que viaja al Polo Norte. Con sus cartas empieza el libro."},
+  {"id": "alphonse", "nombre": "Alphonse Frankenstein", "g": "m", "grupo": 1, "fila": 0, "desde": 10, "quien": "El papá de Víctor. Hombre respetado de Ginebra.", "edad": "v"},
+  {"id": "caroline", "nombre": "Caroline Beaufort", "g": "f", "grupo": 1, "fila": 0, "desde": 10, "quien": "La mamá de Víctor. Generosa con quien no tiene nada."},
+  {"id": "victor", "nombre": "Víctor Frankenstein", "g": "m", "grupo": 1, "fila": 1, "desde": 10, "quien": "El protagonista. Un estudiante obsesionado con el secreto de la vida.", "prota": true, "edad": "j"},
+  {"id": "elizabeth", "nombre": "Elizabeth Lavenza", "g": "f", "grupo": 1, "fila": 1, "desde": 11, "quien": "Huérfana que los Frankenstein criaron desde niña.", "edad": "j"},
+  {"id": "ernest", "nombre": "Ernest Frankenstein", "g": "m", "grupo": 1, "fila": 1, "desde": 27, "quien": "El hermano del medio.", "edad": "j"},
+  {"id": "william", "nombre": "William Frankenstein", "g": "m", "grupo": 1, "fila": 1, "desde": 27, "quien": "El hermano pequeño.", "edad": "n"},
+  {"id": "justine", "nombre": "Justine Moritz", "g": "f", "grupo": 1, "fila": 1, "desde": 26, "quien": "Trabaja en la casa de los Frankenstein, que la quieren como de la familia.", "edad": "j"},
+  {"id": "clerval", "nombre": "Henry Clerval", "g": "m", "grupo": 2, "fila": 2, "desde": 13, "quien": "El mejor amigo de Víctor. Alegre y soñador.", "edad": "j"},
+  {"id": "waldman", "nombre": "Profesor Waldman", "g": "m", "grupo": 2, "fila": 2, "desde": 17, "quien": "El profesor de química que anima a Víctor."},
+  {"id": "krempe", "nombre": "Profesor Krempe", "g": "m", "grupo": 2, "fila": 2, "desde": 17, "quien": "Profesor brusco que se burla de lo que Víctor ha leído."},
+  {"id": "criatura", "nombre": "La criatura", "g": "m", "grupo": 4, "fila": 2, "desde": 24, "quien": "El ser que Víctor hizo en su laboratorio. No tiene nombre.", "prota": true, "ser": "criatura"},
+  {"id": "delacey", "nombre": "De Lacey", "g": "m", "grupo": 3, "fila": 3, "desde": 49, "quien": "Un anciano ciego que toca la guitarra.", "edad": "v"},
+  {"id": "agatha", "nombre": "Agatha De Lacey", "g": "f", "grupo": 3, "fila": 3, "desde": 49, "quien": "Su hija. Paciente y dulce.", "edad": "j"},
+  {"id": "felix", "nombre": "Félix De Lacey", "g": "m", "grupo": 3, "fila": 3, "desde": 49, "quien": "Su hijo. Trabaja para mantener a la familia.", "edad": "j"},
+  {"id": "safie", "nombre": "Safie", "g": "f", "grupo": 3, "fila": 3, "desde": 56, "quien": "Una joven extranjera, hija de un comerciante turco.", "edad": "j"}
+ ],
+ "lazos": [
+  {"a": "margaret", "tipo": "hermano", "b": "walton", "desde": 0},
+  {"a": "walton", "tipo": "amigo", "b": "victor", "desde": 10},
+  {"a": "alphonse", "tipo": "pareja", "b": "caroline", "desde": 10},
+  {"a": "alphonse", "tipo": "progenitor", "b": "victor", "desde": 10},
+  {"a": "caroline", "tipo": "progenitor", "b": "victor", "desde": 10},
+  {"a": "alphonse", "tipo": "adoptivo", "b": "elizabeth", "desde": 11},
+  {"a": "caroline", "tipo": "adoptivo", "b": "elizabeth", "desde": 11},
+  {"a": "alphonse", "tipo": "progenitor", "b": "ernest", "desde": 27},
+  {"a": "caroline", "tipo": "progenitor", "b": "ernest", "desde": 27},
+  {"a": "alphonse", "tipo": "progenitor", "b": "william", "desde": 27},
+  {"a": "caroline", "tipo": "progenitor", "b": "william", "desde": 27},
+  {"a": "victor", "tipo": "prometidos", "b": "elizabeth", "desde": 17},
+  {"a": "victor", "tipo": "pareja", "b": "elizabeth", "desde": 92},
+  {"a": "clerval", "tipo": "amigo", "b": "victor", "desde": 13},
+  {"a": "waldman", "tipo": "maestro", "b": "victor", "desde": 17},
+  {"a": "krempe", "tipo": "maestro", "b": "victor", "desde": 17},
+  {"a": "justine", "tipo": {"a": "cuida la casa con ellos", "b": "vive en la casa donde trabaja", "clase": "amistad"}, "b": "elizabeth", "desde": 26},
+  {"a": "victor", "tipo": {"a": "su creador", "b": "su creación", "clase": "otro"}, "b": "criatura", "desde": 24},
+  {"a": "criatura", "tipo": {"a": "causó su muerte", "b": "su víctima", "clase": "rival"}, "b": "william", "desde": 65},
+  {"a": "delacey", "tipo": "progenitor", "b": "felix", "desde": 49},
+  {"a": "delacey", "tipo": "progenitor", "b": "agatha", "desde": 49},
+  {"a": "felix", "tipo": "amor", "b": "safie", "desde": 56},
+  {"a": "criatura", "tipo": {"a": "los observa a escondidas", "b": "a quien observa a escondidas", "clase": "otro"}, "b": "delacey", "desde": 49}
+ ]
+}
