@@ -155,6 +155,24 @@ ok('si no dice cuándo se sabe, se deja para el final', limpio.gente.find((p) =>
 ok('un lazo nunca se cuenta antes que sus dos personas', par('p2', 'p3').desde === 100);
 ok('el protagonista está desde el principio', limpio.gente.find((p) => p.id === 'p2').desde === 0);
 ok('un ser que no existe no llega a la app', !limpio.gente.some((p) => p.ser));
+ok('dos nombres juntos no prueban un parentesco', !podar({ ...crudo, lazos: [crudo.lazos[0],
+  { a: 'p4', tipo: 'hermano', b: 'p3', desde: 0, prueba: 'Bruno Paz es el mejor amigo de Tomás' }] }, [art]).lazos.some((l) => l.a === 'p4'));
+{
+  /* Como vienen los artículos de verdad: una ficha por personaje, y el
+     parentesco dicho en plural. */
+  const ficha = { ...art, texto: `Novela de Marta Ríos.\nJo: Es la segunda de las hermanas.\nMeg: La mayor de las hermanas.\n`
+    + `Señora March: La madre de las chicas. Cuida la casa.\nTomás: El mejor amigo de Jo.${relleno}` };
+  const r = podar({ gente: [P('j', 'Jo', { prota: true }), P('m', 'Meg'), P('s', 'Señora March'), P('t', 'Tomás'), P('a', 'Ana')], lazos: [
+    { a: 's', tipo: 'progenitor', b: 'j', desde: 0, prueba: 'La madre de las chicas' },
+    { a: 's', tipo: 'progenitor', b: 'm', desde: 0, prueba: 'La madre de las chicas' },
+    { a: 'm', tipo: 'hermano', b: 'j', desde: 0, prueba: 'La mayor de las hermanas' },
+    { a: 't', tipo: 'amigo', b: 'j', desde: 0, prueba: 'El mejor amigo de Jo' },
+    { a: 't', tipo: 'amigo', b: 'm', desde: 0, prueba: 'El mejor amigo de Jo' }] }, [ficha]);
+  ok('«la madre de las chicas» vale para cada una', r.lazos.filter((l) => l.a === 's').length === 2, JSON.stringify(r.lazos));
+  ok('un nombre de dos letras también cuenta', r.gente.some((p) => p.id === 'j'));
+  ok('«Ana» no sale en «hermanas»', !r.gente.some((p) => p.id === 'a'));
+  ok('una amistad pide que el párrafo nombre a los dos', r.lazos.filter((l) => l.a === 't').length === 1);
+}
 ok('la frase de prueba no sale del Worker', !JSON.stringify(limpio).includes('prueba'));
 ok('sin gente suficiente, se dice que no se sabe', podar({ gente: crudo.gente.slice(0, 2), lazos: crudo.lazos }, [art]).desconocido === true);
 ok('una respuesta sin forma tampoco revienta', podar({}, [art]).desconocido && podar({ gente: 'x', lazos: [null] }, [art]).desconocido);

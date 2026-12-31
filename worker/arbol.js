@@ -97,7 +97,8 @@ export const SISTEMA = 'Armas el árbol de personajes de un libro para alguien q
   + `· lazos: "a" es <tipo> de "b". Tipos: ${tiposDeLazo().join(', ')}. progenitor = a es la mamá o el papá de b; `
   + 'quiere = a ama a b sin que sea su pareja; jefe = b trabaja para a. Incluye también a quien no es familia: '
   + 'amigos, maestros, rivales.\n'
-  + '· "prueba": el trozo del artículo, copiado LETRA POR LETRA, de 4 a 20 palabras, que dice ese lazo. Un lazo sin '
+  + '· "prueba": el trozo del artículo, copiado LETRA POR LETRA, de 4 a 20 palabras, que dice ese lazo. Si es de '
+  + 'familia, el trozo incluye la palabra del parentesco (madre, hija, esposo, tía…). Un lazo sin '
   + 'esa frase no se pone. Se comprueba.\n'
   + '· "desde": en qué porcentaje del libro YA lo sabe quien lee. 0 solo si se sabe en las primeras páginas. Si es '
   + 'un secreto, una sorpresa, algo que ocurre a mitad de la historia o no estás seguro de cuándo se sabe, 100. '
@@ -110,23 +111,56 @@ export const encargo = (texto, fuentes) => `LIBRO: ${texto}\n\n`
 const str = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : '');
 const porcentaje = (v) => (typeof v === 'number' && v >= 0 && v <= 100 ? Math.round(v) : 100);
 
+/* Un parentesco lo tiene que decir la frase con su palabra. Que dos
+   nombres salgan juntos no prueba que uno sea hijo del otro. Son
+   principios de palabra, en español y en inglés. */
+const hijos = 'madre padre mama papa hij gemel melliz mother father son sons daughter child parent twin';
+const boda = 'espos casa caso marid mujer matrimoni boda viud wife husband marr wed spouse widow';
+const DICE = {
+  progenitor: hijos,
+  hermano: `herman brother sister sibling ${hijos}`,
+  gemelo: 'gemel melliz twin',
+  medio: 'herman medio half step brother sister',
+  adoptivo: 'adopt cria crio padrastr madrastr hijastr tutor huerfan foster ward step raise',
+  abuelo: 'abuel niet grand',
+  tio: 'tio tia sobrin uncle aunt nephew niece',
+  primo: 'primo prima cousin',
+  pareja: boda,
+  expareja: `${boda} divorc separ ex`,
+  prometidos: 'promet compromet engag betroth fianc',
+};
+const dicelo = (tipo, prueba) => {
+  const palabras = prueba.split(' ');
+  return DICE[tipo].split(' ').some((raiz) => palabras.some((w) => w.startsWith(raiz)));
+};
+
 /**
  * Lo que queda después de comprobarlo.
  *
  * Una persona se queda si su nombre sale en el artículo. Un lazo, si la
- * frase que lo prueba está en el artículo tal cual y nombra cerca a los
- * dos. Con menos de tres personas no hay árbol que valga.
+ * frase que lo prueba está en el artículo tal cual y, además:
+ *  · si es de familia, la frase usa la palabra del parentesco y el
+ *    párrafo nombra a uno de los dos («la madre de las chicas», bajo el
+ *    nombre de la madre);
+ *  · si no lo es, el párrafo nombra a los dos.
+ * Con menos de tres personas no hay árbol que valga.
  */
 export function podar(o, fuentes) {
-  const todo = fuentes.map((f) => plegar(f.texto)).join(' | ');
-  const palabras = (nombre) => plegar(nombre).split(' ').filter((x) => x.length > 2);
+  const parrafos = fuentes.flatMap((f) => f.texto.split('\n')).map((x) => ` ${plegar(x)} `).filter((x) => x.length > 2);
+  /* Palabras enteras: «Ana» no sale en «hermana». Las muy cortas solo
+     cuentan si el nombre no tiene otra, que hay quien se llama Jo. */
+  const sale = (nombre, texto) => {
+    const todas = plegar(nombre).split(' ');
+    const largas = todas.filter((x) => x.length > 2);
+    return (largas.length ? largas : todas).some((w) => w && texto.includes(` ${w} `));
+  };
   const grupos = (Array.isArray(o?.grupos) ? o.grupos : []).map((x) => str(x, 40)).filter(Boolean).slice(0, 8);
 
   const gente = [];
   for (const p of (Array.isArray(o?.gente) ? o.gente : []).slice(0, MAX_GENTE)) {
     const id = str(p?.id, 12); const nombre = str(p?.nombre, 60);
     if (!id || !/^\w+$/.test(id) || gente.some((x) => x.id === id)) continue;
-    if (!palabras(nombre).some((w) => todo.includes(w))) continue;
+    if (!parrafos.some((x) => sale(nombre, x))) continue;
     gente.push({
       id, nombre, g: ['f', 'm'].includes(p.g) ? p.g : 'x',
       edad: ['n', 'j', 'a', 'v'].includes(p.edad) ? p.edad : 'a',
@@ -148,11 +182,14 @@ export function podar(o, fuentes) {
     if (!a || !b || a === b || !tipos.has(l.tipo)) continue;
     const prueba = plegar(l.prueba);
     if (prueba.split(' ').length < 3) continue;
-    const donde = todo.indexOf(prueba);
-    if (donde < 0) continue;
-    const cerca = todo.slice(Math.max(0, donde - 400), donde + prueba.length + 400);
-    if (![a, b].every((p) => palabras(p.nombre).some((w) => cerca.includes(w)))) continue;
-    if (lazos.some((x) => (x.a === a.id && x.b === b.id) || (x.a === b.id && x.b === a.id))) continue;
+    const suyos = parrafos.filter((x) => x.includes(` ${prueba} `));
+    const deFamilia = l.tipo in DICE;
+    if (deFamilia && !dicelo(l.tipo, prueba)) continue;
+    if (!suyos.some((x) => [a, b][deFamilia ? 'some' : 'every']((p) => sale(p.nombre, x)))) continue;
+    /* Dos personas pueden ser amigas y después esposas: caben dos lazos
+       distintos, y la app enseña el último que ya se sabe. */
+    const mismos = lazos.filter((x) => [x.a, x.b].includes(a.id) && [x.a, x.b].includes(b.id));
+    if (mismos.length > 1 || mismos.some((x) => x.tipo === l.tipo)) continue;
     if (l.tipo === 'progenitor' && lazos.filter((x) => x.tipo === 'progenitor' && x.b === b.id).length >= 2) continue;
     lazos.push({ a: a.id, tipo: l.tipo, b: b.id, desde: Math.max(porcentaje(l.desde), a.desde, b.desde) });
   }
