@@ -13,21 +13,25 @@
    nombre del libro.
    ───────────────────────────────────────────────────────────── */
 
-import { PLAYLISTS } from '../src/playlists-datos.js';
+import { PLAYLISTS, slugDe } from '../src/playlists-datos.js';
 import { pagina, noEsta } from './_pagina.js';
 
-/** La portada, con los mismos dos catálogos y el mismo orden que src/covers.js. */
+/** La portada. Primero Apple Books de España, que trae la edición en
+    español, y si no la tiene, OpenLibrary. Google Books, que la app usa de
+    segundo, sin clave ya no contesta. */
 async function portada({ titulo, autor }) {
   const pedir = async (url) => (await fetch(url, { signal: AbortSignal.timeout(4000) })).json();
+  const q = encodeURIComponent(`${titulo} ${autor}`);
+  const suyo = slugDe(autor).split('-').filter((p) => p.length > 2);
   try {
-    const d = await pedir(`https://openlibrary.org/search.json?q=${encodeURIComponent(`${titulo} ${autor}`)}&limit=3&fields=cover_i,title`);
-    const hay = d.docs?.find((x) => x.cover_i);
-    if (hay) return `https://covers.openlibrary.org/b/id/${hay.cover_i}-L.jpg`;
+    const d = await pedir(`https://itunes.apple.com/search?term=${q}&country=es&media=ebook&limit=5`);
+    const hay = d.results?.find((x) => slugDe(x.trackName).startsWith(slugDe(titulo)) && suyo.some((p) => slugDe(x.artistName).split('-').includes(p)));
+    if (hay) return hay.artworkUrl100.replace('100x100bb', '600x900bb');
   } catch { /* se prueba el otro */ }
   try {
-    const d = await pedir(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(`intitle:${titulo} inauthor:${autor}`)}&maxResults=3`);
-    const img = d.items?.map((i) => i.volumeInfo?.imageLinks?.thumbnail).find(Boolean);
-    return img ? img.replace(/^http:/, 'https:') : null;
+    const d = await pedir(`https://openlibrary.org/search.json?q=${q}&limit=3&fields=cover_i,title`);
+    const hay = d.docs?.find((x) => x.cover_i);
+    return hay ? `https://covers.openlibrary.org/b/id/${hay.cover_i}-L.jpg` : null;
   } catch { return null; }
 }
 
@@ -35,8 +39,8 @@ export default async function handler(req, res) {
   const slug = new URL(req.url, 'https://libros.lauracaceres.com').searchParams.get('libro');
   const lista = Object.hasOwn(PLAYLISTS, slug) ? PLAYLISTS[slug] : null;
   const img = lista && !lista.genero ? await portada(lista) : null;
-  /* Un día sin portada, por si el catálogo no contestó; si salió, un mes. */
-  const dura = img || lista?.genero ? 60 * 60 * 24 * 30 : 60 * 60 * 24;
+  /* Diez minutos sin portada, por si el catálogo no contestó; si salió, un mes. */
+  const dura = img || lista?.genero ? 60 * 60 * 24 * 30 : 600;
 
   res.statusCode = lista ? 200 : 404;
   res.setHeader('content-type', 'text/html; charset=utf-8');
