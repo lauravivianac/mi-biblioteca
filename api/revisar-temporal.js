@@ -13,6 +13,7 @@ export default async function (req, res) {
     catch (e) { err += 1; errores.push(e.message); }
     await new Promise((s) => setTimeout(s, pausa));
   }
+  console.log('REVISION ' + JSON.stringify({ de, n, si, no, err, errores: [...new Set(errores)] }));
   res.setHeader('content-type', 'application/json; charset=utf-8');
   res.end(JSON.stringify({ total: unicas.length, si, no, err, errores: [...new Set(errores)], ...(u.searchParams.get('ver') ? { raras } : {}) }));
 }

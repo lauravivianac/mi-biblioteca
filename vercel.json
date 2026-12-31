@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "rewrites": [
+    { "source": "/playlist/:libro", "destination": "/api/playlist?libro=:libro" },
+    { "source": "/playlist", "destination": "/api/playlist" }
+  ],
   "headers": [
     {
       "source": "/(sw.js|index.html|manifest.webmanifest)",

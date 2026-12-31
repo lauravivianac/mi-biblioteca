@@ -53,7 +53,11 @@ export async function buscar(cancion) {
   const q = new URLSearchParams({
     term: `${cancion.t} ${cancion.a}`, media: 'music', entity: 'song', limit: '15', country: 'CO',
   });
-  const hallada = (await pedir(`${ITUNES}/search?${q}`)).find((r) => esLaMisma(cancion, r));
+  const buenas = (await pedir(`${ITUNES}/search?${q}`)).filter((r) => esLaMisma(cancion, r));
+  /* Primero la que canta quien se pidió: si no, una versión de otros
+     que nombra al original en el título se cuela por delante. */
+  const suya = buenas.find((r) => palabras(cancion.a, 3).some((p) => palabras(r.artistName).includes(p)));
+  const hallada = suya || buenas[0];
   return hallada ? forma(hallada) : null;
 }
 
@@ -62,4 +66,25 @@ export async function porIds(ids) {
   const q = new URLSearchParams({ id: ids.join(','), entity: 'song', country: 'CO' });
   const de = new Map((await pedir(`${ITUNES}/lookup?${q}`)).map((r) => [r.trackId, forma(r)]));
   return ids.map((id) => de.get(id)).filter(Boolean);
+}
+
+/**
+ * La portada del libro, para que el link se vea en WhatsApp.
+ * Los mismos dos catálogos y el mismo orden que src/covers.js.
+ */
+export async function portada(titulo, autor) {
+  try {
+    const q = encodeURIComponent(`${titulo} ${autor}`);
+    const d = await (await fetch(`https://openlibrary.org/search.json?q=${q}&limit=3&fields=cover_i,title`,
+      { signal: AbortSignal.timeout(4000) })).json();
+    const hay = d.docs?.find((x) => x.cover_i);
+    if (hay) return `https://covers.openlibrary.org/b/id/${hay.cover_i}-L.jpg`;
+  } catch { /* se prueba el otro */ }
+  try {
+    const q = encodeURIComponent(`intitle:${titulo} inauthor:${autor}`);
+    const d = await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=3`,
+      { signal: AbortSignal.timeout(4000) })).json();
+    const img = d.items?.map((i) => i.volumeInfo?.imageLinks?.thumbnail).find(Boolean);
+    return img ? img.replace(/^http:/, 'https:') : null;
+  } catch { return null; }
 }
