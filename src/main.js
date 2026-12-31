@@ -3,7 +3,7 @@
    Une el acceso, los datos por usuaria, el tema y las vistas.
    ───────────────────────────────────────────────────────────── */
 
-import { watchAuth, completePendingSignIn } from './auth.js';
+import { arrancarMuestra } from './muestra.js';
 import {
   loadStore, settings, onSave, flush, setDisplayName, uid,
   onReadingDay, onDeleteUserData,
@@ -109,91 +109,11 @@ window.closeThemeStore = screens.closeThemeStore;
 
 /* ── CICLO DE VIDA ───────────────────────────────────────────── */
 
-watchAuth(async (user) => {
-  const loading = $('loading-screen');
-
-  if (!user) {
-    show('auth-screen', true);
-    document.body.classList.remove('signed-in');
-    if (loading) loading.style.display = 'none';
-    screens.renderAuth();
-
-    /* QUIEN LLEGA POR UNA INVITACIÓN VE EL PERFIL, NO LA PUERTA (#48).
-       Un link de perfil que abre una pantalla de «crea tu cuenta» es
-       un link que nadie pulsa dos veces. Se le enseña a quién venía a
-       ver, y se le ofrece la app desde ahí; el perfil público se lee
-       sin sesión precisamente para esto (ver firestore.rules).
-
-       Se apunta además de quién era el perfil, para poder ofrecerle
-       seguirla si acaba creándose la cuenta. */
-    const invitada = profileui.openProfileFromHash();
-    if (invitada) {
-      inviteui.rememberInviter(invitada);
-      /* Y la puerta se aparta: la pantalla de acceso va por encima de
-         todo, así que dejarla puesta tapaba el perfil que se acaba de
-         abrir. Quien llega por una invitación ve primero a quien venía
-         a ver; la puerta la abre el botón del final del perfil. */
-      show('auth-screen', false);
-    }
-    /* Si venías de Google o Apple y la vuelta falló, aquí es donde se
-       sabe: sin esto la pantalla de acceso se pinta otra vez como si no
-       hubieras hecho nada, sin decir por qué. */
-    completePendingSignIn().then((msg) => { if (msg) screens.showAuthError(msg); });
-    return;
-  }
-
-  show('auth-screen', false);
+arrancarMuestra().then(() => {
   document.body.classList.add('signed-in');
-
-  /* El nombre visible sale de Auth, y el perfil público lo necesita.
-     Se le pasa al store antes de cargar para que la primera publicación
-     ya salga con nombre en vez de con el @usuario a secas. */
-  setDisplayName(user.displayName || '');
-
-  const result = await loadStore(user.uid);
-
-  // Cuenta nueva: deja constancia del perfil
-  if (result.empty) {
-    seedNewAccount({
-      displayName: user.displayName || null,
-      email: user.email || null,
-      photoURL: user.photoURL || null,
-    }).catch(() => {});
-  }
-
-  // El tema guardado en el perfil manda sobre el de este dispositivo
-  const s = settings();
-  if (s.themeId && s.themeId !== localTheme()) applyTheme(s.themeId);
-  else applyTheme(localTheme());
-
+  applyTheme(settings().themeId || localTheme());
   views.refreshAll();
-  if (loading) loading.style.display = 'none';
-
-  /* El punto de avisos. No bloquea nada. */
-  socialui.refreshNotices().catch(() => {});
-
-  /* EL CARTEL DE INSTALAR, Y SOLO CON SESIÓN YA ABIERTA. Encima de
-     la pantalla de acceso sería pedirle a alguien que se instale una
-     app que todavía no ha visto por dentro — y al lado de un
-     formulario de contraseña, un cartel que aparece solo es justo lo
-     que la gente ha aprendido a descartar sin leer. Él solo se calla
-     si ya está instalada o si dijo «ahora no» hace poco. */
-  instalar.vigilarInstalacion();
-
-  /* A quién he bloqueado, en cuanto hay sesión: hace falta ANTES de
-     pintar nada social, porque es lo que decide qué no se enseña. */
-  loadMyBlocks().catch(() => {});
-
-  /* Un link de perfil también manda estando dentro, y el onboarding
-     espera: quien llega desde una invitación viene a ver a alguien, no
-     a configurar su plan lector. */
-  if (profileui.openProfileFromHash()) return;
-
-  /* Si llegó por la invitación de alguien y acaba de crear la cuenta,
-     se le ofrece seguirla. Ofrecer, no seguir sola. */
-  await inviteui.maybeOfferInviter();
-
-  await screens.maybeOnboard();
+  $('loading-screen').style.display = 'none';
 });
 
 /* Cambiar de link sin recargar (volver atrás, pegar otro) también abre.
