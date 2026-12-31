@@ -49,8 +49,8 @@ export async function arrancarMuestra() {
     const x = fila(1, 2, [[l[5], 'frente'], 'gato']);
     let y = 0;
     for (const b of [l[4], l[8], l[2 + 8 - 1]]) {
-      const m = mide(b, 'lomo', 90);
-      items.push({ id: b.id, balda: 1, x: x + 4, y, cara: 'lomo', ang: 90, w: m.w, h: m.h }); y += m.h;
+      const m = mide(b, "lomo", 270);
+      items.push({ id: b.id, balda: 1, x: x + 4, y, cara: "lomo", ang: 270, w: m.w, h: m.h }); y += m.h;
     }
     items.push({ id: idAdorno('velita'), balda: 1, x: x + 40, y, cara: 'lomo', ang: 0, w: 42, h: 48 });
     fila(2, 4, ['planta', l[7], 'taza', 'globo']);
