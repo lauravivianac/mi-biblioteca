@@ -49,7 +49,7 @@ Las respuestas exactas para rellenar la **App Privacy** de la App Store y el
 
 | Dato | ¿Se recoge? | ¿Vinculado? | ¿Rastreo? | Uso |
 |---|---|---|---|---|
-| Fotos | **Sí**: la foto del ejemplar, solo si publica un libro para intercambio | **Sí** | No | Funcionalidad de la app |
+| Fotos | **Sí**: la foto del ejemplar, solo si publica un libro para intercambio, y las de los libros de su repisa, solo si las hace | **Sí** | No | Funcionalidad de la app |
 | Contenido de audio | No | — | — | — |
 | Mensajes | **Sí**: los del chat de intercambio | **Sí** | No | Funcionalidad de la app |
 | Otro contenido | **Sí**: libros, reseñas, citas, notas, entradas de blog | **Sí** | No | Funcionalidad de la app |
@@ -137,7 +137,7 @@ Código: `store.js` · `deleteAllUserData` y `auth.js` · `deleteAccount`.
 |---|---|---|---|---|
 | Fotos | Sí | Sí | Opcional | Funciones de la app |
 
-Solo la foto del ejemplar que se ofrece para intercambio, y solo si se sube una. La ven quienes miran esa publicación.
+La foto del ejemplar que se ofrece para intercambio, si se sube una; la ven quienes miran esa publicación. Y las fotos de los libros de la repisa, si se hacen: son privadas, salvo que se encienda «Mi repisa» en el perfil, que viene apagado.
 
 ### Mensajes
 

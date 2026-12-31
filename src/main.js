@@ -37,6 +37,7 @@ import * as habitoui from './habitoui.js';
 import * as separadoresui from './separadoresui.js';
 import * as avisosui from './avisosui.js';
 import * as postsui from './postsui.js';
+import * as repisaui from './repisaui.js';
 import { loadMyBlocks } from './moderation.js';
 import { setConsentPrompt } from './agent.js';
 import { $, backdropClose, closeSheet } from './ui.js';
@@ -57,6 +58,7 @@ function nav(view, el) {
   if (view === 'tracker') views.renderTracker();
   if (view === 'feed') feedui.renderFeed();
   if (view === 'trueque') exploreui.renderTrueque();
+  if (view === 'repisa') repisaui.renderRepisa(); else repisaui.salirDeRepisa();
 }
 
 /* ── INDICADOR DE GUARDADO ───────────────────────────────────── */
@@ -90,7 +92,7 @@ Object.assign(window, {
   ...addbook, ...quotesui, ...finished, ...gapsui, ...duel, ...yearui, ...shareui,
   ...profileui, ...socialui, ...inviteui, ...feedui, ...commentsui, ...swapui,
   ...exploreui, ...chatui, ...postsui, ...lugaresui, ...shelvesui, ...habitoui, ...avisosui,
-  ...separadoresui,
+  ...separadoresui, ...repisaui,
   ...petchat, ...petask,
   ...instalar,
   closeStore: (e) => backdropClose(e, 'store-overlay'),
