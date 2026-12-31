@@ -118,6 +118,23 @@ async function no(nombre, fn) {
   await ok('perfil · siguiéndome sí (#52)', () => getDoc(doc(b, 'profiles', ANA, 'full', 'data')));
 }
 
+/* ═══ LA REPISA PUBLICADA ═════════════════════════════════════ */
+{
+  const a = ctx(ANA).firestore();
+  const b = ctx(BEA).firestore();
+  await ok('repisa · publico la mía', () => setDoc(doc(a, 'profiles', ANA, 'repisa', 'mueble'), { uid: ANA, items: [] }));
+  await no('repisa · no toco la de otra', () => setDoc(doc(b, 'profiles', ANA, 'repisa', 'mueble'), { uid: ANA }));
+  await ok('repisa · cuenta pública: se ve sin sesión', () => getDoc(doc(anon().firestore(), 'profiles', ANA, 'repisa', 'mueble')));
+  await seed((db) => setDoc(doc(db, 'profiles', 'gala'), { uid: 'gala', privada: true }));
+  await no('repisa · cuenta privada: sin seguirla no', () => getDoc(doc(b, 'profiles', 'gala', 'repisa', 'mueble')));
+  await no('repisa · cuenta privada: sin sesión tampoco', () => getDoc(doc(anon().firestore(), 'profiles', 'gala', 'repisa', 'mueble')));
+  await seed((db) => setDoc(doc(db, 'follows', `${BEA}_gala`), { follower: BEA, following: 'gala' }));
+  await ok('repisa · cuenta privada: siguiéndola sí', () => getDoc(doc(b, 'profiles', 'gala', 'repisa', 'mueble')));
+  await ok('repisa · la borro al apagarla', () => deleteDoc(doc(a, 'profiles', ANA, 'repisa', 'mueble')));
+  await ok('fotos · guardo las mías', () => setDoc(doc(a, 'users', ANA, 'fotos', 'b1'), { lomo: 'x' }));
+  await no('fotos · nadie más las lee', () => getDoc(doc(b, 'users', ANA, 'fotos', 'b1')));
+}
+
 /* ═══ SEGUIR  ·  #46 #52 ══════════════════════════════════════
    El primer caso de abajo es el que estuvo roto: el perfil de Ana
    existe y NO tiene el campo `privada`, que es como lo publica

@@ -74,6 +74,16 @@ export const SECCIONES = [
     hint: 'Publica la LISTA COMPLETA de lo que has leído y con cuántas estrellas, para que te sugieran a quien lee parecido. La puede leer cualquiera, tenga cuenta o no',
     opt: true,
   },
+  /* La idea de Sofi: que cualquiera que entre al perfil la vea. Va
+     apagada hasta que se enciende porque lleva fotos hechas en casa. La
+     copia pública no va en este documento sino en profiles/{uid}/repisa
+     (ver src/repisa.js): con fotos no cabría en el tope de 1 MB. */
+  {
+    id: 'repisa',
+    label: 'Mi repisa',
+    hint: 'Tu repisa con las fotos de los libros que se ven, los adornos y los post-its de cada libro. La puede ver cualquiera, tenga cuenta o no',
+    opt: true,
+  },
 ];
 
 export const IDS_SECCION = SECCIONES.map((s) => s.id);
