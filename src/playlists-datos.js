@@ -25,7 +25,7 @@ const LIBROS = [
     'April in Paris ~ Ella Fitzgerald ~ 3y6pwIPJMS0', 'La vie en rose ~ Édith Piaf ~ sDS5-gMj8hw']],
   ['El Arte de la Guerra', 'Sun Tzu', 'Tambores, calma y estrategia.', [
     'The Eternal Vow ~ Tan Dun', 'Night Fight ~ Tan Dun', 'Mars, the Bringer of War ~ Holst', 'Battle Without Honor or Humanity ~ Tomoyasu Hotei',
-    'Time ~ Hans Zimmer', 'Bamboo ~ Kitaro', 'Eye of the Tiger ~ Survivor']],
+    'Time ~ Hans Zimmer', 'Matsuri ~ Kitaro', 'Eye of the Tiger ~ Survivor']],
   ['La Casa de los Espíritus', 'Isabel Allende', 'Chile, la memoria de una familia y los que se quedaron en la casa.', [
     'Gracias a la vida ~ Violeta Parra', 'Volver a los 17 ~ Violeta Parra', 'Te recuerdo Amanda ~ Víctor Jara', 'Alfonsina y el mar ~ Mercedes Sosa',
     'Luchín ~ Víctor Jara', 'Todo cambia ~ Mercedes Sosa', 'Run Run se fue pa’l Norte ~ Violeta Parra', 'La llorona ~ Chavela Vargas']],
@@ -75,13 +75,13 @@ const LIBROS = [
     'La mer ~ Charles Trenet', 'Casta Diva ~ Maria Callas', 'La Gazza Ladra Overture ~ Rossini', 'Symphonie fantastique March to the Scaffold ~ Berlioz',
     'Lacrimosa ~ Mozart', 'Cry Me a River ~ Julie London', 'Non, je ne regrette rien ~ Édith Piaf', 'Viva la Vida ~ Coldplay']],
   ['Kioto', 'Yasunari Kawabata', 'Cerezos, kimonos y dos hermanas que se encuentran.', [
-    'Sakura ~ Yo-Yo Ma', 'Merry Christmas Mr. Lawrence ~ Ryuichi Sakamoto', 'Haru no Umi ~ Michio Miyagi', 'Energy Flow ~ Ryuichi Sakamoto',
-    'One Summer’s Day ~ Joe Hisaishi', 'Silk Road ~ Kitaro', 'Kaze no Toorimichi ~ Joe Hisaishi']],
+    'Rain ~ Ryuichi Sakamoto', 'Merry Christmas Mr. Lawrence ~ Ryuichi Sakamoto', 'Haru no Umi ~ Michio Miyagi', 'Energy Flow ~ Ryuichi Sakamoto',
+    'One Summer’s Day ~ Joe Hisaishi', 'Silk Road ~ Kitaro', 'The Path of the Wind ~ Joe Hisaishi']],
   ['La Librera de Tokio', 'Nanako Hanada', 'Tokio de noche, desconocidos y un libro para cada uno.', [
     'Plastic Love ~ Mariya Takeuchi', 'Mayonaka no Door Stay With Me ~ Miki Matsubara', 'Ride on Time ~ Tatsuro Yamashita', 'First Love ~ Hikaru Utada',
     'Sukiyaki ~ Kyu Sakamoto', 'Aruarian Dance ~ Nujabes', '4:00 A.M. ~ Taeko Onuki']],
   ['El Correo del Crepúsculo', 'Hiyoko Kurisu', 'Cartas que llegan a quien ya no está.', [
-    'Always With Me ~ Joe Hisaishi', 'Please Mr. Postman ~ The Marvelettes', 'Merry-Go-Round of Life ~ Joe Hisaishi', 'Aqua ~ Ryuichi Sakamoto',
+    'Always With Me ~ Youmi Kimura', 'Please Mr. Postman ~ The Marvelettes', 'Merry-Go-Round of Life ~ Joe Hisaishi', 'Aqua ~ Ryuichi Sakamoto',
     'River Flows in You ~ Yiruma', 'Nada Sousou ~ Rimi Natsukawa', 'Tears in Heaven ~ Eric Clapton']],
   ['Un Último Instante Contigo', 'Naoko Higashi', 'Volver un momento, en un objeto cualquiera, junto a quien quisiste.', [
     'Merry Christmas Mr. Lawrence ~ Ryuichi Sakamoto', 'Kiss the Rain ~ Yiruma', 'See You Again ~ Wiz Khalifa', 'Fix You ~ Coldplay',
@@ -90,14 +90,14 @@ const LIBROS = [
     'Ay mi llanura ~ Arnulfo Briceño', 'Alma llanera ~ Juan Vicente Torrealba', 'Pescador, lucero y río ~ Silva y Villalba', 'El pescador ~ Totó la Momposina',
     'La piragua ~ Gabriel Romero', 'Aguacero ~ Totó la Momposina', 'Somos Pacífico ~ ChocQuibTown', 'Caballo viejo ~ Simón Díaz']],
   ['Cometierra', 'Dolores Reyes', 'La tierra que habla y las que faltan.', [
-    'Canción sin miedo ~ Vivir Quintana', 'Se me está haciendo la noche ~ Gustavo Cordera', 'Nada ~ Juana Molina', 'Todo cambia ~ Mercedes Sosa',
-    'No me arrepiento de este amor ~ Gilda', 'La cigarra ~ María Elena Walsh', 'Un día ~ Juana Molina']],
+    'Canción sin miedo ~ Vivir Quintana', 'Como la cigarra ~ Mercedes Sosa', 'Eras ~ Juana Molina', 'Todo cambia ~ Mercedes Sosa',
+    'No me arrepiento de este amor ~ Gilda', 'Fuiste ~ Gilda', 'Un día ~ Juana Molina']],
   ['Salvo mi Corazón Todo Está Bien', 'Abad Faciolince', 'Un cura cinéfilo de Medellín, ópera a todo volumen y un corazón demasiado grande.', [
     'Nessun dorma ~ Luciano Pavarotti', 'Casta Diva ~ Maria Callas', 'La forza del destino Overture ~ Verdi', 'Che gelida manina ~ Luciano Pavarotti',
     'Volver ~ Carlos Gardel', 'Voi che sapete ~ Mozart', 'Love Theme Cinema Paradiso ~ Ennio Morricone']],
   ['La Senda del Perdedor', 'Charles Bukowski', 'Los Ángeles, la Depresión y crecer a golpes.', [
     'Brother, Can You Spare a Dime? ~ Bing Crosby', 'Symphony No. 5 Adagietto ~ Mahler', 'Tom Traubert’s Blues ~ Tom Waits', 'Hurt ~ Johnny Cash',
-    'Los Angeles ~ X', 'Born to Lose ~ Ray Charles', 'Bukowski ~ Modest Mouse']],
+    'California Dreamin’ ~ The Mamas & The Papas', 'Born to Lose ~ Ray Charles', 'Gloomy Sunday ~ Billie Holiday']],
   ['Into the Water', 'Paula Hawkins', 'Un río, un pueblo y todo lo que se quedó en el fondo.', [
     'Take Me to the River ~ Al Green', 'Where the Wild Roses Grow ~ Nick Cave', 'River ~ Joni Mitchell', 'Pyramid Song ~ Radiohead',
     'Never Let Me Go ~ Florence + the Machine', 'What the Water Gave Me ~ Florence + the Machine', 'Shallows ~ Daughter']],
@@ -106,7 +106,7 @@ const LIBROS = [
     'Maple Leaf Rag ~ Scott Joplin', 'Four Women ~ Nina Simone', 'I’m Every Woman ~ Chaka Khan']],
   ['Frankenstein', 'Mary Shelley', 'Una noche de tormenta en Ginebra y alguien que solo quería compañía.', [
     'Lacrimosa ~ Mozart', 'Moonlight Sonata ~ Beethoven', 'Der Erlkönig ~ Schubert', 'Night on Bald Mountain ~ Mussorgsky',
-    'Creep ~ Radiohead', 'Monster Mash ~ Bobby "Boris" Pickett', 'Winter ~ Vivaldi', 'Never Let Me Go ~ Judy Bridgewater']],
+    'Creep ~ Radiohead', 'Monster Mash ~ Bobby "Boris" Pickett', 'Winter ~ Vivaldi', 'Mad World ~ Gary Jules']],
   ['Sueño de una Noche de Verano', 'William Shakespeare', 'Hadas, enredos y un bosque donde nadie quiere a quien debe.', [
     'A Midsummer Night’s Dream Wedding March ~ Mendelssohn', 'A Midsummer Night’s Dream Scherzo ~ Mendelssohn', 'Dance of the Sugar Plum Fairy ~ Tchaikovsky', 'Summertime ~ Ella Fitzgerald',
     'Clair de Lune ~ Debussy', 'Kiss Me ~ Sixpence None the Richer', 'Dreams ~ The Cranberries']],
@@ -123,7 +123,7 @@ const LIBROS = [
     'The Call of Ktulu ~ Metallica', 'Atmosphères ~ Ligeti', 'Tubular Bells ~ Mike Oldfield', 'A Forest ~ The Cure',
     'Neptune, the Mystic ~ Holst', 'Black Sabbath ~ Black Sabbath', 'Halloween Theme ~ John Carpenter']],
   ['Mitología Griega', 'Varios', 'Dioses con mal carácter, héroes y un viaje de vuelta larguísimo.', [
-    'Zorba’s Dance ~ Mikis Theodorakis', 'Conquest of Paradise ~ Vangelis', 'Chariots of Fire ~ Vangelis', 'Dance of the Blessed Spirits ~ Gluck',
+    'Zorba’s Dance ~ Mikis Theodorakis', 'Conquest of Paradise ~ Vangelis', 'Chariots of Fire ~ Vangelis', 'Never on Sunday ~ Melina Mercouri',
     'Venus ~ Bananarama', 'Go the Distance ~ Michael Bolton', 'Cassandra ~ ABBA', 'Achilles Last Stand ~ Led Zeppelin']],
   ['Mitología Romana', 'Varios', 'Lobas, legiones y dioses con otro nombre.', [
     'Pines of the Appian Way ~ Respighi', 'Now We Are Free ~ Hans Zimmer', 'Mars, the Bringer of War ~ Holst', 'Jupiter, the Bringer of Jollity ~ Holst',
@@ -154,12 +154,12 @@ const LIBROS = [
     'Viva la Vida ~ Coldplay', 'Royals ~ Lorde', 'Scarborough Fair ~ Simon & Garfunkel']],
   ['Fairy Oak Vol. 1 – Flox de los Colores', 'Elisabetta Gnone', 'Un pueblo junto al mar, dos gemelas brujas y un hada muy pequeña.', [
     'Fairy Tale ~ Loreena McKennitt', 'Merry-Go-Round of Life ~ Joe Hisaishi', 'Concerning Hobbits ~ Howard Shore', 'Only Time ~ Enya',
-    'Path of the Wind ~ Joe Hisaishi', 'Dance of the Sugar Plum Fairy ~ Tchaikovsky', 'A Town with an Ocean View ~ Joe Hisaishi', 'Colors of the Wind ~ Judy Kuhn']],
+    'The Path of the Wind ~ Joe Hisaishi', 'Dance of the Sugar Plum Fairy ~ Tchaikovsky', 'A Town with an Ocean View ~ Joe Hisaishi', 'Colors of the Wind ~ Judy Kuhn']],
   ['Fairy Oak Vol. 2 – Los Hechiceros Días', 'Elisabetta Gnone', 'Fiestas, viento fuerte y magia de la buena.', [
     'The Mummers’ Dance ~ Loreena McKennitt', 'A Town with an Ocean View ~ Joe Hisaishi', 'Hedwig’s Theme ~ John Williams', 'Caribbean Blue ~ Enya',
-    'Bibbidi-Bobbidi-Boo ~ Verna Felton', 'Morning Mood ~ Grieg', 'Always With Me ~ Joe Hisaishi']],
+    'Bibbidi-Bobbidi-Boo ~ Verna Felton', 'Morning Mood ~ Grieg', 'Always With Me ~ Youmi Kimura']],
   ['Fairy Oak Vol. 3 – Adiós Fairy Oak', 'Elisabetta Gnone', 'Las despedidas que se hacen mirando al mar.', [
-    'May It Be ~ Enya', 'Into the West ~ Annie Lennox', 'Always With Me ~ Joe Hisaishi', 'Scarborough Fair ~ Simon & Garfunkel',
+    'May It Be ~ Enya', 'Into the West ~ Annie Lennox', 'Always With Me ~ Youmi Kimura', 'Scarborough Fair ~ Simon & Garfunkel',
     'The Swan ~ Saint-Saëns', 'When She Loved Me ~ Sarah McLachlan', 'Over the Rainbow ~ Judy Garland']],
   ['Las Ciudades Invisibles', 'Italo Calvino', 'Marco Polo cuenta ciudades que quizá sean todas Venecia.', [
     'Music for Airports 1/1 ~ Brian Eno', 'Le onde ~ Ludovico Einaudi', 'Silk Road ~ Kitaro', 'Barcarolle ~ Offenbach',
@@ -193,7 +193,7 @@ const LIBROS = [
     'I Put a Spell on You ~ Annie Lennox', 'Wicked Game ~ Chris Isaak', 'Lovely ~ Billie Eilish']],
   ['El Gato que Amaba los Libros', 'Sosuke Natsukawa', 'Una librería vieja, un gato que habla y tres laberintos.', [
     'The Lovecats ~ The Cure', 'Aruarian Dance ~ Nujabes', 'Merry-Go-Round of Life ~ Joe Hisaishi', 'Everybody Wants to Be a Cat ~ Scatman Crothers',
-    'Path of the Wind ~ Joe Hisaishi', 'Memory ~ Elaine Paige', 'Paperback Writer ~ The Beatles']],
+    'The Path of the Wind ~ Joe Hisaishi', 'Memory ~ Elaine Paige', 'Paperback Writer ~ The Beatles']],
   ['El Laberinto de la Rosa', 'Titania Hardie', 'Un secreto isabelino, una llave y un jardín.', [
     'Flow My Tears ~ John Dowland', 'Greensleeves ~ Loreena McKennitt', 'Kiss from a Rose ~ Seal', 'The Lark Ascending ~ Vaughan Williams',
     'Come Again ~ John Dowland', 'La vie en rose ~ Édith Piaf', 'Desert Rose ~ Sting']],
