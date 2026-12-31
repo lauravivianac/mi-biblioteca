@@ -10,7 +10,7 @@
 
 import { $, esc, toast, openSheet, closeSheet, confirmAction } from './ui.js';
 import { ico } from './icons.js';
-import { allBooks, findBook, statusOf, coverOf, entry, uid } from './store.js';
+import { allBooks, findBook, statusOf, coverOf, entry, uid, soyPrivada } from './store.js';
 import { ranuraDe } from './lomo.js';
 import { refreshAchievements } from './achievements.js';
 import {
@@ -91,7 +91,7 @@ function pintar() {
         <div>
           <div class="set-row-title">Mostrarla en el perfil</div>
           <div class="set-row-sub">${seVe()
-    ? 'La puede ver cualquiera que entre a tu perfil.'
+    ? (soyPrivada() ? 'La ve quien te sigue.' : 'La puede ver cualquiera que entre a tu perfil.')
     : 'Ahora solo la ves tú.'}</div>
         </div>
         <span class="prof-flag ${seVe() ? 'on' : ''}">${seVe() ? 'Encendido' : 'Apagado'}</span>
@@ -113,6 +113,8 @@ function completarFotos(items) {
 }
 const elemento = (id) => $('repisa-body')?.querySelector(`.rep-item[data-id="${CSS.escape(id)}"]`);
 function repintarCosa(id) {
+  /* Cambiar el elemento a mitad de un arrastre lo soltaría de la mano. */
+  if (lleva) { setTimeout(repintarCosa, 400, id); return; }
   const el = elemento(id);
   const it = repisa().items.find((i) => i.id === id);
   if (el && it) el.outerHTML = cosa(it);
@@ -548,7 +550,7 @@ function pintarEsquinas() {
   const { lienzo, cara } = foto;
   $('repisa-esquinas-body').innerHTML = `
     <p class="planner-hint">Pon cada punto en una esquina ${{ lomo: 'del lomo', frente: 'de la portada', atras: 'de la parte de atrás' }[cara]}. Solo se guarda lo de adentro.</p>
-    <div class="esq-foto"><svg viewBox="0 0 ${lienzo.width} ${lienzo.height}"><path/></svg>
+    <div class="esq-foto" style="width:calc(54vh * ${lienzo.width / lienzo.height})"><svg viewBox="0 0 ${lienzo.width} ${lienzo.height}"><path/></svg>
       ${[0, 1, 2, 3].map((i) => `<button class="esq-punto" data-i="${i}" aria-label="Esquina ${i + 1}"></button>`).join('')}</div>
     <div class="rep-acciones">
       <button class="btn-ghost" onclick="girarLaFoto()">Girar la foto</button>
@@ -627,7 +629,8 @@ export async function alternarRepisaVisible() {
     if (!uid() || !tieneUsuario()) { toast('Primero elige tu @usuario en Ajustes.'); return; }
     const si = await confirmAction({
       title: '¿Mostrar tu repisa?',
-      body: 'La va a poder ver <strong>cualquier persona</strong> que entre a tu perfil, tenga cuenta o no: '
+      body: `La va a poder ver ${soyPrivada() ? '<strong>quien te sigue</strong>'
+        : '<strong>cualquier persona</strong> que entre a tu perfil, tenga cuenta o no'}: `
         + 'los libros que pusiste, las fotos que se ven, los adornos y los post-its. '
         + 'Si eres menor de edad, decídelo con tu mamá, tu papá o quien te cuida.',
       confirmLabel: 'Sí, mostrarla',
@@ -641,9 +644,19 @@ export async function alternarRepisaVisible() {
   pintar();
 }
 
-/** La repisa de alguien dentro de su perfil. Solo se mira. */
-export async function pintarRepisaAjena(caja, quien) {
-  const r = leerMueble(await repisaDe(quien));
+/* El perfil se repinta dos o tres veces mientras llegan sus partes. Lo
+   que ya se trajo para ESA visita no se vuelve a pedir. */
+const traidas = new WeakMap();
+
+/**
+ * La repisa de alguien dentro de su perfil. Solo se mira.
+ * @param {{uid: string}} visita  el perfil abierto
+ */
+export async function pintarRepisaAjena(caja, visita) {
+  const quien = visita.uid;
+  if (!traidas.has(visita)) traidas.set(visita, { mueble: repisaDe(quien), fotos: new Map() });
+  const { mueble, fotos } = traidas.get(visita);
+  const r = leerMueble(await mueble);
   if (!caja?.isConnected || !r?.items.length) return;
   const { items } = r;
   const libros = items.filter((i) => i.postits?.length);
@@ -658,7 +671,8 @@ export async function pintarRepisaAjena(caja, quien) {
         </div>`).join('')}` : ''}`;
   medir(caja);
   for (const it of items.filter((i) => i.foto)) {
-    fotoPublicada(quien, it.id).then((f) => {
+    if (!fotos.has(it.id)) fotos.set(it.id, fotoPublicada(quien, it.id));
+    fotos.get(it.id).then((f) => {
       const el = caja.querySelector(`.rep-item[data-id="${CSS.escape(it.id)}"]`);
       if (f?.startsWith('data:image/') && el) el.outerHTML = cosaHtml(it, it, f);
     });

@@ -217,7 +217,7 @@ function pintar() {
       </div>` : ''}`;
 
   /* La repisa vive en otros documentos y llega cuando llegue. */
-  if (ve('repisa')) pintarRepisaAjena($('prof-repisa'), visto.uid);
+  if (ve('repisa')) pintarRepisaAjena($('prof-repisa'), visto);
 }
 
 /**
