@@ -552,3 +552,20 @@ parezcan a ninguna película, serie, libro ni marca.
 
 Los nombres y el orden de cada temática están en `src/separadores-core.js`. En
 `mini/` va la misma lámina pequeña, que es la que se ve en las listas.
+
+---
+
+## Los botones de la página de la playlist · `img/playlist/`
+
+Encargados a ChatGPT el 31 de diciembre de 2026, en una sola conversación y con
+el estilo de siempre: acuarela con línea de tinta suave, grano de papel, luz de
+vela, sin letras.
+
+| Ficheros | Qué es |
+|---|---|
+| `funda-1` verde, `funda-2` rosa, `funda-3` burdeos | funda de disco entelada: Spotify, Apple Music y YouTube Music |
+| `disco-1`…`disco-3` | el disco de cada funda; asoma cuando está escogida |
+| `compartir` | la placa del botón de compartir; el texto lo pone `api/_pagina.js` |
+
+Los adornos (helecho, lira, gramófono) son nuestros: no se usa el logotipo de
+ninguna app.
