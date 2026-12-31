@@ -129,7 +129,7 @@ Cuando buscas un libro o escaneas un código de barras, se consulta **OpenLibrar
 
 ### La música de cada libro
 
-La playlist de un libro se abre en una página con link propio, que solo dice de qué libro es: **no lleva nada tuyo**. Si tocas «Escucharla aquí» se carga el reproductor de **YouTube**, y si tocas una canción se abre la app de música que elijas: a partir de ahí valen las condiciones de cada una.
+La playlist de un libro se abre en una página con link propio, que solo dice de qué libro es: **no lleva nada tuyo**. Si tocas una canción se abre la app de música que elijas: a partir de ahí valen las condiciones de cada una.
 
 ### Cloudflare
 

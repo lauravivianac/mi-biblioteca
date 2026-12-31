@@ -2,7 +2,7 @@
    por un link no tiene la app ni tiene por qué cargarla.
 
    La paleta es la de Ex Libris (src/themes.js) y la portada del libro
-   hace de funda: el disco asoma por detrás y gira mientras suena. */
+   hace de funda, con el disco asomando por detrás. */
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
   { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
@@ -14,7 +14,7 @@ const busqueda = ({ t, a }) => encodeURIComponent(`${t.replace(/\s*[([].*$/, '')
 const enlaces = (c) => ({
   spotify: `https://open.spotify.com/search/${busqueda(c)}`,
   apple: `https://music.apple.com/song/${c.id}`,
-  youtube: c.yt ? `https://music.youtube.com/watch?v=${c.yt}` : `https://music.youtube.com/search?q=${busqueda(c)}`,
+  youtube: `https://music.youtube.com/search?q=${busqueda(c)}`,
 });
 
 const CSS = `
@@ -31,9 +31,7 @@ a{color:inherit}
     conic-gradient(from 20deg,transparent 0 8%,rgb(255 255 255/.13) 13%,transparent 19% 58%,rgb(255 255 255/.1) 64%,transparent 70%),
     repeating-radial-gradient(circle,#171412 0 1.5px,#0d0b0a 1.5px 3.5px);
   box-shadow:0 14px 34px rgb(0 0 0/.55);animation:salir .9s cubic-bezier(.2,.8,.2,1) both}
-.sonando .vinilo{animation:girar 3.4s linear infinite}
 @keyframes salir{from{transform:translateX(-32%) rotate(-70deg)}}
-@keyframes girar{to{transform:rotate(1turn)}}
 .funda{position:relative;width:100%;height:100%;border-radius:3px;overflow:hidden;box-shadow:0 1px 0 rgb(255 255 255/.12) inset,0 18px 40px rgb(0 0 0/.6)}
 .funda img{width:100%;height:100%;object-fit:cover;display:block}
 .tela{height:100%;background:linear-gradient(90deg,rgb(0 0 0/.34) 0 5%,rgb(255 255 255/.06) 12%,transparent 40%),#4a2027;color:#E8D2A0;
@@ -47,8 +45,6 @@ h1 span{display:block;font:italic 400 17px/1.4 Literata,Georgia,serif;color:var(
   font:600 16px/1.3 Literata,Georgia,serif;text-align:center;text-decoration:none;cursor:pointer}
 .boton.hueco{background:none;color:var(--laton)}
 .pie{font-size:14px;color:var(--gris);margin-top:9px}
-.video{aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#000}
-.video iframe{width:100%;height:100%;border:0;display:block}
 h2{font:600 20px/1.25 Fraunces,Georgia,serif;margin:36px 0 12px;color:var(--papel)}
 .donde{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--filo);border-radius:4px;overflow:hidden}
 .donde button{padding:13px 4px;min-height:48px;border:0;border-left:1px solid var(--filo);background:none;color:var(--gris);font:500 14px/1.2 Literata,Georgia,serif;cursor:pointer}
@@ -65,13 +61,13 @@ li svg{width:18px;stroke:var(--gris);fill:none;stroke-width:1.6}
 li a:active b,li a:hover b{color:var(--laton)}
 .fin{margin-top:30px}
 .casa{margin-top:30px;text-align:center;font-size:14px;color:var(--gris)}
-@media (prefers-reduced-motion:reduce){.vinilo,.sonando .vinilo{animation:none}}
+@media (prefers-reduced-motion:reduce){.vinilo{animation:none}}
 `;
 
 const JS = `
 (function(){
   var NOMBRES={spotify:'Spotify',apple:'Apple Music',youtube:'YouTube Music'};
-  var AYUDA={spotify:'Toca una canción y Spotify la busca.',apple:'Toca una canción y se abre en Apple Music.',youtube:YT?'Toca una canción y se abre en YouTube Music.':'Toca una canción y YouTube Music la busca.'};
+  var AYUDA={spotify:'Toca una canción y Spotify la busca.',apple:'Toca una canción y se abre en Apple Music.',youtube:'Toca una canción y YouTube Music la busca.'};
   var botones=document.querySelectorAll('.donde button');
   function poner(cual){
     botones.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.app===cual))});
@@ -83,17 +79,6 @@ const JS = `
   })});
   var antes=null;try{antes=localStorage.getItem('donde_escucho')}catch(e){}
   poner(NOMBRES[antes]?antes:'spotify');
-
-  var play=document.getElementById('play');
-  if(play)play.addEventListener('click',function(){
-    var ids=play.dataset.ids.split(',');
-    var caja=document.createElement('div');caja.className='video';
-    var f=document.createElement('iframe');
-    f.src='https://www.youtube-nocookie.com/embed/'+ids[0]+'?autoplay=1&playsinline=1&rel=0&playlist='+ids.slice(1).join(',');
-    f.title='La playlist, en YouTube';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;
-    f.referrerPolicy='strict-origin-when-cross-origin';
-    caja.appendChild(f);play.replaceWith(caja);document.body.classList.add('sonando');
-  });
 
   var pasar=document.getElementById('pasar');
   pasar.addEventListener('click',function(){
@@ -114,8 +99,6 @@ const cabeza = (titulo, extra = '') => `<!DOCTYPE html>
 
 export function pagina({ slug, titulo, autor, genero, nota, canciones, img }) {
   const nombre = genero ? `Música para leer ${genero}` : `La playlist de ${titulo}`;
-  const yts = canciones.map((c) => c.yt).filter(Boolean);
-  const todas = yts.length === canciones.length;
 
   return `${cabeza(nombre, `
 <meta name="description" content="${esc(nota)}">
@@ -129,8 +112,6 @@ export function pagina({ slug, titulo, autor, genero, nota, canciones, img }) {
 <h1><span>${genero ? 'Música para leer' : 'La playlist de'}</span>${esc(titulo)}</h1>
 ${autor ? `<p class="autor">${esc(autor)}</p>` : ''}
 <p class="nota">${esc(nota)}</p>
-${yts.length ? `<button class="boton" id="play" data-ids="${yts.join(',')}">Escucharla aquí</button>
-<p class="pie">Suena completa, una canción tras otra, sin cuenta. La pone YouTube.</p>` : ''}
 <h2>¿Dónde escuchas música?</h2>
 <div class="donde" role="group" aria-label="Tu app de música">
 <button data-app="spotify">Spotify</button><button data-app="apple">Apple Music</button><button data-app="youtube">YouTube Music</button></div>
@@ -143,7 +124,7 @@ ${yts.length ? `<button class="boton" id="play" data-ids="${yts.join(',')}">Escu
 </ol>
 <div class="fin"><button class="boton hueco" id="pasar">Compartir esta playlist</button></div>
 <p class="casa">Hecha en <a href="/">Library</a>, una app para llevar tus lecturas.</p>
-</main><script>var YT=${todas};${JS}</script></body></html>`;
+</main><script>${JS}</script></body></html>`;
 }
 
 export const noEsta = () => `${cabeza('Playlist')}

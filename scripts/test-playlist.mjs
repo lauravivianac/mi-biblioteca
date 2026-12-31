@@ -15,7 +15,7 @@ ok('sin acentos ni mayúsculas da igual', playlistPara({ title: 'PARIS ERA UNA F
 ok('ninguna dirección se repite', new Set(Object.keys(PLAYLISTS)).size === Object.values(PLAYLISTS).length);
 for (const p of Object.values(PLAYLISTS)) {
   ok(`${p.slug} no repite canción`, new Set(p.canciones.map((c) => slugDe(c.t + c.a))).size === p.canciones.length);
-  ok(`${p.slug}: todas con su número de catálogo`, p.canciones.every((c) => c.t && c.a && Number.isSafeInteger(c.id) && (!c.yt || /^[\w-]{11}$/.test(c.yt))));
+  ok(`${p.slug}: todas con su número de catálogo`, p.canciones.every((c) => c.t && c.a && Number.isSafeInteger(c.id)));
 }
 
 /* ── LA PÁGINA ── las portadas, de mentira: aquí no hay red. */
@@ -30,10 +30,7 @@ const paris = await pedir('/api/playlist?libro=paris-era-una-fiesta');
 ok('la página de un libro abre', paris.estado === 200 && paris.cuerpo.includes('París era una Fiesta'));
 ok('con su portada, también para WhatsApp', paris.cuerpo.includes('og:image" content="https://covers.openlibrary.org/b/id/5-L.jpg"'));
 ok('con las tres apps en cada canción', (paris.cuerpo.match(/data-spotify=/g) || []).length === 8
-  && paris.cuerpo.includes('data-apple="https://music.apple.com/song/422627218"') && paris.cuerpo.includes('data-youtube="https://music.youtube.com/watch?v=_h6GWWX6MQQ"'));
-ok('y suena entera cuando están los videos', paris.cuerpo.includes('id="play"'));
-const moby = await pedir('/api/playlist?libro=moby-dick');
-ok('sin videos no promete que suena', moby.estado === 200 && !moby.cuerpo.includes('id="play"'));
+  && paris.cuerpo.includes('data-apple="https://music.apple.com/song/422627218"') && paris.cuerpo.includes('data-youtube="https://music.youtube.com/search?q='));
 ok('la de un género dice para qué es', (await pedir('/api/playlist?libro=leer-romance')).cuerpo.includes('Música para leer Romance'));
 for (const malo of ['', 'no-existe', '__proto__', 'constructor']) ok(`«${malo}» no es una playlist`, (await pedir(`/api/playlist?libro=${malo}`)).estado === 404);
 globalThis.fetch = async () => { throw new Error('sin red'); };
