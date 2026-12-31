@@ -11,7 +11,7 @@
 
 import {
   wrapLines, fitText, cardContent, shareCaption, cardFilename,
-  medidorDePrueba, ANCHO, ALTO,
+  medidorDePrueba, meritoDe, enPrimeraPersona, tonosDe, ANCHO, ALTO,
 } from '../src/cards-core.js';
 
 let pasaron = 0;
@@ -146,6 +146,68 @@ igual('el logro lleva su nombre', logro.titulo, 'Primer clásico');
 igual('y su icono', logro.subtitulo, '🏛');
 
 igual('un tipo que no existe no devuelve una tarjeta a medias', cardContent('loquesea'), null);
+
+/* ── LA HOJA DE LA CITA ──────────────────────────────────────── */
+
+grupo('UNA CITA LARGA CABE EN LA HOJA');
+const parrafo = 'Una frase larguísima de las que se copian enteras porque no hay por dónde cortarlas. '.repeat(8).trim();
+const enHoja = fitText(parrafo, {
+  maxAncho: 690, maxLineas: 40, maxAlto: 800, interlinea: 1.42, desde: 92, hasta: 26, paso: 2, medir,
+});
+ok('sin salirse por abajo', enHoja.lineas.length * enHoja.size * 1.42 <= 800,
+  `${enHoja.lineas.length} líneas de ${enHoja.size}`);
+ok('sin recortarla', !enHoja.recortado);
+const corta = fitText('Vivir es fácil.', {
+  maxAncho: 690, maxLineas: 40, maxAlto: 800, interlinea: 1.42, desde: 92, hasta: 26, paso: 2, medir,
+});
+igual('y una corta va a tamaño grande', corta.size, 92);
+const imposible = fitText(parrafo.repeat(4), {
+  maxAncho: 690, maxLineas: 40, maxAlto: 800, interlinea: 1.42, desde: 92, hasta: 26, paso: 2, medir,
+});
+ok('la que no cabe ni así se corta con puntos, dentro del papel',
+  imposible.lineas.at(-1).endsWith('…') && imposible.lineas.length * imposible.size * 1.42 <= 800);
+
+/* ── EL MÉRITO ───────────────────────────────────────────────── */
+
+grupo('EL MÉRITO DE HABERLO TERMINADO');
+const DIA = 86400000;
+const fin = new Date(2026, 10, 20, 12).getTime();
+const m1 = meritoDe({ paginas: 512, startedAt: fin - 12 * DIA, finishedAt: fin },
+  [fin, fin - 30 * DIA, fin + DIA, fin - 400 * DIA, null]);
+igual('las páginas', m1.paginas, 512);
+igual('los días que tardaste', m1.dias, 12);
+igual('y qué número hace en tu año: ni los de después ni los de otro año', m1.puesto, 2);
+igual('un comienzo inventado (siete días justos) no se presume',
+  meritoDe({ paginas: 90, startedAt: fin - 7 * DIA, finishedAt: fin }).dias, 0);
+igual('empezado y acabado el mismo día es un día',
+  meritoDe({ startedAt: fin - 3600000, finishedAt: fin }).dias, 1);
+igual('sin fechas no se inventa nada', meritoDe({ paginas: 90 }),
+  { paginas: 90, dias: 0, puesto: 0, anio: null });
+
+const conMerito = cardContent('libro', { title: 'X', ...m1 });
+igual('tres fichas', conMerito.fichas.map((f) => `${f.n} ${f.t}`),
+  ['512 páginas', '12 días', '2.º de mi 2026']);
+igual('y sello por pasar de quinientas', conMerito.sello, '+500');
+igual('un libro corto no lleva sello', cardContent('libro', { title: 'X', paginas: 96 }).sello, '');
+igual('sin datos no hay fichas vacías', cardContent('libro', { title: 'X' }).fichas, []);
+igual('una página, en singular', cardContent('libro', { title: 'X', dias: 1 }).fichas[0].t, 'día');
+
+grupo('EL LOGRO CUENTA LO QUE HICISTE');
+igual('«Termina» pasa a «Terminé»', enPrimeraPersona('Termina tu primer libro'), 'Terminé mi primer libro');
+igual('«Escribe» pasa a «Escribí»', enPrimeraPersona('Escribe tu primera reseña'), 'Escribí mi primera reseña');
+
+/* ── LOS COLORES DE LA PORTADA ───────────────────────────────── */
+
+grupo('LOS COLORES SALEN DE LA PORTADA');
+const pinta = (...trozos) => trozos.flatMap(([n, r, g, b]) =>
+  Array.from({ length: n }, () => [r, g, b, 255]).flat());
+const azulYNaranja = tonosDe(pinta([600, 14, 90, 107], [200, 242, 140, 90], [400, 250, 250, 250]));
+ok('manda el que más ocupa, no el blanco', Math.abs(azulYNaranja[0].h - 191) < 8, JSON.stringify(azulYNaranja));
+ok('y el segundo es el otro', Math.abs(azulYNaranja[1].h - 20) < 8, JSON.stringify(azulYNaranja));
+igual('una portada en blanco y negro no tiene tonos',
+  tonosDe(pinta([500, 20, 20, 20], [500, 245, 245, 245])), []);
+ok('dos azules casi iguales cuentan como uno',
+  tonosDe(pinta([500, 14, 90, 107], [500, 14, 96, 120])).length === 1);
 
 /* ── EL TEXTO QUE ACOMPAÑA ───────────────────────────────────── */
 
