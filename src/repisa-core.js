@@ -29,6 +29,12 @@ export const TABLA = 16.5;         // el grueso de la tabla, el del dibujo
 export const PASO = ALTO + TABLA;  // de una balda a la siguiente
 export const MAX_BALDAS = 12;
 
+/* Mostrarla en el perfil necesita su regla en Firestore (la de
+   profiles/{uid}/repisa en firestore.rules). Mientras no esté puesta en
+   el proyecto, el interruptor no se enseña: uno que siempre falla es
+   peor que ninguno. Al desplegar las reglas, `true` y ya. */
+export const SE_PUEDE_MOSTRAR = false;
+
 /** Las cuatro que pidió. */
 export const MADERAS = [
   { id: 'clara', name: 'Madera clara' },
