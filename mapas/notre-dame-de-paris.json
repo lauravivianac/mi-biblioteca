@@ -1,0 +1,36 @@
+{
+ "id": "notre-dame-de-paris",
+ "titulo": "Notre-Dame de París",
+ "autor": "Victor Hugo",
+ "fuentes": [
+  {"nombre": "Wikipedia: The Hunchback of Notre-Dame", "url": "https://en.wikipedia.org/wiki/The_Hunchback_of_Notre-Dame"}
+ ],
+ "grupos": ["La catedral", "Los Frollo", "La Corte de los Milagros", "La nobleza y el rey", "París"],
+ "gente": [
+  {"id": "gudule", "nombre": "Sor Gudule", "g": "f", "grupo": 4, "fila": 0, "desde": 44, "quien": "Una mujer encerrada por voluntad propia, que llora a la hija que le robaron.", "edad": "a"},
+  {"id": "frollo", "nombre": "Claude Frollo", "g": "m", "grupo": 1, "fila": 0, "desde": 14, "quien": "El archidiácono de Notre-Dame. Sabio, severo y atormentado.", "prota": true},
+  {"id": "aloise", "nombre": "Aloïse de Gondelaurier", "g": "f", "grupo": 3, "fila": 0, "desde": 49, "quien": "Señora noble, mamá de Fleur-de-Lys."},
+  {"id": "jehan", "nombre": "Jehan Frollo", "g": "m", "grupo": 1, "fila": 1, "desde": 3, "quien": "Estudiante parrandero, siempre sin dinero.", "edad": "j"},
+  {"id": "quasimodo", "nombre": "Quasimodo", "g": "m", "grupo": 0, "fila": 1, "desde": 10, "quien": "El campanero de la catedral. Deforme, casi sordo por las campanas y muy fuerte.", "prota": true, "edad": "j"},
+  {"id": "esmeralda", "nombre": "Esmeralda", "g": "f", "grupo": 2, "fila": 1, "desde": 13, "quien": "Joven que baila en las plazas de París.", "prota": true, "edad": "j"},
+  {"id": "phoebus", "nombre": "Capitán Phoebus", "g": "m", "grupo": 3, "fila": 1, "desde": 19, "quien": "Capitán de los arqueros del rey. Guapo y vanidoso.", "edad": "j"},
+  {"id": "fleur", "nombre": "Fleur-de-Lys", "g": "f", "grupo": 3, "fila": 1, "desde": 49, "quien": "Joven noble y celosa.", "edad": "j"},
+  {"id": "gringoire", "nombre": "Pierre Gringoire", "g": "m", "grupo": 4, "fila": 2, "desde": 1, "quien": "Poeta pobre al que nadie quiere escuchar.", "edad": "j"},
+  {"id": "djali", "nombre": "Djali", "g": "f", "grupo": 2, "fila": 2, "desde": 14, "quien": "La cabrita de Esmeralda, que sabe hacer trucos.", "ser": "cabra"},
+  {"id": "clopin", "nombre": "Clopin Trouillefou", "g": "m", "grupo": 2, "fila": 2, "desde": 4, "quien": [[4, "Un mendigo que pide limosna en plena función."], [18, "Mendigo, y además rey de los mendigos de París."]]},
+  {"id": "luis", "nombre": "Luis XI", "g": "m", "grupo": 3, "fila": 2, "desde": 85, "quien": "El rey de Francia."}
+ ],
+ "lazos": [
+  {"a": "frollo", "tipo": "hermano", "b": "jehan", "desde": 32},
+  {"a": "frollo", "tipo": "adoptivo", "b": "quasimodo", "desde": 32},
+  {"a": "esmeralda", "tipo": {"a": "su dueña", "b": "su cabrita", "clase": "amistad"}, "b": "djali", "desde": 14},
+  {"a": "clopin", "tipo": "jefe", "b": "esmeralda", "desde": 22},
+  {"a": "gringoire", "tipo": {"a": "su esposo solo de nombre", "b": "su esposa solo de nombre", "clase": "amor"}, "b": "esmeralda", "desde": 23},
+  {"a": "esmeralda", "tipo": "quiere", "b": "phoebus", "desde": 24},
+  {"a": "aloise", "tipo": "progenitor", "b": "fleur", "desde": 49},
+  {"a": "phoebus", "tipo": "prometidos", "b": "fleur", "desde": 49},
+  {"a": "frollo", "tipo": {"a": "está obsesionado con ella", "b": "con quien está obsesionado", "clase": "rival"}, "b": "esmeralda", "desde": 68},
+  {"a": "quasimodo", "tipo": "quiere", "b": "esmeralda", "desde": 76},
+  {"a": "gudule", "tipo": "progenitor", "b": "esmeralda", "desde": 98}
+ ]
+}

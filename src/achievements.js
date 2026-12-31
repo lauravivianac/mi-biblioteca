@@ -55,9 +55,9 @@ export const ACHIEVEMENTS = [
   {
     id: 'tomo-500',
     name: 'El ladrillo',
-    hint: 'Termina un libro de más de 500 páginas',
+    hint: 'Termina un libro de 500 páginas o más',
     icon: '🧱',
-    progress: () => ({ done: readBooks().filter((b) => (pageCount(b.pages) || 0) > 500).length, need: 1 }),
+    progress: () => ({ done: readBooks().filter((b) => (pageCount(b.pages) || 0) >= 500).length, need: 1 }),
   },
   {
     id: 'diez-libros',
@@ -72,6 +72,24 @@ export const ACHIEVEMENTS = [
     hint: 'Termina veinticinco libros',
     icon: '🌟',
     progress: () => ({ done: readBooks().length, need: 25 }),
+  },
+  /* Los dos de la gente. A quién sigues y con quién te sigues mutuamente
+     vive en Firestore; `revisarGente` (src/repisa.js) deja aquí el
+     recuento. Se piden UNA cuenta y UNA amistad y nada más: un premio
+     por juntar seguidores sería enseñar justo lo contrario. */
+  {
+    id: 'primera-cuenta',
+    name: 'Buena compañía',
+    hint: 'Sigue a otra persona que lee',
+    icon: '👋',
+    progress: () => ({ done: settings().gente?.sigo || 0, need: 1 }),
+  },
+  {
+    id: 'primera-amistad',
+    name: 'Amistad lectora',
+    hint: 'Haz una amistad: que se sigan las dos',
+    icon: '🪴',
+    progress: () => ({ done: settings().gente?.mutuas || 0, need: 1 }),
   },
   {
     id: 'octubre-terror',

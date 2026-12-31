@@ -37,6 +37,7 @@ En tu cuenta se guarda lo que vas registrando:
 - Tus **notas y entradas de blog**.
 - Tus estanterías, tus metas de lectura y los días que has leído.
 - El tema visual que has elegido.
+- Tu **repisa**: qué libros y adornos pusiste y dónde, las **fotos de tus libros** (portada, lomo y parte de atrás) si las haces, y los colores de post-it de cada libro. De cada foto se guarda **solo el libro recortado**; lo que hay alrededor se queda en tu teléfono.
 
 **Todo esto es privado por defecto.** Vive en un espacio de tu cuenta al que no accede ninguna otra usuaria.
 
@@ -47,6 +48,7 @@ Cuando publicas algo, se hace una **copia** en un sitio distinto, con lo justo p
 | Si publicas… | Se copia… | Lo ve… |
 |---|---|---|
 | Tu perfil público | nombre, @usuario, bio, ciudad, y las secciones que elijas | cualquiera con el link |
+| Tu repisa | cómo la armaste, el título y el autor de los libros puestos, las fotos que se ven en ella, los adornos y los post-its. Viene **apagada** | cualquiera que entre a tu perfil, tenga cuenta o no; si tu cuenta es privada, solo quien te sigue |
 | Una reseña | el texto, el libro y la puntuación | quien tenga la app |
 | Actividad de lectura | qué empezaste o terminaste | quien te sigue |
 | Una entrada de blog | según elijas: solo tú, quien te sigue, o cualquiera | según elijas |
@@ -109,6 +111,7 @@ Lo que se le manda, exactamente:
 | Cuando pides… | Sale de la app… |
 |---|---|
 | «¿Me lo leo?» | el título y el autor de ese libro, y nada más |
+| Árbol de personajes | título y autor de ese libro; el servidor busca con ellos el libro en Wikipedia |
 | «Qué leer después» | hasta 25 títulos y autores que marcaste como leídos con su puntuación, y hasta 25 pendientes |
 | Identificar una portada | el texto que el móvil lee de la foto, y solo si ningún catálogo reconoció el libro |
 | Ordenar mis notas | las notas que elijas, tal como las escribiste |
@@ -131,6 +134,10 @@ Las peticiones pasan por un servidor propio (Cloudflare Workers) que añade la c
 ### OpenLibrary y Google Books
 
 Cuando buscas un libro o escaneas un código de barras, se consulta **OpenLibrary** y, si no aparece, **Google Books**. Se les manda **el término que buscaste o el código del libro**. No se les manda nada tuyo.
+
+### La música de cada libro
+
+La playlist de un libro se abre en una página con link propio, que solo dice de qué libro es: **no lleva nada tuyo**. Si tocas una canción se abre la app de música que elijas: a partir de ahí valen las condiciones de cada una.
 
 ### Cloudflare
 

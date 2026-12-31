@@ -33,7 +33,11 @@
        porque una etiqueta lleva espacios o empieza en mayúscula, y un
        identificador ni lo uno ni lo otro;
      · `@usuario` está exento: ahí «usuario» no es una persona, es el
-       nombre del campo, y así se llama en toda la app.
+       nombre del campo, y así se llama en toda la app;
+     · «su amiga» y «su amigo» en el árbol de personajes, y solo esas
+       dos: ahí se habla de alguien de una novela, que sí tiene el
+       género que le puso quien la escribió. Cuando no se sabe, el árbol
+       dice «su amistad».
    ───────────────────────────────────────────────────────────── */
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -98,6 +102,7 @@ for (const [nombre, url] of ficheros) {
   for (const e of etiquetas(limpio)) {
     /* `@usuario` es el nombre del campo, no una persona. */
     const sinCampo = e.replace(/@usuari[ao]s?/gi, '');
+    if (nombre === 'src/personajes-core.js' && ['su amiga', 'su amigo'].includes(e)) continue;
     if (CON_GENERO.test(sinCampo)) hallazgos.push({ nombre, e });
   }
 }

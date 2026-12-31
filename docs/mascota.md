@@ -926,7 +926,7 @@ A se lleva por delante. Ahora **la recompensa es la compañía**:
 | | Se abre con |
 |---|---|
 | 🐱 Gatita · 🐰 Coneja | abiertas desde el primer día |
-| 🦉 Búho | *El ladrillo* · un libro de más de 500 páginas |
+| 🦉 Búho | *El ladrillo* · un libro de 500 páginas o más |
 | 🦊 Zorrita | *Un clásico* · el primer clásico universal |
 | 🦝 Mapache | *De todo un poco* · cinco géneros distintos |
 | 🐼 Panda | *Diez* · diez libros terminados |

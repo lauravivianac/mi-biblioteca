@@ -14,6 +14,8 @@
    La key NO va en wrangler.toml ni en ningún archivo del repo.
    ───────────────────────────────────────────────────────────── */
 
+import { SISTEMA, buscarFuentes, encargo, podar } from './arbol.js';
+
 const FIREBASE_PROJECT = 'mi-biblioteca-7a3a5';
 /* LAS CLAVES DE GOOGLE, EN JWKS Y NO EN X.509.
    El mismo juego de claves se publica en los dos formatos. El de
@@ -83,6 +85,25 @@ export const INTENTS = {
       parecidos: Array.isArray(o.parecidos)
         ? o.parecidos.map((x) => str(x, 120)).filter(Boolean).slice(0, 3) : [],
     }),
+  },
+
+  /* EL ÁRBOL DE PERSONAJES. El único encargo que se prepara antes de
+     llamar al modelo: `prepara` trae el artículo del libro, y sin
+     artículo no se llama a nadie ni se gasta nada. Lo que vuelve se
+     comprueba contra ese mismo artículo. Ver worker/arbol.js. */
+  family_tree: {
+    cacheable: 'arbol',
+    maxInput: 300,
+    maxTokens: 14000,
+    /* Es el encargo más largo, así que tiene su propio freno: cinco
+       árboles nuevos al día por persona, y entre todos no más de la
+       mitad del mes. Los que ya están guardados no cuentan. */
+    porDia: 5,
+    parteDelMes: 0.5,
+    system: `${REGLA} ${SISTEMA}`,
+    prepara: buscarFuentes,
+    encargo,
+    shape: podar,
   },
 
   /* ORDENAR NOTAS DE LECTURA  ·  historia #74
@@ -316,14 +337,14 @@ const BRIEF_TTL = 60 * 60 * 24 * 183;    // seis meses, como pide la historia
  * libro. Sin esto la caché acertaría solo cuando dos personas
  * escribieran igual, que es casi nunca.
  */
-export function cacheKey(texto) {
+export function cacheKey(texto, cajon = 'brief') {
   const limpio = String(texto ?? '')
     .toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
     .replace(/ /g, '-');
-  return limpio ? `brief:${limpio.slice(0, 180)}` : null;
+  return limpio ? `${cajon}:${limpio.slice(0, 180)}` : null;
 }
 
 /** La tasa de acierto, para saber si la caché está sirviendo. */
@@ -805,6 +826,9 @@ async function manejar(request, env) {
         techoUSD: Number((precios.budgetMicros / 1e6).toFixed(2)),
         cache,
         kv: Boolean(env.AGENTE),
+        /* Qué sabe hacer ESTE Worker. La app se publica sola y el Worker
+           a mano: así no ofrece un encargo que aún no ha llegado aquí. */
+        encargos: Object.keys(INTENTS),
       }, 200, allowOrigin);
     }
 
@@ -856,7 +880,9 @@ async function manejar(request, env) {
        caché no cuesta dinero, pero sí debe respetar el límite diario
        por usuaria — si no, un bucle podría martillear el Worker gratis
        y de paso tumbarlo. */
-    const clave = spec.cacheable ? cacheKey(text) : null;
+    /* Cada encargo en su cajón: el resumen y el árbol de un mismo libro
+       llegan con el mismo texto y no pueden pisarse. */
+    const clave = spec.cacheable ? cacheKey(text, spec.cacheable === true ? 'brief' : spec.cacheable) : null;
     if (clave && env.AGENTE) {
       const guardado = await env.AGENTE.get(clave);
       if (guardado) {
@@ -872,6 +898,31 @@ async function manejar(request, env) {
       }
       await sumar(env, `miss:${MES()}`, 1, MES_TTL);
     }
+
+    /* El freno propio de un encargo caro. Va DESPUÉS de la caché: abrir
+       el árbol que ya armó otra persona no le cuesta nada a nadie. */
+    const clavePropia = `dia-${body.intent}:${uid}:${HOY()}`;
+    const claveParte = `gasto-${body.intent}:${MES()}`;
+    if (spec.porDia) {
+      if (await leer(env, clavePropia) >= spec.porDia) {
+        return json({ error: 'limite-arboles' }, 429, allowOrigin);
+      }
+      if (await leer(env, claveParte) >= precios.budgetMicros * spec.parteDelMes) {
+        return json({ error: 'presupuesto-agotado', message: 'El agente agotó su presupuesto de este mes.' }, 402, allowOrigin);
+      }
+      await sumar(env, clavePropia, 1, DIA_TTL);
+    }
+
+    /* Lo que un encargo necesita leer antes de preguntar. */
+    let fuentes = null;
+    if (spec.prepara) {
+      try { fuentes = await spec.prepara(text); } catch (e) {
+        console.error('No se pudo leer la fuente:', e?.message || e);
+        return json({ error: 'proveedor' }, 502, allowOrigin);
+      }
+      if (!fuentes.length) return json({ desconocido: true }, 200, allowOrigin);
+    }
+    const mensaje = fuentes ? spec.encargo(text, fuentes) : text;
 
     /* EL PROVEEDOR: Claude si el Worker tiene ANTHROPIC_API_KEY, y
        DeepSeek solo como respaldo mientras exista su llave. Cambiar de
@@ -892,7 +943,7 @@ async function manejar(request, env) {
                coma la respuesta. Sin temperature: el modelo no la acepta. */
             max_tokens: spec.maxTokens + 2000,
             system: spec.system + '\nResponde SOLO con un objeto JSON válido, sin texto antes ni después.',
-            messages: [{ role: 'user', content: text }],
+            messages: [{ role: 'user', content: mensaje }],
           }),
         })
       : await fetch('https://api.deepseek.com/chat/completions', {
@@ -905,7 +956,7 @@ async function manejar(request, env) {
             model: 'deepseek-chat',
             messages: [
               { role: 'system', content: spec.system },
-              { role: 'user', content: text },
+              { role: 'user', content: mensaje },
             ],
             max_tokens: spec.maxTokens,
             temperature: 0.2,
@@ -921,7 +972,9 @@ async function manejar(request, env) {
        devuelve los tokens que de verdad usó. Y se apunta aunque la
        respuesta venga ilegible — el dinero se gastó igual. */
     await sumar(env, claveDia, 1, DIA_TTL);
-    await sumar(env, claveGasto, costMicros(data.usage, usarClaude ? preciosClaude(env) : precios), MES_TTL);
+    const costo = costMicros(data.usage, usarClaude ? preciosClaude(env) : precios);
+    await sumar(env, claveGasto, costo, MES_TTL);
+    if (spec.porDia) await sumar(env, claveParte, costo, MES_TTL);
 
     let out;
     try { out = JSON.parse(usarClaude ? jsonDeClaude(data) : (data.choices?.[0]?.message?.content || '{}')); }
@@ -932,7 +985,7 @@ async function manejar(request, env) {
        la salida además de a la entrada. */
     if (out.fuera_de_tema) return json({ error: 'fuera-de-tema' }, 400, allowOrigin);
 
-    const salida = spec.shape(out);
+    const salida = spec.shape(out, fuentes);
 
     /* Se guarda lo YA RECORTADO, no lo que vino del modelo: así lo que
        sale de la caché mañana es idéntico a lo que salió hoy, aunque

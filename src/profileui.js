@@ -33,6 +33,8 @@ import { relationSlot, loadRelation } from './socialui.js';
 import { fetchFullProfile, isFollowing } from './social.js';
 import { meBloqueo } from './moderation.js';
 import { petVista } from './pet.js';
+import { pintarRepisaAjena, alternarRepisaVisible } from './repisaui.js';
+import { SE_PUEDE_MOSTRAR } from './repisa-core.js';
 import { $, esc, toast, closeSheet, openSheet } from './ui.js';
 import { ico } from './icons.js';
 
@@ -182,6 +184,7 @@ function pintar() {
       <p class="planner-hint" style="margin-top:6px">${ico('candado', 'ico-sm')} ${esc(AVISO_PRIVADA)}</p>` : ''}
 
     ${ve('numeros') && p.numeros ? bloqueNumeros(p.numeros) : ''}
+    ${ve('repisa') ? '<div class="prof-sec" id="prof-repisa"></div>' : ''}
     ${ve('leyendo') ? bloqueLeyendo(p.leyendo) : ''}
     ${ve('generos') && p.generos?.length ? bloqueGeneros(p.generos) : ''}
     ${ve('estanterias') && p.estanterias?.length ? bloqueEstanterias(p.estanterias) : ''}
@@ -213,6 +216,9 @@ function pintar() {
         <button class="btn-ghost full" onclick="closeSheet('profile-overlay');openProfileSettings()"
                 style="margin-top:8px">Elegir qué se ve</button>
       </div>` : ''}`;
+
+  /* La repisa vive en otros documentos y llega cuando llegue. */
+  if (ve('repisa')) pintarRepisaAjena($('prof-repisa'), visto);
 }
 
 /**
@@ -373,7 +379,7 @@ function pintarAjustes() {
     <p class="set-fineprint">
       Esto no es un resumen: es la lista. Viene apagado y solo lo enciendes tú.
     </p>
-    ${SECCIONES.filter((sec) => sec.opt).map((sec) => filaSeccion(s, sec)).join('')}
+    ${SECCIONES.filter((sec) => sec.opt && (SE_PUEDE_MOSTRAR || sec.id !== 'repisa')).map((sec) => filaSeccion(s, sec)).join('')}
 
     ${bloqueEstanteriasAjustes()}
 
@@ -432,6 +438,9 @@ export function togglePrivada() {
 }
 
 export function toggleProfileSection(id) {
+  /* La repisa no viaja en este documento sino en el suyo, con sus fotos:
+     encenderla la publica y apagarla la borra (ver src/repisa.js). */
+  if (id === 'repisa') { alternarRepisaVisible().then(pintarAjustes); return; }
   /* El core devuelve el parche entero —`profileHidden` o
      `profileShown`, según la clase de sección— y aquí se escribe tal
      cual. Elegir el campo desde la pantalla era la forma de dejar
