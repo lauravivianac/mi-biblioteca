@@ -16,6 +16,7 @@ import * as views from './views.js';
 import * as screens from './screens.js';
 import * as addbook from './addbook.js';
 import * as quotesui from './quotesui.js';
+import * as playlist from './playlist.js';
 import * as personajesui from './personajesui.js';
 import * as finished from './finished.js';
 import * as gapsui from './gapsui.js';
@@ -90,7 +91,7 @@ onDeleteUserData(olvidarPush);
 
 Object.assign(window, {
   nav, closeSheet,
-  ...addbook, ...quotesui, ...finished, ...gapsui, ...duel, ...yearui, ...shareui,
+  ...addbook, ...quotesui, ...playlist, ...finished, ...gapsui, ...duel, ...yearui, ...shareui,
   ...profileui, ...socialui, ...inviteui, ...feedui, ...commentsui, ...swapui,
   ...exploreui, ...chatui, ...postsui, ...lugaresui, ...shelvesui, ...habitoui, ...avisosui,
   ...separadoresui, ...repisaui,
