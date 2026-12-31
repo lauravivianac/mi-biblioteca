@@ -41,6 +41,12 @@ ok('la de un género dice para qué es', (await pedir('/api/playlist?libro=leer-
 for (const malo of ['', 'no-existe', '__proto__', 'constructor']) ok(`«${malo}» no es una playlist`, (await pedir(`/api/playlist?libro=${malo}`)).estado === 404);
 globalThis.fetch = catalogos([]);
 ok('si Apple no la tiene, la de OpenLibrary', (await pedir('/api/playlist?libro=moby-dick')).cuerpo.includes('covers.openlibrary.org/b/id/5-L.jpg'));
+let veces = 0;
+const conFallos = (cuantos) => async (url) => { if (url.includes('itunes') && (veces += 1) <= cuantos) throw new Error('429'); return catalogos([{ trackName: 'París era una fiesta', artistName: 'Ernest Hemingway', artworkUrl100: 'https://a/si/100x100bb.jpg' }])(url); };
+globalThis.fetch = conFallos(1);
+ok('si Apple falla una vez, se le vuelve a pedir', (await pedir('/api/playlist?libro=paris-era-una-fiesta')).cuerpo.includes('https://a/si/600x900bb.jpg'));
+veces = 0; globalThis.fetch = conFallos(9);
+ok('y si falla del todo, lo del otro catálogo dura poco', (await pedir('/api/playlist?libro=paris-era-una-fiesta')).headers['cache-control'].endsWith('s-maxage=600'));
 globalThis.fetch = async () => { throw new Error('sin red'); };
 ok('sin portada la página abre igual', (await pedir('/api/playlist?libro=moby-dick')).estado === 200);
 
